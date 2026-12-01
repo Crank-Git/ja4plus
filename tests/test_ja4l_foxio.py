@@ -105,12 +105,13 @@ class TestJA4LAgainstTheFoxIOVectors:
         # line in three packets. The reference measures to the request line.
         assert "JA4L-C=177863_64" in values_on("http-empty-useragent.pcap", EMPTY_USERAGENT)
 
-    def test_the_fingerprinter_reads_the_outer_address_layer_of_a_gre_capture(self):
-        # gre-sample.pcap holds a TCP session inside GRE. The reference reads the
-        # address and the TTL of the outer layer, and the port of the inner layer.
+    def test_the_fingerprinter_reads_the_inner_ttl_of_a_gre_capture(self):
+        # gre-sample.pcap holds a TCP session inside GRE. The Zeek reference reads the
+        # TTL of the inner layer since FoxIO commit b59250b8 (#813), where the FoxIO
+        # Python file still holds the outer values 236 and 255.
         produced = values_on("gre-sample.pcap", GRE_SAMPLE)
-        assert "JA4L-S=22952_236" in produced
-        assert "JA4L-C=26150_255" in produced
+        assert "JA4L-S=22952_63" in produced
+        assert "JA4L-C=26150_64" in produced
 
     def test_the_fingerprinter_groups_a_mirrored_capture_by_its_inner_connection(self):
         # gre-erspan-vxlan.pcap is an ERSPAN mirror. Every packet travels from

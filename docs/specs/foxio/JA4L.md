@@ -143,6 +143,18 @@ server SYN-ACK.
   `wireshark/source/packet-ja4.c:1276` stores `client_ttl` on the SYN, and
   `wireshark/source/packet-ja4.c:1279` to `wireshark/source/packet-ja4.c:1293` stores
   `server_ttl` on the SYN-ACK.
+- The layer read, ruled under #813 on 2026-11-30: FoxIO commit `b59250b8` changed
+  `zeek/scripts/fingerprints/ja4l/main.zeek` to take the SYN and the SYN-ACK from
+  `connection_SYN_packet`, which builds its record from the inner headers. The outer
+  header carries the TTL of the tunnel. This project reads the TTL from the innermost IP
+  layer, which is the layer it already reads for the endpoints.
+- The Zeek baseline `zeek/testing/Baseline/tests.ja4-conn-geneve/output` expects
+  `125000_60` for every JA4L-S value and `62500_50` for every JA4L-C value of
+  `pcap/geneve.pcap`. `tests/test_ja4l_inner_ttl.py` measures that match.
+- Three values move. `gre-sample.pcap` moves from `22952_236` to `22952_63` for JA4L-S,
+  and from `26150_255` to `26150_64` for JA4L-C. The FoxIO Python file holds the outer
+  value, so the register holds two decided entries under #813. `tcpdump-geneve.pcap` and
+  `gre-erspan-vxlan.pcap` move no value.
 
 ### R4 — The image states three parts, and two FoxIO implementations write three
 
@@ -363,7 +375,7 @@ field is named. A field this table does not name is a field nobody read.**
 | Part a, the client interval | R2 | `ja4l.py:439` | Agrees. `JA4L-C` measures from the SYN-ACK to the client measurement point, as `python/ja4.py:160` does. |
 | Part b, the client TTL | R3 | `ja4l.py:403` | Agrees. The SYN supplies it. |
 | Part b, the server TTL | R3 | `ja4l.py:420` | Agrees. The SYN-ACK supplies it. |
-| Part b, the layer read | R3 | `ja4l.py:588` | Agrees. `get_ttl(packet)` reads the outer address layer, which is the layer each reference reads. |
+| Part b, the layer read | R3 | `_ja4l_values` | Agrees with the Zeek reference at FoxIO commit `aaf2113031b76e98642355b69bf83799c3e6b9af`. `_ja4l_values` reads the TTL from the innermost IP layer. The FoxIO Python reference reads the outer layer, and the register holds that difference for `gre-sample.pcap` under #813. |
 | The separator | R2 and R3 | `ja4l.py:408`, `ja4l.py:423`, `ja4l.py:439`, `ja4l.py:504` and `ja4l.py:549` | Agrees. Each format string joins with `_`. |
 | The client measurement point | R2 | `ja4l.py:433` | Agrees with `python/ja4.py:570`. Both require the relative sequence number 1 and the relative acknowledgement number 1. |
 | The method names | R6 | `ja4l.py:408` and `ja4l.py:439` | Agrees with the expected-output files. This project writes `JA4L-S` and `JA4L-C`, as `python/ja4.py:157` and `python/ja4.py:161` do. |
