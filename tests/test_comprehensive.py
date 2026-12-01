@@ -677,7 +677,6 @@ def _conn_before_point_f(now):
         "isns": {("10.0.0.1", 54321): 0, ("10.0.0.2", 443): 0},
         "client_port": 54321,
         "server_port": 443,
-        "handshake_acked": True,
     }
 
 

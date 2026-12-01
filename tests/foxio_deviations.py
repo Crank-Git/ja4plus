@@ -60,7 +60,7 @@ denies a citation in other words fails the gate. Reword the cause. A gate that m
 ruling costs more than a gate that asks a question.
 
 The rule runs in one direction. An entry that cites no ruling may still carry the
-marker, which 25 of the 390 decided entries do. A FoxIO Rust snapshot settled those by
+marker, which 25 of the 346 decided entries do. A FoxIO Rust snapshot settled those by
 measurement, and no person decided them. The 25 are the 24 entries of #138 and the one
 entry of #151. #814 moved the reference to the dissector, and the dissector agrees with
 ja4plus on the 10 entries of #138 and the 4 entries of #151 that left the register.

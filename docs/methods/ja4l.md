@@ -45,9 +45,15 @@ correction. The fingerprinter halves the measured interval and truncates the res
 
 ## The measurement points
 
-The fingerprinter reads the interval between the SYN-ACK packet and the first client
-packet that carries `seq=1` and `ack=1`. A bare ACK is not that packet. #88 records the
-reading.
+The fingerprinter reads the interval between the SYN-ACK packet and point `C`. Point `C`
+is the first bare ACK that carries `seq=1` and `ack=1` and holds no payload. The
+fingerprinter sets the point once, so a later packet with the same numbers does not move
+it. The dissector and the Zeek package read the same packet. #826 records the ruling of
+2026-12-01.
+
+A QUIC datagram can carry several QUIC packets, and the fingerprinter reads each one in
+order. A server datagram that holds an Initial packet and a Handshake packet therefore
+fills point `B` and point `C`.
 
 The application latency is half the time from point `E` to point `F`. Point `E` is the
 first server packet with payload after the first client packet with payload. Point `F` is
