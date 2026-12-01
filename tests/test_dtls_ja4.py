@@ -433,3 +433,51 @@ def test_a_dtls_13_retry_that_adds_a_cookie_extension_writes_two_different_value
     values = ja4_values(first, second)
     assert values[0] != values[1]
     assert values[0].startswith("dd3i") and values[1].startswith("dd3i")
+
+
+def test_a_message_longer_than_the_cap_allocates_no_table_entry():
+    length = MAX_DTLS_HELLO_BYTES + 1
+    header = handshake_header(CLIENT_HELLO, length, 0, 0, 100)
+    fingerprinter = JA4Fingerprinter()
+    fingerprinter.process_packet(datagram(record(header + b"\x00" * 100)))
+    assert len(fingerprinter._dtls_fragments) == 0
+
+
+def test_a_message_that_takes_more_than_64_fragments_leaves_the_table():
+    fingerprinter = JA4Fingerprinter()
+    body = b"\x00" * 200
+    for offset in range(65):
+        fingerprinter.process_packet(datagram(fragment(CLIENT_HELLO, body, offset, 1)))
+    assert len(fingerprinter._dtls_fragments) == 0
+
+
+def test_a_message_of_64_fragments_stays_in_the_table():
+    fingerprinter = JA4Fingerprinter()
+    body = b"\x00" * 200
+    for offset in range(64):
+        fingerprinter.process_packet(datagram(fragment(CLIENT_HELLO, body, offset, 1)))
+    assert len(fingerprinter._dtls_fragments) == 1
+
+
+def test_ja4s_cleanup_connection_drops_the_fragments_of_the_connection():
+    fingerprinter = JA4SFingerprinter()
+    body = hello_body(server=True)
+    fingerprinter.process_packet(
+        datagram(fragment(SERVER_HELLO, body, 0, 10), sport=4433, dport=5000)
+    )
+    assert len(fingerprinter._dtls_fragments) == 1
+    fingerprinter.cleanup_connection("10.0.0.1", 4433, "10.0.0.2", 5000, "UDP")
+    assert len(fingerprinter._dtls_fragments) == 0
+
+
+def test_reset_drops_the_fragments_of_both_fingerprinters():
+    client = JA4Fingerprinter()
+    server = JA4SFingerprinter()
+    client.process_packet(datagram(fragment(CLIENT_HELLO, hello_body(), 0, 10)))
+    server.process_packet(
+        datagram(fragment(SERVER_HELLO, hello_body(server=True), 0, 10), sport=4433, dport=5000)
+    )
+    client.reset()
+    server.reset()
+    assert len(client._dtls_fragments) == 0
+    assert len(server._dtls_fragments) == 0
