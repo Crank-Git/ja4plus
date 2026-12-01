@@ -84,5 +84,8 @@
       708,
       719
     ]
-  }
+  },
+  "planReview": false,
+  "reviewWipLimit": 2,
+  "pluginVersion": "0.21.0"
 }
