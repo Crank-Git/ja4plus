@@ -91,8 +91,9 @@ COUNT_WORDS = {
 OWNER_SENTENCE = "FoxIO owns the JA4+ standard"
 INDEPENDENCE_SENTENCE = "This library is an independent implementation of that standard."
 
-# The lines of the README that a reader sees before the first heading.
-INTRODUCTION_LINES = 20
+# The lines of the README that a reader sees before the first heading. The archive notice
+# of 2026-12-01 adds 13 lines above the introduction, so the window grows from 20 to 33.
+INTRODUCTION_LINES = 33
 
 # The heading of the section that states the license of this project and of each method.
 LICENSE_HEADING = "## License"
