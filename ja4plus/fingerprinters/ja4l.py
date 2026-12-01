@@ -834,8 +834,11 @@ def _tcp_application_values(
     ttls = conn["ttls"]
     if not (ttls.get("client") and ttls.get("server")):
         return []
-    from_client = (source_port, target_port) == (conn["client_port"], conn["server_port"])
-    from_server = (source_port, target_port) == (conn["server_port"], conn["client_port"])
+    # A hostile capture can reach here with no role recorded, so a missing port reads as
+    # no direction.
+    roles = (conn.get("client_port"), conn.get("server_port"))
+    from_client = (source_port, target_port) == roles
+    from_server = (source_port, target_port) == roles[::-1]
 
     if "D" not in timestamps:
         if from_client:
