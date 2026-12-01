@@ -21,14 +21,14 @@ fingerprint.
 <part a>_<header hash>_<cookie name hash>_<cookie value hash>
 ```
 
-`ja4plus/fingerprinters/ja4h.py:433` builds part a, and
-`ja4plus/fingerprinters/ja4h.py:568` joins the four parts.
+`ja4plus/fingerprinters/ja4h.py:434` builds part a, and
+`ja4plus/fingerprinters/ja4h.py:569` joins the four parts.
 
 ## The parts
 
 | Part | Width | What it holds |
 |---|---|---|
-| Method | 2 | The first two characters of the request method, in lowercase, as `ge` for `GET`. |
+| Method | 2 | The code of the request method, as `ge` for `GET`, and `00` for a method outside the table of `## The method code`. |
 | Version | 2 | The HTTP version, as `11` for HTTP/1.1. |
 | Cookie | 1 | `c` when the request carries a `Cookie` header, and `n` when it carries none. |
 | Referer | 1 | `r` when the request carries a `Referer` header, and `n` when it carries none. |
@@ -41,6 +41,35 @@ fingerprint.
 **The header count reads the same list the header hash reads.** #219 records the defect
 where the count read one list and the hash read another.
 
+## The method code
+
+**The method code follows the 43-method table of the Wireshark dissector.** The maintainer
+ruled on 2026-12-01, on `Crank-Git/ja4plus-go#906` for both repositories, and #838 holds
+this half. The table is a verbatim copy of `wireshark/source/packet-ja4.c:1106-1151` at
+FoxIO `aaf2113`. The match ignores the case of the method, as `packet-ja4.c:1157-1164`
+does. **A method outside the table writes `00`.** `PRI` and `PURGE` both write `pr`, and the
+table keeps that overlap.
+
+| Method | Code | Method | Code | Method | Code |
+|---|---|---|---|---|---|
+| `ACL` | `ac` | `BASELINE-CONTROL` | `ba` | `BIND` | `bi` |
+| `CHECKIN` | `cn` | `CHECKOUT` | `ct` | `CONNECT` | `co` |
+| `COPY` | `cy` | `DELETE` | `de` | `GET` | `ge` |
+| `HEAD` | `he` | `LABEL` | `la` | `LINK` | `li` |
+| `LOCK` | `lo` | `MERGE` | `me` | `MKACTIVITY` | `ma` |
+| `MKCALENDAR` | `mc` | `MKCOL` | `ml` | `MKREDIRECTREF` | `mr` |
+| `MKWORKSPACE` | `mw` | `MOVE` | `mo` | `M-SEARCH` | `ms` |
+| `NOTIFY` | `no` | `OPTIONS` | `op` | `PATCH` | `pa` |
+| `POST` | `po` | `PRI` | `pr` | `PROPFIND` | `pf` |
+| `PROPPATCH` | `pp` | `PURGE` | `pr` | `PUT` | `pu` |
+| `REBIND` | `rb` | `REPORT` | `rp` | `SEARCH` | `se` |
+| `SUBSCRIBE` | `su` | `TRACE` | `tr` | `UNBIND` | `ub` |
+| `UNCHECKOUT` | `uc` | `UNLINK` | `ui` | `UNLOCK` | `uo` |
+| `UNSUBSCRIBE` | `un` | `UPDATE` | `up` | `UPDATEREDIRECTREF` | `ur` |
+| `VERSION-CONTROL` | `ve` |  |  |  |  |
+
+Before #838 the code was the first two characters of the method in lowercase.
+
 ## The hash rule
 
 The fingerprinter joins each list with a comma and hashes the result with SHA-256. It
@@ -49,8 +78,8 @@ keeps the first 12 characters of the hexadecimal digest.
 **An empty header list hashes, and part b writes `e3b0c44298fc`.** That value is the
 truncated SHA-256 of the empty string. **The zero sentinel `000000000000` reaches part c
 and part d alone.** A request that carries no cookie therefore writes the sentinel into
-the third part and the fourth part. `ja4plus/fingerprinters/ja4h.py:552` holds the header hash, and
-`ja4plus/fingerprinters/ja4h.py:558` holds the cookie name hash. R19 of
+the third part and the fourth part. `ja4plus/fingerprinters/ja4h.py:553` holds the header hash, and
+`ja4plus/fingerprinters/ja4h.py:559` holds the cookie name hash. R19 of
 `docs/specs/foxio/JA4H.md` holds the ruling of 2026-08-14.
 
 ## The raw forms

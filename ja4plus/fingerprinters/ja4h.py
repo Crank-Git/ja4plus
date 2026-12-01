@@ -24,6 +24,7 @@ from ja4plus.utils.http_utils import (
     extract_http_info,
     header_block_end,
     is_http_request,
+    method_code,
     split_http_lines,
 )
 from ja4plus.utils.tcp_stream import SEQUENCE_MASK, TCPStreamReassembler, sequence_before
@@ -409,7 +410,7 @@ def _ja4h_part_a(http_info: dict[str, Any]) -> str:
         The 12-character section that names the method, the version, the cookie flag,
         the referer flag, the header count and the language.
     """
-    method = http_info.get("method", "").lower()
+    method_field = method_code(http_info.get("method", ""))
     version_str = _http_version_to_str(http_info.get("version", ""))
 
     # Field a3 and field a4 read the header, and neither reads the header value. A
@@ -430,7 +431,7 @@ def _ja4h_part_a(http_info: dict[str, Any]) -> str:
 
     lang_code = _ja4h_language_code(http_info.get("language", ""))
 
-    return f"{method[:2]}{version_str}{has_cookie}{has_referer}{header_count_str}{lang_code}"
+    return f"{method_field}{version_str}{has_cookie}{has_referer}{header_count_str}{lang_code}"
 
 
 def _ja4h_language_code(language: str) -> str:

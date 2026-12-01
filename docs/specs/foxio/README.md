@@ -81,7 +81,7 @@ that read on 2026-12-01.
 | The window a connection holds open at the end of a capture, #214 | `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103`, which calls `do_ja4ssh` from `connection_state_remove` | None. The maintainer ruled on 2026-12-01 that #214 stands, and the register declines the dissector reading. |
 | The flag test that selects the SYN of a JA4T value, `Crank-Git/ja4plus-go#126` and #543 | The dissector at `aaf2113` masks the flags, as `ja4plus` does | None here. `Crank-Git/ja4plus-go#890` holds the question of the port. |
 | The JA4L-S timing fork, #622 | `zeek/testing/Baseline/tests.ja4-conn-quic/output:2`, which holds `10990_56_q` | None. The maintainer ruled on 2026-12-01 that #622 stands, and the register declines the dissector value. |
-| The JA4H method code outside the nine Rust names | None | #830 reads the dissector rule for this row. |
+| The JA4H method code | None | #838 follows the dissector table of 43 methods. |
 | The JA4L points a QUIC connection holds at point D | None | #830 reads the dissector rule for this row. |
 | The frame that emits a JA4H value, #607 | None | #830 reads the dissector rule for this row. |
 | The QUIC packets of one datagram that JA4L reads, #613 | None | #830 reads the dissector rule for this row. |
