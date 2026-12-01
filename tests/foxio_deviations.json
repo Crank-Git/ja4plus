@@ -439,13 +439,13 @@
   },
   "gre-sample.pcap/0:40264/JA4SSH.2": {
     "issue": 827,
-    "cause": "The dissector writes `c24s23_c4s4_c5s4` on frame 31, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c24s23_c4s4_c5s4` on frame 31, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
   "gre-sample.pcap/JA4SSH": {
     "issue": 827,
-    "cause": "The entry recorded a ruling of #105 against the FoxIO Python file, and that reading no longer explains the failure. The dissector and ja4plus write a different number of JA4SSH windows on this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector and ja4plus write a different number of JA4SSH values on this capture, and the difference is the one repeat of this capture, frame 31. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
@@ -1177,7 +1177,7 @@
   },
   "ssh-r.pcap/0:64980/JA4SSH.3": {
     "issue": 827,
-    "cause": "The dissector writes `c64s64_c33s48_c41s2` on frame 1851, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c64s64_c33s48_c41s2` on frame 1851, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
@@ -1195,7 +1195,7 @@
   },
   "ssh-r.pcap/1:46394/JA4SSH.2": {
     "issue": 827,
-    "cause": "The dissector writes `c48s21_c6s5_c4s5` on frame 339, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c48s21_c6s5_c4s5` on frame 339, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
@@ -1213,13 +1213,13 @@
   },
   "ssh-r.pcap/2:46396/JA4SSH.6": {
     "issue": 827,
-    "cause": "The dissector writes `c76s76_c66s65_c9s52` on frame 1831, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c76s76_c66s65_c9s52` on frame 1831, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
   "ssh-r.pcap/JA4SSH": {
     "issue": 827,
-    "cause": "The dissector and ja4plus write a different number of JA4SSH windows on this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector and ja4plus write a different number of JA4SSH values on this capture, and the difference is the three repeats of this capture, frames 339, 1831 and 1851. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
@@ -2305,19 +2305,19 @@
   },
   "sshv1.pcap/0:1022/JA4SSH.2": {
     "issue": 827,
-    "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 73, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 73, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
   "sshv1.pcap/0:1022/JA4SSH.3": {
     "issue": 827,
-    "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 74, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 74, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
   "sshv1.pcap/0:1022/JA4SSH.4": {
     "issue": 827,
-    "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 75, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 75, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
@@ -2701,19 +2701,19 @@
   },
   "v6.pcap/0:1022/JA4SSH.2": {
     "issue": 827,
-    "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 73, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 73, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
   "v6.pcap/0:1022/JA4SSH.3": {
     "issue": 827,
-    "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 74, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 74, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
   "v6.pcap/0:1022/JA4SSH.4": {
     "issue": 827,
-    "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 75, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 75, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
