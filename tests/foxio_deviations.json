@@ -2299,7 +2299,7 @@
   },
   "sshv1.pcap/0:1022/JA4SSH.1": {
     "issue": 827,
-    "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 72, and ja4plus writes `c20s20_c18s25_c10s1` at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 72, and ja4plus writes `c20s20_c18s25_c10s1` at this occurrence. The Zeek package counts every TCP payload segment in `ConnThreshold::packets_threshold_crossed`, `zeek/scripts/fingerprints/ja4ssh/main.zeek:75-91` at `aaf2113`, and it does not read the SSH version, so it counts all 25 server segments and agrees with ja4plus on the counts and the mode. The dissector counts only the segments tshark labels, 21 of the 25, because tshark stalls on SSH 1 (`wireshark/source/packet-ja4.c:1498-1508`). The standing rule of 2026-12-01 keeps the value ja4plus writes. Note: a scapy replay of the Zeek counting rule, and no Zeek run, gives teardown ACK fields `c11s2` against `c10s1`, because Zeek also counts bare ACK packets after the first FIN+ACK packet.",
     "decided": true,
     "capability": false
   },
@@ -2323,7 +2323,7 @@
   },
   "sshv1.pcap/JA4SSH": {
     "issue": 827,
-    "cause": "The entry recorded a ruling of #105 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes a JA4SSH value on four frames of this SSH 1 connection, and ja4plus writes one value that differs. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes four JA4SSH values on this SSH 1 connection and ja4plus writes one. The three repeats follow the FIN+ACK rule of `wireshark/source/packet-ja4.c:1426-1430`, which the Zeek package does not share (`zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105`). The first value differs as the entry for `JA4SSH.1` states. The Zeek package counts every TCP payload segment in `ConnThreshold::packets_threshold_crossed`, `zeek/scripts/fingerprints/ja4ssh/main.zeek:75-91` at `aaf2113`, and it does not read the SSH version, so it counts all 25 server segments and agrees with ja4plus on the counts and the mode. The dissector counts only the segments tshark labels, 21 of the 25, because tshark stalls on SSH 1 (`wireshark/source/packet-ja4.c:1498-1508`). The standing rule of 2026-12-01 keeps the value ja4plus writes.",
     "decided": true,
     "capability": false
   },
@@ -2695,7 +2695,7 @@
   },
   "v6.pcap/0:1022/JA4SSH.1": {
     "issue": 827,
-    "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 72, and ja4plus writes `c20s20_c18s25_c10s1` at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 72, and ja4plus writes `c20s20_c18s25_c10s1` at this occurrence. The Zeek package counts every TCP payload segment in `ConnThreshold::packets_threshold_crossed`, `zeek/scripts/fingerprints/ja4ssh/main.zeek:75-91` at `aaf2113`, and it does not read the SSH version, so it counts all 25 server segments and agrees with ja4plus on the counts and the mode. The dissector counts only the segments tshark labels, 21 of the 25, because tshark stalls on SSH 1 (`wireshark/source/packet-ja4.c:1498-1508`). The standing rule of 2026-12-01 keeps the value ja4plus writes. Note: a scapy replay of the Zeek counting rule, and no Zeek run, gives teardown ACK fields `c11s2` against `c10s1`, because Zeek also counts bare ACK packets after the first FIN+ACK packet.",
     "decided": true,
     "capability": false
   },
@@ -2719,7 +2719,7 @@
   },
   "v6.pcap/JA4SSH": {
     "issue": 827,
-    "cause": "The entry recorded a ruling of #105 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes a JA4SSH value on four frames of this SSH 1 connection, and ja4plus writes one value that differs. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
+    "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes four JA4SSH values on this SSH 1 connection and ja4plus writes one. The three repeats follow the FIN+ACK rule of `wireshark/source/packet-ja4.c:1426-1430`, which the Zeek package does not share (`zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105`). The first value differs as the entry for `JA4SSH.1` states. The Zeek package counts every TCP payload segment in `ConnThreshold::packets_threshold_crossed`, `zeek/scripts/fingerprints/ja4ssh/main.zeek:75-91` at `aaf2113`, and it does not read the SSH version, so it counts all 25 server segments and agrees with ja4plus on the counts and the mode. The dissector counts only the segments tshark labels, 21 of the 25, because tshark stalls on SSH 1 (`wireshark/source/packet-ja4.c:1498-1508`). The standing rule of 2026-12-01 keeps the value ja4plus writes.",
     "decided": true,
     "capability": false
   }

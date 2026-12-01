@@ -385,9 +385,9 @@ it.
 
 ### #827 — the dissector writes a value again on each later FIN+ACK packet
 
-**#827 declines 12 of its 16 entries on 2026-12-01.** Ten entries are `ssh-r.pcap` (3),
-`gre-sample.pcap` (1), `sshv1.pcap` (3) and `v6.pcap` (3). The 2 capture-level entries of
-`gre-sample.pcap` and `ssh-r.pcap` make up the other two.
+**#827 declines all 16 of its entries on 2026-12-01.** Ten entries are `ssh-r.pcap` (3),
+`gre-sample.pcap` (1), `sshv1.pcap` (3) and `v6.pcap` (3). The 4 capture-level entries and
+the 2 `JA4SSH.1` entries of `sshv1.pcap` and `v6.pcap` make up the other six.
 
 **The dissector writes a value on every FIN+ACK packet of a port 22 connection, and it
 resets no counter.** `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` holds the
@@ -404,11 +404,13 @@ two agree on the count. The standing rule of 2026-12-01 keeps the `ja4plus` valu
 counts every TCP segment, so its teardown value also counts bare ACK packets that follow the
 FIN+ACK packet. That difference belongs to #214 and to the ACK occurrence of #146.
 
-**The first value of `sshv1.pcap` and `v6.pcap` stays open.** The dissector writes
+**The maintainer ruled option (a) for the first value of `sshv1.pcap` and `v6.pcap`.** The dissector writes
 `c20s12_c18s21_c10s1` and `ja4plus` writes `c20s20_c18s25_c10s1`. tshark labels 21 of the 25
 server segments, at `wireshark/source/packet-ja4.c:1498-1508`. The Zeek package counts all 25
-in `ConnThreshold::packets_threshold_crossed`, so it agrees with `ja4plus` on both counts.
-Its ACK fields differ, and no Zeek run of these captures exists. The maintainer rules it.
+in `ConnThreshold::packets_threshold_crossed` (`main.zeek:75-91`), so it agrees with `ja4plus`
+on both counts. The standing rule keeps the `ja4plus` value. **Note:** a scapy replay of the
+Zeek counting rule, and no Zeek run, gives the ACK fields `c11s2` where both others give
+`c10s1`.
 
 ## The trailing window, and the reading #214 needed
 
