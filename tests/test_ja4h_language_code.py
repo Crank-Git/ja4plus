@@ -14,7 +14,7 @@ from scapy.all import IP, TCP, Raw, rdpcap
 
 from ja4plus.fingerprinters.ja4h import JA4HFingerprinter, generate_ja4h
 
-CAPTURE = Path(__file__).parent / "data" / "foxio_aaf21130" / "http-accept-language.pcap"
+CAPTURE = Path(__file__).parent / "foxio_vectors" / "http-accept-language.pcap"
 
 # Expected part a and hash of each request, from
 # wireshark/test/testdata/http-accept-language.pcap.json at aaf21130.

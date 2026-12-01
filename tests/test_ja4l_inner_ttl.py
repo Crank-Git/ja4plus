@@ -2,7 +2,7 @@
 
 FoxIO commit `b59250b8` changed the Zeek reference. `connection_SYN_packet` builds its
 record from the inner headers, so a tunneled connection reports the inner TTL and never
-the TTL of the tunnel. `tests/data/foxio_aaf21130/geneve.pcap` holds four connections.
+the TTL of the tunnel. `tests/foxio_vectors/geneve.pcap` holds four connections.
 Two of them travel inside GENEVE with an outer TTL of 200 and an inner TTL of 60 or 50.
 `zeek/testing/Baseline/tests.ja4-conn-geneve/output` expects `125000_60` for every
 JA4L-S value and `62500_50` for every JA4L-C value.
@@ -14,7 +14,7 @@ from scapy.all import IP, UDP, rdpcap
 
 from ja4plus.fingerprinters.ja4l import JA4LFingerprinter
 
-CAPTURE = Path(__file__).parent / "data" / "foxio_aaf21130" / "geneve.pcap"
+CAPTURE = Path(__file__).parent / "foxio_vectors" / "geneve.pcap"
 
 
 def values_of(path):

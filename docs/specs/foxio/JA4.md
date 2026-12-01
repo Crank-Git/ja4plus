@@ -335,7 +335,7 @@ holds the ruling.**
 holds `99`. The register holds that departure under #811.
 `wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states 17 expected TLS
 values, and `tests/test_alpn_foxio_hex_form.py` reads all 17 from
-`tests/data/foxio_aaf21130/ja4s-alpn.pcap`. `Crank-Git/ja4plus-go#871` holds the Go half, and
+`tests/foxio_vectors/ja4s-alpn.pcap`. `Crank-Git/ja4plus-go#871` holds the Go half, and
 `tests/test_alpn_end_byte_ruling.py` holds the separating packets.
 
 Verified against: https://github.com/FoxIO-LLC/ja4/blob/aaf2113031b76e98642355b69bf83799c3e6b9af/wireshark/test/test_tshark_output.py (retrieved 2026-11-30, commit `aaf2113031b76e98642355b69bf83799c3e6b9af`)
