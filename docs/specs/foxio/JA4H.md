@@ -380,7 +380,7 @@ This page raises no bound question.
 
 | Field | Rule | `ja4h.py` | Reading |
 |---|---|---|---|
-| a1, method code | R3 | `ja4h.py:285` and `ja4h.py:305` | Superseded on 2026-12-01 by `## The method ruling of 2026-12-01`. The earlier reading agreed with `python/ja4h.py:9` for the nine methods the parser read. |
+| a1, method code | R3 | `ja4h.py:285` and `ja4h.py:305` | Superseded on 2026-12-01 by `### The method ruling of 2026-12-01`. The earlier reading agreed with `python/ja4h.py:9` for the nine methods the parser read. |
 | a2, version code | R4 | `ja4h.py:29` to `ja4h.py:50`, used at `ja4h.py:286` | Agrees. `HTTP/1.0` writes `10`, `HTTP/1.1` writes `11`, `HTTP/2` writes `20`, `HTTP/3` writes `30`. |
 | a2, version token | R4 | `http_utils.py:18` | Agrees. The pattern reads `HTTP/<major>.<minor>`, `HTTP/2` and `HTTP/3`, and it reads no other token. |
 | a5, the two omitted names | R7 | `ja4h.py:293` | Agrees. The count drops `cookie` and `referer`, and it ignores the case of the name. |
@@ -472,9 +472,18 @@ table keeps that overlap.
 
 Rule R3 and disagreement D1 state the first-two-characters reading. The ruling superseded it.
 
+### The emission frame ruling of 2026-12-01
+
+**JA4H stays at the end of the request headers.** The maintainer ruled on 2026-12-01 that the
+body adds nothing to the value, because JA4H reads the request line and the headers alone. The
+dissector agrees. It sets `http_req` from the field `http.request.method` at
+`wireshark/source/packet-ja4.c:1168`, and it writes the value under `if (http_req != -100)` at
+`wireshark/source/packet-ja4.c:1663`. The Zeek package differs: `zeek/scripts/fingerprints/ja4h/main.zeek:145-157`
+computes the value in `http_message_done`, at the end of the body. #607 and #830 hold the record.
+
 ### The disagreements
 
-**D1 — Superseded on 2026-12-01 by `## The method ruling of 2026-12-01`. `http_utils.py:17` names nine request methods, and the reference reads any method.**
+**D1 — Superseded on 2026-12-01 by `### The method ruling of 2026-12-01`. `http_utils.py:17` names nine request methods, and the reference reads any method.**
 
 `REQUEST_LINE_PATTERN` lists `GET`, `POST`, `PUT`, `DELETE`, `HEAD`, `OPTIONS`, `CONNECT`,
 `TRACE` and `PATCH`. A request that carries any other method produces no JA4H value. R3
