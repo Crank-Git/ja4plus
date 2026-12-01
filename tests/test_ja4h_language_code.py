@@ -51,6 +51,8 @@ def _lang_code(value: str | bytes) -> str:
         ("da, en-GB;q=0.8", "da00"),
         ("en;q=0.9", "en00"),
         ("a*b", "a2ab"),
+        ("abc*", "abc2"),
+        ("abcdef", "abcd"),
     ],
 )
 def test_the_language_code_follows_the_foxio_rule(value: str, code: str) -> None:
