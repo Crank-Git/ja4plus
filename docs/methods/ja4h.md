@@ -21,8 +21,8 @@ fingerprint.
 <part a>_<header hash>_<cookie name hash>_<cookie value hash>
 ```
 
-`ja4plus/fingerprinters/ja4h.py:438` builds part a, and
-`ja4plus/fingerprinters/ja4h.py:550` joins the four parts.
+`ja4plus/fingerprinters/ja4h.py:433` builds part a, and
+`ja4plus/fingerprinters/ja4h.py:568` joins the four parts.
 
 ## The parts
 
@@ -33,7 +33,7 @@ fingerprint.
 | Cookie | 1 | `c` when the request carries a `Cookie` header, and `n` when it carries none. |
 | Referer | 1 | `r` when the request carries a `Referer` header, and `n` when it carries none. |
 | Header count | 2 | The count of headers the header hash reads. It stops at `99`. |
-| Language | 4 | The first four characters of the first `Accept-Language` value, without a hyphen, as `enus`. It is `0000` when the request carries no such header. |
+| Language | 4 | The first `Accept-Language` value, as `enus`. The code skips whitespace and a hyphen, writes a letter in lower case, and writes every other character as two hex digits, so `*` gives `2a00`. It is `0000` when the request carries no such header. |
 | Header hash | 12 | The hash of the header names, in wire order, without `Cookie` and without `Referer`. |
 | Cookie name hash | 12 | The hash of the sorted cookie names. |
 | Cookie value hash | 12 | The hash of the sorted cookie name and value pairs. |
@@ -49,8 +49,8 @@ keeps the first 12 characters of the hexadecimal digest.
 **An empty header list hashes, and part b writes `e3b0c44298fc`.** That value is the
 truncated SHA-256 of the empty string. **The zero sentinel `000000000000` reaches part c
 and part d alone.** A request that carries no cookie therefore writes the sentinel into
-the third part and the fourth part. `ja4plus/fingerprinters/ja4h.py:534` holds the header hash, and
-`ja4plus/fingerprinters/ja4h.py:540` holds the cookie name hash. R19 of
+the third part and the fourth part. `ja4plus/fingerprinters/ja4h.py:552` holds the header hash, and
+`ja4plus/fingerprinters/ja4h.py:558` holds the cookie name hash. R19 of
 `docs/specs/foxio/JA4H.md` holds the ruling of 2026-08-14.
 
 ## The raw forms

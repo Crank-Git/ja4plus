@@ -82,7 +82,7 @@ HASHING_LINES = (
     ),
     (
         "ja4plus/fingerprinters/ja4h.py",
-        534,
+        552,
         "part_b = hashlib.sha256(headers_str.encode()).hexdigest()[:12]",
     ),
 )

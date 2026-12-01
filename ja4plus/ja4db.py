@@ -125,7 +125,7 @@ _UNCACHED = object()
 
 # The first 12 hexadecimal characters of the SHA-256 hash of an empty input. The ruling
 # of 2026-08-14 makes this the value of a part that holds an empty list, and
-# `ja4plus/fingerprinters/ja4x.py:75` and `ja4plus/fingerprinters/ja4h.py:534` write it.
+# `ja4plus/fingerprinters/ja4x.py:75` and `ja4plus/fingerprinters/ja4h.py:552` write it.
 _EMPTY_LIST_HASH = "e3b0c44298fc"
 
 # The value the FoxIO Rust implementation writes for an empty list. FoxIO builds
