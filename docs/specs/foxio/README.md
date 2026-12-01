@@ -8,10 +8,46 @@ directory holds. It also states the procedure that every transcription under
 | Item | Value |
 |---|---|
 | Source | `https://github.com/FoxIO-LLC/ja4/tree/main/technical_details` |
-| Pinned commit | `16b96d95c220762cf658f67d678cda2aac95c81e` |
-| Retrieval date | 2026-09-30 |
+| Pinned commit | `aaf2113031b76e98642355b69bf83799c3e6b9af` |
+| Retrieval date | 2026-12-01 |
+| Frozen record of the deleted code | `16b96d95c220762cf658f67d678cda2aac95c81e` |
 
-Verified against: https://github.com/FoxIO-LLC/ja4/tree/main/technical_details (retrieved 2026-09-30, commit `16b96d95c220762cf658f67d678cda2aac95c81e`)
+Verified against: https://github.com/FoxIO-LLC/ja4/tree/aaf2113031b76e98642355b69bf83799c3e6b9af/technical_details (retrieved 2026-12-01, commit `aaf2113031b76e98642355b69bf83799c3e6b9af`)
+
+## The order of authority
+
+**FoxIO commit `a9fcfd21` deleted `python/` and `rust/` on 2026-11-17.** The pin
+`aaf2113` holds two implementations: the Wireshark dissector and the Zeek package. The
+maintainer ruled on 2026-11-30 to adopt this order, and #814 records the ruling.
+
+1. The FoxIO specification text in `technical_details/` decides first.
+2. The Wireshark dissector, `wireshark/source/packet-ja4.c`, decides where the text states
+   nothing. Its expected files are `wireshark/test/testdata/<capture>.json`.
+3. The Zeek package is the second reading. It decides where the dissector reports no
+   value.
+
+**If the dissector and the Zeek package disagree, record both readings and ask the
+maintainer.** `.claude/rules/conformance.md` states that procedure.
+
+**The maintainer ruled on 2026-12-01 how the conformance suite reads the reference.**
+#814 records both parts.
+
+1. The Zeek baselines decide the JA4 value. They are `zeek/testing/Baseline/tests.ja4-tls`,
+   `tests.ja4-tls-grease` and `tests.ja4-dtls`, and `tests/foxio_vectors/zeek_baseline/`
+   holds a copy of each one. Where no Zeek baseline holds a JA4 value, the frozen value
+   of the pin `16b96d95` stays. The suite names each such case a record of the deleted
+   code.
+2. An adapter maps each dissector frame to its stream, so the dissector is the reference
+   of JA4H, JA4S, JA4X, JA4L, JA4SSH, JA4T, JA4TS and JA4D. `tests/wireshark_reference.py`
+   holds the adapter.
+
+**No Zeek baseline names a connection or holds `ja4_r`, `ja4_o` or `ja4_ro`.** The suite
+therefore compares a Zeek JA4 value as a count over the capture, and the frozen file
+decides every raw JA4 form.
+
+**The Python files and the Rust snapshots stay as a record of the pin `16b96d95`.**
+`tests/foxio_vectors/*.json` and `tests/foxio_vectors/rust_expected/` hold them, and no
+case reads either one as the reference of a method other than JA4.
 
 ## The inventory
 
@@ -23,6 +59,10 @@ twelve hashes and all twelve byte counts hold at the new pin. The GitHub content
 interface reports the same blob for each of the twelve files at both commits. The new pin
 adds `pcap/sigalg-grease.pcapng`, which `tests/foxio_vectors/` holds, and it changes no
 file of `technical_details/`.
+
+**#814 moved the pin to `aaf2113` and took the measurement again on 2026-12-01.** All
+twelve hashes and all twelve byte counts hold at the new pin, so FoxIO changed no file of
+`technical_details/` between the two pins.
 
 | File | Bytes | SHA-256 | What it holds |
 |---|---|---|---|

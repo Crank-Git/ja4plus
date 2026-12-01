@@ -95,6 +95,41 @@
       "state": "open",
       "title": "Read the JA4L TTL from the inner header of a tunnel"
     },
+    "823": {
+      "epic": false,
+      "state": "open",
+      "title": "Write the raw JA4H value with the dissector's empty-field ending"
+    },
+    "824": {
+      "epic": false,
+      "state": "open",
+      "title": "Decide whether JA4H reads HTTP requests over UDP"
+    },
+    "825": {
+      "epic": false,
+      "state": "open",
+      "title": "Write the third field of JA4L and JA4LS"
+    },
+    "826": {
+      "epic": false,
+      "state": "open",
+      "title": "Match the dissector JA4L client latency on TCP"
+    },
+    "827": {
+      "epic": false,
+      "state": "open",
+      "title": "Match the dissector JA4SSH values on four captures"
+    },
+    "828": {
+      "epic": false,
+      "state": "open",
+      "title": "Write JA4 and JA4S for the DTLS capture"
+    },
+    "829": {
+      "epic": false,
+      "state": "open",
+      "title": "Decide whether JA4T reads a retransmitted SYN"
+    },
     "96": {
       "epic": false,
       "state": "closed",

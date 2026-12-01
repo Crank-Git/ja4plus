@@ -164,7 +164,7 @@ implementations write three parts and two write two parts.
 
 The user decided on the conformance evidence. Every one of the 116 JA4L values in
 `tests/foxio_vectors/*.json` holds two parts, and `tests/foxio_vectors/wireshark_expected/`
-holds 26 files, of which 15 carry a `ja4.ja4l` key. A three-part form deviates from all 116
+holds 41 files, of which 20 carry a `ja4.ja4l` key. A three-part form deviates from all 116
 comparisons, which moves the register from 116 entries to 230 and leaves no case that
 measures any JA4L value. **22 of the 116 sit on 11 captures that the Wireshark dissector
 publishes no JA4L value for**, so those 22 would carry a third part that no reference
@@ -597,8 +597,8 @@ PY
 3. **D1 needs no new vector either.** The 114 local values measure the part count on every
    run, and each one holds two parts.
 4. **The Wireshark expected-output files are the only local route to a three-part value.**
-   `tests/foxio_vectors/wireshark_expected/` holds 26 files, and 15 of them carry a
-   `ja4.ja4l` key. Those 15 files hold 44 `ja4.ja4l` values, and every one of the 44
+   `tests/foxio_vectors/wireshark_expected/` holds 41 files, and 20 of them carry a
+   `ja4.ja4l` key. Those 20 files hold 50 `ja4.ja4l` values, and every one of the 50
    carries three parts.
 
 **#611 corrected the count of item 4 on 2026-08-15, and this record supersedes the earlier

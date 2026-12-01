@@ -279,9 +279,14 @@ fallback under `.claude/rules/conformance.md`.
 
 ## The three declined reference behaviors
 
-`tests/foxio_deviations.json` holds 14 JA4SSH entries under four issues, and this section
-reads three of the four. #96 holds 4 entries, #97 holds 2 entries and #105 holds 3
-entries. The plan asked
+`tests/foxio_deviations.json` holds 22 JA4SSH entries under two issues, and this section
+reads neither of the two. #96 holds 0 entries, #97 holds 0 entries and #105 holds 0
+entries. **#814 moved the reference to the FoxIO Wireshark dissector on 2026-12-01.** The
+dissector holds the value ja4plus writes on the 6 entries of #96 and #97, so each one left
+the register. The dissector differs from ja4plus on the 3 entries of #105 for another
+reason, so each one moved to #827. #214 holds 6 entries and #827 holds 16. The three
+subsections below therefore record the readings against the FoxIO Python file of the pin
+`16b96d95`. The plan asked
 whether the specification explains each behavior or contradicts it. **The specification
 explains none of the three, and it contradicts two.** No decline reopens.
 
@@ -469,7 +474,7 @@ comes from the shared list of #96.
 ### What the parity harness compares today
 
 **The parity harness compares both JA4SSH values of the FoxIO Rust snapshot.**
-`tests/test_foxio_rust_parity.py:1718` opens `TestTheJa4sshValuesTheRustSnapshotHolds`.
+`tests/test_foxio_rust_parity.py:1727` opens `TestTheJa4sshValuesTheRustSnapshotHolds`.
 That class reads the `ja4ssh` block of
 `tests/foxio_vectors/rust_expected/ja4__insta@ssh2.pcapng.snap:215-217`, which holds
 `c36s36_c76s124_c74s5` and `c36s52_c42s76_c51s2`. It measures `ja4plus` against each one.

@@ -30,12 +30,6 @@ logger = logging.getLogger(__name__)
 # The register of known deviations. The module reads it once, at collection.
 DEVIATIONS = load_register()
 
-# FoxIO commit `a9fcfd21` deleted `rust/`, and #814 moved the reference to the dissector.
-# The snapshots stay as a record of the pin `16b96d95`. The conformance suite now builds a
-# JA4T key and a JA4X key for the same streams, so a key of this module carries this
-# prefix. One entry then never marks a case of each module.
-RECORD_PREFIX = "rust-record:"
-
 
 def _deviation_marks(key):
     """Return the marks one case carries, given its register key.
@@ -887,6 +881,13 @@ def hashed_form(raw):
     parts = raw.split("_")
     assert len(parts) == 3, "a JA4X_r value holds three parts: {}".format(raw)
     return "_".join(hash12(part) for part in parts)
+
+
+# FoxIO commit `a9fcfd21` deleted `rust/`, and #814 moved the reference to the dissector.
+# The snapshots stay as a record of the pin `16b96d95`. The conformance suite now builds a
+# JA4T key and a JA4X key for the same streams, so a key of this module carries this
+# prefix. One entry then never marks a case of each module.
+RECORD_PREFIX = "rust-record:"
 
 
 def register_keys():
