@@ -1,8 +1,9 @@
 """JA4L marker tests for a QUIC connection.
 
-The FoxIO specification image labels three parts, and `ja4plus` writes two timing parts.
-#225 holds the ruling. The user decided on 2026-08-08 that JA4L keeps two timing
-parts, and that a QUIC connection carries a protocol marker as the third part.
+The FoxIO specification image labels three parts. #225 ruled on 2026-08-08 that JA4L keeps
+two timing parts, and that a QUIC connection carries a protocol marker as the third part.
+The maintainer reversed the two-part reading on 2026-12-01 in #825: a TCP value writes the
+application latency as its third part, and a QUIC value keeps the marker.
 
 **The marker spells `quic`.** Two FoxIO implementations write a marker, and they spell it
 differently.
@@ -17,8 +18,8 @@ as a reference value", and `.claude/rules/external-apis.md:130` names the `q` ma
 one of the three Zeek divergences. The rule therefore declines the Zeek spelling, and the
 Wireshark spelling is the one published reading that remains.
 
-A TCP connection carries no marker, because no reference value in this repository can
-verify a third part on a TCP connection.
+A TCP connection carries no marker. Its third part is the application latency, and
+`tests/test_ja4l_third_field.py` holds the cases that read it.
 """
 
 from pathlib import Path
@@ -121,16 +122,17 @@ class TestTheQUICMarker:
         ]
 
     def test_a_tcp_value_carries_no_marker(self):
-        # The image labels a third part, and no reference value in this repository can
-        # verify one on a TCP connection. `.claude/rules/conformance.md` states the rule.
+        # A TCP value holds the application latency as its third part, and the marker
+        # `quic` belongs to a QUIC value alone. #825 holds the ruling of 2026-12-01.
         produced = values_on("badcurveball.pcap", BADCURVEBALL_TCP)
-        assert produced == ["JA4L-S=781_238", "JA4L-C=2181_64"]
+        assert produced == ["JA4L-S=781_238_9042", "JA4L-C=2181_64_114797"]
 
-    def test_no_tcp_value_of_any_vector_holds_a_third_part(self):
-        """Fail when a TCP connection gains a third part.
+    def test_every_tcp_value_of_any_vector_holds_a_numeric_third_part(self):
+        """Fail when a TCP connection gains a marker, or loses its third part.
 
-        The ruling moves a QUIC value alone. This case reads every capture, so a
-        marker that reaches the TCP branch fails here and not in one named case.
+        The ruling of #825 gives a TCP value three parts and a QUIC value the marker.
+        This case reads every capture, so a marker that reaches the TCP branch fails here
+        and not in one named case.
         """
         offenders = []
         for capture in sorted(VECTORS_DIR.glob("*.pcap")) + sorted(VECTORS_DIR.glob("*.pcapng")):
@@ -139,7 +141,7 @@ class TestTheQUICMarker:
                 fingerprinter.process_packet(packet)
             for entry in fingerprinter.get_fingerprints():
                 if entry["connection"].startswith("tcp_"):
-                    value = entry["fingerprint"].split("=", 1)[1]
-                    if len(value.split("_")) != 2:
+                    parts = entry["fingerprint"].split("=", 1)[1].split("_")
+                    if len(parts) != 3 or not all(part.isdigit() for part in parts):
                         offenders.append((capture.name, entry["fingerprint"]))
         assert offenders == []

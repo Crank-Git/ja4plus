@@ -1,22 +1,15 @@
-"""The JA4L return path reports more client values than the stored list holds.
+"""The JA4L return path reports the same client values the stored list holds.
 
-`process_packet` returns a client value for every packet that moves the client
-measurement point. The stored list holds one client value for one connection, because
-a later point replaces the value the fingerprinter already stored. The reference reports
-one client value for one connection. The stored list is therefore correct, and the
-return path reports the same value more than once.
+`process_packet` returned a client value for every packet that moved the client
+measurement point, and the stored list held one client value for one connection. #156
+measured that gap as 98 returned values against 60 stored values. #825 closed it for a
+TCP connection: the fingerprinter now reports the client value once, on the packet that
+fills point `F`, and the stored list holds that value.
 
-`tests/conformance_index.py` reads the stored list, so the conformance suite measures
-the correct value. No case there reads the return value of `process_packet`, and the
-divergence is therefore a comparison that never runs. This module runs it.
-
-#156 measured three candidate end-of-connection points that would close the gap. A FIN
-or a RST reports 26 of the 60 client values, because 34 connections never close inside
-their capture. Only a read of the stored list at the end of a capture reports all 60,
-and that is not a `process_packet` return. The user chose to record the divergence and
-to leave the return path as it is. `docs/specs/spec.md` holds the register row.
-
-These cases hold both counts, so they fail when either one moves.
+A client value reaches a caller in two places. `process_packet` returns the first value
+of a packet, and `last_extra_fingerprints` holds every later one. The processor reads
+both. These cases count both places, so they fail when a second report of one connection
+returns.
 """
 
 from functools import lru_cache
@@ -29,44 +22,44 @@ from ja4plus.fingerprinters.ja4l import JA4LFingerprinter
 
 VECTORS_DIR = Path(__file__).parent / "foxio_vectors"
 
-# The client value counts of every committed vector that produces one, as
-# (returned, stored). `returned` counts the packets for which `process_packet` returns a
-# client value. `stored` counts the entries the fingerprinter holds when the capture
-# ends. A capture whose two counts are equal holds one client measurement point per
-# connection, and no packet moves it.
+# The client value counts of every committed vector, as (returned, stored). `returned`
+# counts the values `process_packet` and `last_extra_fingerprints` report. `stored`
+# counts the entries the fingerprinter holds when the capture ends. A capture that holds
+# no TCP connection with a packet at point `F` reports no value, and that is why seven
+# captures hold zero.
 CLIENT_VALUE_COUNTS = {
-    "CVE-2018-6794.pcap": (3, 3),
-    "badcurveball.pcap": (2, 1),
-    "browsers-x509.pcapng": (6, 3),
+    "CVE-2018-6794.pcap": (0, 0),
+    "badcurveball.pcap": (1, 1),
+    "browsers-x509.pcapng": (3, 3),
     "chrome-cloudflare-quic-with-secrets.pcapng": (2, 2),
-    "gre-erspan-vxlan.pcap": (1, 1),
-    "gre-sample.pcap": (2, 1),
-    "http-empty-useragent.pcap": (3, 1),
-    "http1-with-cookies.pcapng": (2, 1),
-    "http2-with-cookies.pcapng": (2, 1),
+    "gre-erspan-vxlan.pcap": (0, 0),
+    "gre-sample.pcap": (1, 1),
+    "http-empty-useragent.pcap": (0, 0),
+    "http1-with-cookies.pcapng": (0, 0),
+    "http2-with-cookies.pcapng": (1, 1),
     "https-connect.pcap": (1, 1),
-    "https3-301-get.pcap": (2, 1),
-    "ipv6.pcapng": (2, 1),
-    "latest.pcapng": (11, 6),
-    "macos_tcp_flags.pcap": (2, 1),
-    "socks-https-example.pcap": (6, 3),
-    "socks4-https.pcap": (2, 1),
-    "ssh-r.pcap": (6, 3),
-    "ssh-scp-1050.pcap": (2, 1),
-    "ssh2-malformed.pcap": (2, 1),
-    "ssh2-moloch-crash.pcap": (2, 1),
-    "ssh2.pcapng": (14, 9),
-    "sshv1.pcap": (2, 1),
-    "tcpdump-geneve.pcap": (2, 1),
-    "tls-alpn-h2.pcap": (2, 1),
-    "tls3.pcapng": (15, 13),
-    "v6.pcap": (2, 1),
+    "https3-301-get.pcap": (1, 1),
+    "ipv6.pcapng": (0, 0),
+    "latest.pcapng": (5, 5),
+    "macos_tcp_flags.pcap": (1, 1),
+    "socks-https-example.pcap": (3, 3),
+    "socks4-https.pcap": (0, 0),
+    "ssh-r.pcap": (3, 3),
+    "ssh-scp-1050.pcap": (1, 1),
+    "ssh2-malformed.pcap": (1, 1),
+    "ssh2-moloch-crash.pcap": (1, 1),
+    "ssh2.pcapng": (7, 7),
+    "sshv1.pcap": (1, 1),
+    "tcpdump-geneve.pcap": (1, 1),
+    "tls-alpn-h2.pcap": (0, 0),
+    "tls3.pcapng": (12, 12),
+    "v6.pcap": (1, 1),
 }
 
 # The totals of the table above. The reference reports one client value for one
-# connection, so 60 is the count that matches the reference and 98 is the divergence.
-RETURNED_TOTAL = 98
-STORED_TOTAL = 60
+# connection, so both counts hold the same number.
+RETURNED_TOTAL = 47
+STORED_TOTAL = 47
 
 
 @lru_cache(maxsize=None)
@@ -88,8 +81,9 @@ def client_value_counts(capture_name):
     returned = 0
     for packet in rdpcap(str(VECTORS_DIR / capture_name)):
         value = fingerprinter.process_packet(packet)
-        if value and value.startswith("JA4L-C="):
-            returned += 1
+        for reported in [value, *fingerprinter.last_extra_fingerprints]:
+            if reported and reported.startswith("JA4L-C="):
+                returned += 1
     stored = sum(
         1
         for entry in fingerprinter.get_fingerprints()
@@ -105,22 +99,17 @@ class TestTheJA4LReturnPathAgainstTheStoredList:
     """Measure the client values the return path reports against the stored list."""
 
     @pytest.mark.parametrize("capture_name", sorted(CLIENT_VALUE_COUNTS))
-    def test_one_capture_reports_the_counts_the_register_row_holds(self, capture_name):
-        # A move in either count changes the divergence `docs/specs/spec.md` records,
-        # so it needs a new measurement and a new register row.
+    def test_one_capture_reports_the_counts_the_table_holds(self, capture_name):
         assert client_value_counts(capture_name) == CLIENT_VALUE_COUNTS[capture_name]
 
-    def test_the_return_path_reports_more_client_values_than_the_stored_list(self):
-        # The counts of #156, re-measured under #606. The return path reports 98
-        # client values and the stored list holds 60, across the committed vectors.
+    def test_the_return_path_reports_as_many_client_values_as_the_stored_list_holds(self):
         returned = sum(client_value_counts(name)[0] for name in CLIENT_VALUE_COUNTS)
         stored = sum(client_value_counts(name)[1] for name in CLIENT_VALUE_COUNTS)
         assert (returned, stored) == (RETURNED_TOTAL, STORED_TOTAL)
 
-    def test_the_return_path_never_reports_fewer_values_than_the_stored_list(self):
-        # The return path reports a value each time the client point moves, so it
-        # reports the stored value at least once for every connection. A capture that
-        # broke this rule would drop a client value the stored list holds.
+    def test_the_return_path_reports_each_client_value_once(self):
+        # A capture that returned a value twice would break this rule, and it would
+        # reach a caller as a repeated measurement of one connection.
         for name in CLIENT_VALUE_COUNTS:
             returned, stored = client_value_counts(name)
-            assert returned >= stored, name
+            assert returned == stored, name

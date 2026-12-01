@@ -477,12 +477,11 @@ class TestTheQuicMarkerDeviations:
             assert "the marker is the whole difference" in deviation.cause, key
 
 
-# The five entries whose expected-output file publishes no JA4L key. The FoxIO Python
+# The three entries whose expected-output file publishes no JA4L key. #825 removed the two
+# entries of `CVE-2018-6794.pcap`, because ja4plus now writes no value there either. The FoxIO Python
 # implementation deletes both JA4L keys when the run names another method, so the count
 # ja4plus produces has nothing to compare against.
 METHOD_FILTER_KEYS = (
-    "CVE-2018-6794.pcap/JA4L-C",
-    "CVE-2018-6794.pcap/JA4L-S",
     "https-connect.pcap/JA4L-C",
     "https-connect.pcap/JA4L-S",
     "tls-handshake.pcapng/JA4L-S",

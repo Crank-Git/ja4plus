@@ -20,7 +20,6 @@ from scapy.all import IP, TCP, Ether, rdpcap
 
 from ja4plus.fingerprinters import base
 from ja4plus.fingerprinters.base import NULL_LOCK, BaseFingerprinter, NullLock
-from ja4plus.fingerprinters.ja4l import JA4LFingerprinter
 from ja4plus.fingerprinters.ja4ts import JA4TSFingerprinter
 from ja4plus.processor import Processor
 
@@ -158,61 +157,6 @@ def concatenate(names, one_timeline):
             offset = max(float(packet.time) for packet in block) + 1.0
         packets.extend(block)
     return packets
-
-
-def handshake(client_ip, client_port, server_ip="10.0.0.1", server_port=443, start=1000.0):
-    """Return the three packets of one TCP handshake, with capture timestamps.
-
-    JA4L reports `JA4L-S` on the SYN-ACK packet and `JA4L-C` on the ACK packet, so this
-    handshake drives both halves of the JA4L state.
-
-    Args:
-        client_ip: The client address.
-        client_port: The client port.
-        server_ip: The server address.
-        server_port: The server port.
-        start: The capture timestamp of the SYN packet, in seconds.
-
-    Returns:
-        A list of the SYN, the SYN-ACK and the ACK packet, in that order.
-    """
-    syn = (
-        Ether()
-        / IP(src=client_ip, dst=server_ip, ttl=64)
-        / TCP(sport=client_port, dport=server_port, flags="S", seq=1000)
-    )
-    syn.time = start
-    syn_ack = (
-        Ether()
-        / IP(src=server_ip, dst=client_ip, ttl=128)
-        / TCP(sport=server_port, dport=client_port, flags="SA", seq=5000, ack=1001)
-    )
-    syn_ack.time = start + 0.010
-    ack = (
-        Ether()
-        / IP(src=client_ip, dst=server_ip, ttl=64)
-        / TCP(sport=client_port, dport=server_port, flags="A", seq=1001, ack=5001)
-    )
-    ack.time = start + 0.020
-    return [syn, syn_ack, ack]
-
-
-class BlockingList(list):
-    """A list that holds the first callers of `append` until the case releases them.
-
-    The case uses it to stop one thread inside `JA4LFingerprinter.process_packet`,
-    between the read of `len(self.fingerprints)` and the append that follows it.
-    """
-
-    def __init__(self, items=()):
-        super().__init__(items)
-        self.entered = threading.Event()
-        self.release = threading.Event()
-
-    def append(self, item):
-        self.entered.set()
-        self.release.wait(timeout=JOIN_TIMEOUT)
-        super().append(item)
 
 
 class FailOnAcquire:
@@ -585,121 +529,6 @@ class TestResetWhileEightThreadsProcessPackets:
         failures = [record.message for record in caplog.records if "failed" in record.message]
         assert failures == [], f"a fingerprinter raised: {failures[:5]}"
 
-    def test_reset_waits_for_the_thread_that_writes_a_stored_index(self):
-        """The forced case. `reset` cannot empty the list a writer already indexed.
-
-        `ja4l.py` stores the position of the client entry of a connection and overwrites
-        that position on a later packet. `reset` rebinds `self.fingerprints` to an empty
-        list, so a `reset` between the read of the index and the write raises
-        `IndexError`. The case holds the writer between the two with an `Event`.
-        """
-        fingerprinter = JA4LFingerprinter()
-        for packet in handshake("10.0.0.2", 40000):
-            fingerprinter.process_packet(packet)
-        assert fingerprinter.connections.values()[0]["client_entry"] == 1
-
-        # The SYN and the SYN-ACK of the second handshake run before the patch. Each of
-        # the two calls `packet_endpoints` and neither reads the stored index, so a
-        # writer parked on one of them measures nothing.
-        second_handshake = handshake("10.0.0.2", 40000, start=1002.0)
-        for packet in second_handshake[:2]:
-            fingerprinter.process_packet(packet)
-
-        entered = threading.Event()
-        release = threading.Event()
-        real_endpoints = ja4l_packet_endpoints()
-
-        def blocking_endpoints(packet):
-            entered.set()
-            release.wait(timeout=JOIN_TIMEOUT)
-            return real_endpoints(packet)
-
-        errors = []
-
-        def write():
-            try:
-                # The ACK reports `JA4L-C`, so it reads the stored index and writes at
-                # that position. `packet_endpoints` runs between the two.
-                fingerprinter.process_packet(second_handshake[2])
-            except Exception as error:  # noqa: BLE001
-                errors.append(error)
-
-        def clear():
-            try:
-                fingerprinter.reset()
-            except Exception as error:  # noqa: BLE001
-                errors.append(error)
-
-        import ja4plus.fingerprinters.ja4l as ja4l_module
-
-        ja4l_module.packet_endpoints = blocking_endpoints
-        try:
-            writer = threading.Thread(target=write)
-            writer.start()
-            assert entered.wait(timeout=JOIN_TIMEOUT), "the writer never reached the guard"
-
-            clearer = threading.Thread(target=clear)
-            clearer.start()
-            # The clearer now runs against a fingerprinter whose writer sits inside the
-            # guarded section. It waits for the lock for this whole interval.
-            time.sleep(0.25)
-            release.set()
-
-            writer.join(JOIN_TIMEOUT)
-            clearer.join(JOIN_TIMEOUT)
-        finally:
-            ja4l_module.packet_endpoints = real_endpoints
-
-        assert errors == [], f"the writer raised {errors!r}"
-
-    def test_two_threads_never_store_one_index_for_two_connections(self):
-        """The forced case. Two connections never share one entry of the value list.
-
-        `ja4l.py` reads `len(self.fingerprints)` and appends after it. A second thread
-        that appends between the two gives both connections the same stored position,
-        and the later value of one connection then overwrites the value of the other.
-        The case holds the first thread inside `append` with an `Event`.
-        """
-        fingerprinter = JA4LFingerprinter()
-        # Both connections exist and report `JA4L-S` before the race starts, so the two
-        # threads race on the client entry alone.
-        for packet in handshake("10.0.0.2", 40000)[:2]:
-            fingerprinter.process_packet(packet)
-        for packet in handshake("10.0.0.3", 40001, start=1001.0)[:2]:
-            fingerprinter.process_packet(packet)
-        assert len(fingerprinter.fingerprints) == 2
-
-        blocking = BlockingList(fingerprinter.fingerprints)
-        fingerprinter.fingerprints = blocking
-
-        errors = []
-
-        def feed(client_ip, client_port, start):
-            try:
-                fingerprinter.process_packet(handshake(client_ip, client_port, start=start)[2])
-            except Exception as error:  # noqa: BLE001
-                errors.append(error)
-
-        first = threading.Thread(target=feed, args=("10.0.0.2", 40000, 1000.0))
-        first.start()
-        assert blocking.entered.wait(timeout=JOIN_TIMEOUT), "the first thread never appended"
-
-        second = threading.Thread(target=feed, args=("10.0.0.3", 40001, 1001.0))
-        second.start()
-        # The second thread now runs against a fingerprinter whose first thread sits
-        # inside `append`. It waits for the lock for this whole interval.
-        time.sleep(0.25)
-        blocking.release.set()
-
-        first.join(JOIN_TIMEOUT)
-        second.join(JOIN_TIMEOUT)
-
-        assert errors == []
-        stored = sorted(
-            connection["client_entry"] for connection in fingerprinter.connections.values()
-        )
-        assert stored == [2, 3], f"two connections stored the positions {stored}"
-
 
 class TestTheConcurrencyContract:
     """The contract `README.md` states, measured, FR-concurrency-safety-15.
@@ -887,10 +716,3 @@ def on_another_thread(call, *args):
     thread.join(JOIN_TIMEOUT)
     assert not thread.is_alive(), "the second thread did not finish"
     return returned[0]
-
-
-def ja4l_packet_endpoints():
-    """Return the `packet_endpoints` function `ja4l.py` calls today."""
-    import ja4plus.fingerprinters.ja4l as ja4l_module
-
-    return ja4l_module.packet_endpoints

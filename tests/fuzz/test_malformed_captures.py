@@ -16,6 +16,9 @@ from tests.fuzz.support import (
     spy_on,
 )
 
+# The capture that fills no point `F`, so JA4L writes no value for it.
+NO_JA4L_VALUE = "CVE-2018-6794.pcap"
+
 # The parser each capture exists to exercise.
 NAMED_PARSER = {
     "ssh2-malformed.pcap": (ssh_utils, "parse_ssh_packet"),
@@ -26,8 +29,8 @@ NAMED_PARSER = {
 
 # The distinct fingerprints each capture produces today. The suite pins the methods
 # that read a packet payload, and it pins JA4T and JA4TS because they read the TCP
-# header. It pins no JA4L value, because register row 5 stays open and JA4L still
-# emits a second client value.
+# header. It pins no JA4L value, because that suite reads the value against the
+# dissector, and `tests/test_ja4l_third_field.py` holds the cases.
 #
 # #215 moved two JA4T values and one JA4TS value here. `badcurveball.pcap` gains the
 # second End of Option List entry that D2 counts, and `CVE-2018-6794.pcap` takes the
@@ -83,11 +86,19 @@ def test_a_foxio_malformed_capture_produces_the_recorded_fingerprints(vector_dir
         assert set(produced.get(method, [])) == expected, method
 
 
-@pytest.mark.parametrize("capture", MALFORMED_CAPTURES)
+@pytest.mark.parametrize("capture", [name for name in MALFORMED_CAPTURES if name != NO_JA4L_VALUE])
 def test_a_foxio_malformed_capture_produces_a_ja4l_value(vector_dir, capture):
     produced, _ = run_fingerprinters(read_capture(vector_dir, capture))
 
     assert produced.get("ja4l")
+
+
+def test_the_capture_with_no_client_payload_after_the_answer_produces_no_ja4l_value(vector_dir):
+    # No client packet with payload follows the first server payload, so no packet fills
+    # point `F`. The dissector writes no JA4L value for this capture either.
+    produced, _ = run_fingerprinters(read_capture(vector_dir, NO_JA4L_VALUE))
+
+    assert not produced.get("ja4l")
 
 
 def test_the_harness_reports_a_fingerprinter_that_raises(monkeypatch, vector_dir):

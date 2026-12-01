@@ -218,8 +218,7 @@ def connection_traffic(index, second):
     Returns:
         A list of six packets: a SYN, a SYN-ACK, one SSH record, one HTTP request, one
         TLS record and one QUIC Initial packet. The list carries no final ACK, because
-        the case seeds a state table rather than completing a handshake. Call
-        `handshake` for the three packets JA4L reads as one connection.
+        the case seeds a state table rather than completing a handshake.
     """
     client = f"10.{(index >> 16) & 0xFF}.{(index >> 8) & 0xFF}.{index & 0xFF}"
     port = 20000 + (index % 40000)
@@ -981,13 +980,41 @@ class TestTheStructuresThatHoldNoBound:
     bound". Goal 3 owns the list, and this case records the reading until then.
     """
 
+    @staticmethod
+    def ja4l_flood(processor, connections):
+        """Feed one processor `connections` TCP connections that each reach point `F`.
+
+        JA4L writes a value on the client packet that fills point `F`, so each connection
+        sends a handshake and one application exchange.
+        """
+        for index in range(connections):
+            client = f"10.1.{(index >> 8) & 0xFF}.{index & 0xFF}"
+            port = 20000 + index
+            start = 1000.0 + index * 0.1
+            steps = (
+                (client, port, "10.9.9.9", 8443, "S", 100, 0, None, 0.000),
+                ("10.9.9.9", 8443, client, port, "SA", 500, 101, None, 0.001),
+                (client, port, "10.9.9.9", 8443, "A", 101, 501, None, 0.002),
+                (client, port, "10.9.9.9", 8443, "PA", 101, 501, b"ab", 0.003),
+                ("10.9.9.9", 8443, client, port, "PA", 501, 103, b"cd", 0.004),
+                (client, port, "10.9.9.9", 8443, "PA", 103, 503, b"ef", 0.005),
+            )
+            for src, sport, dst, dport, flags, seq, ack, payload, offset in steps:
+                packet = IP(src=src, dst=dst, ttl=64) / TCP(
+                    sport=sport, dport=dport, flags=flags, seq=seq, ack=ack
+                )
+                if payload is not None:
+                    packet = packet / Raw(load=payload)
+                packet.time = start + offset
+                processor.process_packet(packet)
+
     def test_the_value_list_of_a_fingerprinter_grows_without_a_limit(self):
         processor = Processor()
-        flood(processor, first_index=0, connections=60)
+        self.ja4l_flood(processor, connections=60)
         short = len(processor.fingerprinters["ja4l"].fingerprints)
 
         processor = Processor()
-        flood(processor, first_index=0, connections=120)
+        self.ja4l_flood(processor, connections=120)
         long = len(processor.fingerprinters["ja4l"].fingerprints)
 
         assert short > 0, "the flood produced no value, so the case measures nothing"

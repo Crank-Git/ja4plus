@@ -25,6 +25,13 @@ REQUEST_HEAD = b"GET / HTTP/1.1\r\nHost: example.com"
 TERMINATORS = (b"\r\n\r\n", b"\n\n", b"\n\r\n", b"\r\n\n")
 
 
+# The bare ACK arrives 1 ms after the SYN-ACK, so point `C` there gives 500 us. A packet
+# at +50 ms moves the point and gives 25000 us. The client sends the packet at point `F`
+# 50 ms after the server answer, so part c reads 25000 us in both values.
+BARE_ACK_VALUE = "JA4L-C=500_128_25000"
+MOVED_VALUE = "JA4L-C=25000_128_25000"
+
+
 def _client(flags, sequence, acknowledgement, when, payload=b""):
     """Build one packet the client sends."""
     packet = (
@@ -58,6 +65,10 @@ def _values(packets):
 def _client_values(payload):
     """Return the client values a connection gives whose first payload packet is the request.
 
+    The connection holds the handshake, a bare ACK, the packet under test, a server
+    answer and a second client packet. The second client packet fills point `F`, and
+    the value appears there.
+
     Args:
         payload: The TCP payload of the packet the client sends after the handshake.
 
@@ -69,7 +80,10 @@ def _client_values(payload):
         [
             _client("S", 0, 0, 0.000),
             _server("SA", 0, 1, 0.001),
+            _client("A", 1, 1, 0.002),
             _client("PA", 1, 1, 0.051, payload),
+            _server("PA", 1, 1 + len(payload), 0.100, b"answer"),
+            _client("PA", 1 + len(payload), 7, 0.150, b"more"),
         ]
     )
     return [value for value in values if value.startswith("JA4L-C=")]
@@ -81,8 +95,8 @@ def test_the_gate_reads_a_request_that_ends_its_header_block_with_a_mixed_line_e
 
 
 def test_a_mixed_line_ending_request_completes_no_client_value():
-    """A request whose header block ends `\\n\\r\\n` moves the client measurement point nowhere."""
-    assert _client_values(REQUEST_HEAD + b"\n\r\n" + b"BODY") == []
+    """A request whose header block ends `\\n\\r\\n` leaves point `C` at the bare ACK."""
+    assert _client_values(REQUEST_HEAD + b"\n\r\n" + b"BODY") == [BARE_ACK_VALUE]
 
 
 def test_the_gate_reads_every_terminator_two_line_endings_build():
@@ -92,19 +106,19 @@ def test_the_gate_reads_every_terminator_two_line_endings_build():
 
 
 def test_no_terminator_two_line_endings_build_completes_a_client_value():
-    """No request of the four terminators moves the client measurement point."""
+    """No request of the four terminators moves point `C` off the bare ACK."""
     for terminator in TERMINATORS:
-        assert _client_values(REQUEST_HEAD + terminator + b"BODY") == []
+        assert _client_values(REQUEST_HEAD + terminator + b"BODY") == [BARE_ACK_VALUE]
 
 
 def test_a_request_that_holds_no_whole_header_block_moves_the_client_point():
     """A packet that holds the first part of a request completes a client value."""
-    assert _client_values(REQUEST_HEAD + b"\r\nAccept: */*\r\n") == ["JA4L-C=25000_128"]
+    assert _client_values(REQUEST_HEAD + b"\r\nAccept: */*\r\n") == [MOVED_VALUE]
 
 
 def test_a_payload_that_starts_no_request_moves_the_client_point():
     """A payload that starts no HTTP request completes a client value, terminator or not."""
-    assert _client_values(b"\x16\x03\x01\x00\x05\n\r\n") == ["JA4L-C=25000_128"]
+    assert _client_values(b"\x16\x03\x01\x00\x05\n\r\n") == [MOVED_VALUE]
 
 
 def test_the_fingerprinter_holds_no_second_copy_of_the_terminator_rule():

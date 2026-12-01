@@ -35,16 +35,22 @@ def test_the_capture_carries_a_tunnel_ttl_that_differs_from_the_inner_ttl():
     assert {p[IP].ttl for p in packets} == {200}
 
 
-def test_a_tunneled_connection_reports_the_inner_ttl_of_the_zeek_baseline():
-    assert values_of(CAPTURE) == {
-        "tcp_10.0.0.1:12345_10.0.0.2:443": ["JA4L-S=125000_60", "JA4L-C=62500_50"],
-        "tcp_192.168.1.1:54321_192.168.1.2:443": ["JA4L-S=125000_60", "JA4L-C=62500_50"],
-        "tcp_10.0.0.1:40000_10.0.0.2:8443": ["JA4L-S=125000_60"],
-        "tcp_192.168.1.1:40001_192.168.1.2:8443": ["JA4L-S=125000_60"],
+def test_a_tunneled_connection_holds_the_inner_ttl_of_the_zeek_baseline():
+    # The capture holds the handshake and no application data, so no packet fills
+    # point `F` and no value exists. The Zeek baseline writes the two TTLs at the
+    # handshake, and the connection state holds them from there on.
+    fingerprinter = JA4LFingerprinter()
+    for packet in rdpcap(str(CAPTURE)):
+        fingerprinter.process_packet(packet)
+    held = {
+        (conn["ttls"].get("server"), conn["ttls"].get("client"))
+        for conn in fingerprinter.connections.values()
     }
+    # The tunnel TTL is 200, and no connection holds it.
+    assert held == {(60, 50)}
+    assert len(fingerprinter.connections) == 4
 
 
-def test_no_value_of_the_capture_carries_the_tunnel_ttl():
-    values = [v for group in values_of(CAPTURE).values() for v in group]
-    assert len(values) == 6
-    assert not [v for v in values if v.endswith("_200")]
+def test_the_capture_holds_no_value_because_no_application_packet_exists():
+    # `wireshark_expected/geneve.pcap.json` holds no JA4L value either.
+    assert values_of(CAPTURE) == {}

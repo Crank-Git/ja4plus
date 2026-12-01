@@ -741,5 +741,5 @@ base commit. Each repair is also proven by reverting it alone.
 | **D1.** Field a1 reads the first two characters of any method, as `python/ja4h.py:9` does. The three references disagree, so the `Divergence register` of `docs/specs/spec.md` holds a row. | `http_utils.py:REQUEST_LINE_PATTERN` reads a method token and names no method. The three parse paths read that one pattern. | 15 |
 
 The reassembly gate keeps a narrow test. `is_http_request` admits a method the nine tokens
-omit only when the buffer holds a whole request line. `ja4l.py:365` reads the same gate, and
+omit only when the buffer holds a whole request line. `ja4l.py:555` reads the same gate, and
 a wider test would admit an SSH banner, which starts with method characters and one space.

@@ -48,14 +48,28 @@ class TestJA4LIPv6(unittest.TestCase):
         from ja4plus.fingerprinters.ja4l import JA4LFingerprinter
 
         fp = JA4LFingerprinter()
-        syn = IPv6(src="::1", dst="::2", hlim=64) / TCP(sport=12345, dport=443, flags="S")
-        result = fp.process_packet(syn)
-        self.assertIsNone(result)
+        client = IPv6(src="::1", dst="::2", hlim=64)
+        server = IPv6(src="::2", dst="::1", hlim=128)
+        syn = client / TCP(sport=12345, dport=443, flags="S", seq=0)
+        self.assertIsNone(fp.process_packet(syn))
         time.sleep(0.002)
-        synack = IPv6(src="::2", dst="::1", hlim=128) / TCP(sport=443, dport=12345, flags="SA")
-        result = fp.process_packet(synack)
-        self.assertIsNotNone(result, "JA4L should work with IPv6 SYN-ACK")
+        synack = server / TCP(sport=443, dport=12345, flags="SA", seq=0, ack=1)
+        self.assertIsNone(fp.process_packet(synack))
+        # The value appears on the client packet that fills point `F`.
+        steps = [
+            client / TCP(sport=12345, dport=443, flags="A", seq=1, ack=1),
+            client / TCP(sport=12345, dport=443, flags="PA", seq=1, ack=1) / Raw(b"ab"),
+            server / TCP(sport=443, dport=12345, flags="PA", seq=1, ack=3) / Raw(b"cd"),
+        ]
+        for packet in steps:
+            time.sleep(0.002)
+            self.assertIsNone(fp.process_packet(packet))
+        time.sleep(0.002)
+        final = client / TCP(sport=12345, dport=443, flags="PA", seq=3, ack=3) / Raw(b"ef")
+        result = fp.process_packet(final)
+        self.assertIsNotNone(result, "JA4L should work with IPv6 packets")
         self.assertTrue(result.startswith("JA4L-S="))
+        self.assertEqual(len(result.split("_")), 3)
 
 
 class TestJA4SSHIPv6(unittest.TestCase):

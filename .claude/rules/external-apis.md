@@ -219,13 +219,13 @@ three rules above part the Zeek script from the Python reference, so no such val
 reference value, whatever the register holds. The bar removes the Zeek value before fact
 5 reads the remaining sources.
 
-**Warning: the reasoning of that bar reaches the Wireshark dissector, and the bar does
-not name it.** The dissector appends a third part to every JA4L and JA4LS value it
-writes: a delta on a TCP connection, and the marker `quic` on a QUIC connection. That is
-the second of the three rules. #225 nevertheless records that this project adopted the
-`quic` marker from the dissector on purpose, so widening the bar would contradict a
-recorded ruling. #334 reports the finding and leaves the bar as it stands. The user
-decides what the bar covers.
+**The maintainer ruled on 2026-12-01, in #825, that the third part of a JA4L value and a
+JA4LS value follows the Wireshark dissector.** The dissector appends the one-way latency of
+the application handshake to a TCP value, and the marker `quic` to a QUIC value. `ja4plus`
+now writes both. The reversal of #225 leaves the bar on a Zeek value in place: the Zeek
+script still rounds the halved latency and still marks a QUIC connection with `q`, so no
+JA4L or JA4LS value of a Zeek baseline is a reference value. The Zeek third part agrees
+with the dissector on a TLS connection, and it is no reference.
 
 **This exception adopts no source as a vector.** It states which source may hold a
 reference value, and adoption is its own ruling. "Which baselines are usable as
