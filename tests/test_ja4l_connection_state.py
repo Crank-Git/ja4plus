@@ -242,3 +242,18 @@ def test_a_payload_packet_before_the_handshake_ack_fills_no_point():
     # No bare ACK precedes the first payload. The reference reads point `C` from the
     # first bare ACK, so its points `D`, `E` and `F` never start.
     assert _values(packets) == []
+
+
+def test_a_push_ack_with_no_payload_does_not_open_the_application_points():
+    """The reference opens point `D` on a packet that carries the ACK flag alone."""
+    packets = [_client("S", 0, 0, 0.000), _server("SA", 0, 1, 0.001)]
+    packets += [_client("PA", 1, 1, 0.002)] + _exchange(0.000)
+    assert _values(packets) == []
+
+
+def test_the_congestion_bits_of_a_bare_ack_do_not_hide_the_ack():
+    """The reference masks the ECE and CWR bits before it reads the flags."""
+    for flags in ("AE", "AC", "AEC"):
+        packets = [_client("S", 0, 0, 0.000), _server("SA", 0, 1, 0.001)]
+        packets += [_client(flags, 1, 1, 0.002)] + _exchange(0.000)
+        assert len(_values(packets)) == 2, flags
