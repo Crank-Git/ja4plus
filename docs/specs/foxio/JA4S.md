@@ -173,7 +173,7 @@ applies that rule to JA4S in `set_ja4s_alpn` of `wireshark/source/packet-ja4.c`.
 **A FoxIO measurement of JA4S now exists.**
 `wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states 17 expected values,
 and `tests/test_alpn_foxio_hex_form.py` reads each one from
-`tests/data/foxio_aaf21130/ja4s-alpn.pcap`. The capture also holds one DTLS 1.2 ServerHello,
+`tests/foxio_vectors/ja4s-alpn.pcap`. The capture also holds one DTLS 1.2 ServerHello,
 and `ja4plus` writes no JA4S for it. #811 leaves that gap open. R9 of
 `docs/specs/foxio/JA4.md` states the ruling, and `tests/test_alpn_end_byte_ruling.py` builds
 a ServerHello for each input.
@@ -278,7 +278,7 @@ table does not name is a field nobody read.**
 | GREASE in the extension list | R13 | `tls_utils.py:256` | Agrees with the Python and the Rust references, which R13 marks uncertain. Disagrees with the dissector and the Zeek script. |
 | ALPN, the absent case | R7 | `ja4s.py:413` | Agrees. `_get_alpn_value` returns `00`. |
 | ALPN, the first and the last character | R7 | `ja4s.py:297`, `ja4.py:105-109` | Agrees. 12 of the 126 measured values carry an ALPN. |
-| ALPN, a byte that is not alphanumeric | R7 | `ja4.py:57-109` | Ruled under #789 on 2026-10-01 UTC, and reversed under #811 on 2026-11-30. `tests/data/foxio_aaf21130/ja4s-alpn.pcap` measures it. |
+| ALPN, a byte that is not alphanumeric | R7 | `ja4.py:57-109` | Ruled under #789 on 2026-10-01 UTC, and reversed under #811 on 2026-11-30. `tests/foxio_vectors/ja4s-alpn.pcap` measures it. |
 | Cipher, four lowercase hex digits | R8 | `ja4s.py:303` | Agrees. `f"{cipher:04x}"`. |
 | Cipher, one value | R8 | `tls_utils.py:229-230` | Agrees. The reader takes the two bytes the ServerHello holds. |
 | Extension hash | R9 | `ja4s.py:305-307` | Agrees. `hashlib.sha256(ext_str.encode()).hexdigest()[:12]` over `",".join(f"{e:04x}")`. |

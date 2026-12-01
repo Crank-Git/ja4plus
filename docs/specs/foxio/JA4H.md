@@ -358,8 +358,9 @@ The two references therefore write a different field a5 and a different part b f
 request. The image settles nothing here, because its example is an HTTP/2 request and it
 states no pseudo-header rule.
 
-`python/test/testdata/` decides, under the rule `.claude/rules/external-apis.md` states.
-This project follows the Python reference.
+At the pin `16b96d95`, `python/test/testdata/` decided, under the precedence rule
+`.claude/rules/external-apis.md` stated, and this project followed the Python reference.
+#814 made the dissector the reference at the pin `aaf2113`, so this paragraph is a record.
 
 ## The comparison against this project
 

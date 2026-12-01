@@ -10,7 +10,7 @@ dissector calls that function for every ALPN value of JA4 and of JA4S.
 - Any other value writes the high hex digit of the first byte and the low hex digit of the
   last byte. A one-byte value is both the first byte and the last byte.
 
-`tests/data/foxio_aaf21130/ja4s-alpn.pcap` is the FoxIO capture, copied without change.
+`tests/foxio_vectors/ja4s-alpn.pcap` is the FoxIO capture, copied without change.
 `wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` at the same commit states
 the expected value of each ServerHello.
 
@@ -27,7 +27,7 @@ from scapy.all import rdpcap
 from ja4plus.fingerprinters.ja4 import compute_alpn_value
 from ja4plus.fingerprinters.ja4s import JA4SFingerprinter
 
-CAPTURE_PATH = Path(__file__).parent / "data" / "foxio_aaf21130" / "ja4s-alpn.pcap"
+CAPTURE_PATH = Path(__file__).parent / "foxio_vectors" / "ja4s-alpn.pcap"
 
 # The rows of the table of #811, and the single printable byte `0x2a`. Each row holds the
 # first ALPN value and the characters FoxIO writes.

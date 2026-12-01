@@ -54,8 +54,12 @@ from tests.conformance_index import (
     method_and_value,
     stream_identity,
 )
-from tests.foxio_deviations import load_register, lookup, occurrence_key, value_key
+from tests.foxio_deviations import load_register, lookup, occurrence_key, value_key, zeek_key
 from tests.foxio_manifest import compare, load_manifest
+from tests.wireshark_reference import dissector_path, index_dissector
+from tests.zeek_ja4_reference import BASELINES as ZEEK_BASELINES
+from tests.zeek_ja4_reference import baseline_values
+from tests.zeek_ja4_reference import captures as zeek_captures
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +67,29 @@ VECTORS_DIR = Path(__file__).parent / "foxio_vectors"
 
 # The methods this suite reports on every vector. A method that a vector does not
 # exercise is reported as not applicable, so the report separates it from a pass.
-REPORTED_METHODS = ("JA4", "JA4H", "JA4L-C", "JA4L-S", "JA4S", "JA4SSH", "JA4X")
+REPORTED_METHODS = (
+    "JA4",
+    "JA4D",
+    "JA4D6",
+    "JA4H",
+    "JA4L-C",
+    "JA4L-S",
+    "JA4S",
+    "JA4SSH",
+    "JA4T",
+    "JA4TS",
+    "JA4X",
+)
+
+# The methods whose reference is the frozen FoxIO Python file of the pin `16b96d95`. The
+# maintainer ruled on 2026-12-01 that the Zeek baselines decide the JA4 value, and that
+# the frozen value stays where no Zeek baseline holds one. No Zeek baseline names a
+# connection or holds a raw form, so every case of these methods reads the frozen file.
+# The suite names each such case a record of the deleted FoxIO Python and Rust code.
+FROZEN_METHODS = ("JA4", "JA4_o", "JA4_r", "JA4_ro")
+
+# The capture file suffixes of the vector set.
+CAPTURE_SUFFIXES = (".pcap", ".pcapng", ".cap")
 
 
 def have_vectors():
@@ -92,40 +118,106 @@ def _load_expected(json_path):
         return json.load(handle)
 
 
+def _frozen_path(pcap_path):
+    """Return the path of the frozen FoxIO Python file of one capture."""
+    return VECTORS_DIR / "{}.json".format(pcap_path.name)
+
+
+# ---------------------------------------------------------------------------
+# The reference of one capture
+# ---------------------------------------------------------------------------
+
+
+def _frozen_streams(pcap_path):
+    """Return the streams of the frozen file, with the JA4 methods alone.
+
+    The frozen file of the pin `16b96d95` decides the four JA4 methods and no other
+    method. The dissector decides every other method.
+    """
+    path = _frozen_path(pcap_path)
+    if not path.is_file():
+        return {}
+    streams = index_expected(_load_expected(path))
+    for stream in streams.values():
+        stream.methods = {
+            method: occurrences
+            for method, occurrences in stream.methods.items()
+            if method in FROZEN_METHODS
+        }
+    return streams
+
+
+def _reference_streams(pcap_path):
+    """Return every reference stream of one capture: the frozen JA4 file and the dissector.
+
+    The two sources name disjoint methods. Where both hold one stream, the adapter takes
+    the index and the port of the frozen file, so the two keys agree.
+
+    Args:
+        pcap_path: The path of the capture.
+
+    Returns:
+        A map of stream identity to ReferenceStream.
+    """
+    streams = _frozen_streams(pcap_path)
+    for identity, stream in index_dissector(pcap_path.name, pcap_path).items():
+        known = streams.get(identity)
+        if known is None:
+            streams[identity] = stream
+        else:
+            known.methods.update(stream.methods)
+            known.frames = stream.frames
+    return streams
+
+
+def _has_reference(pcap_path):
+    """Return True when a frozen file, a dissector file or a Zeek baseline reads the capture."""
+    return (
+        _frozen_path(pcap_path).is_file()
+        or dissector_path(pcap_path.name).is_file()
+        or pcap_path.name in zeek_captures()
+    )
+
+
 # ---------------------------------------------------------------------------
 # Test parameters
 # ---------------------------------------------------------------------------
 
 
 def _vector_files():
-    """Return the (pcap_path, json_path) pair of every available vector."""
+    """Return the path of every capture that a reference reads."""
     if not have_vectors():
         return []
-    pairs = []
-    for json_path in sorted(VECTORS_DIR.glob("*.json")):
-        pcap_name = json_path.stem  # e.g. "tls12.pcap" or "tls-handshake.pcapng"
-        pcap_path = VECTORS_DIR / pcap_name
-        if pcap_path.exists():
-            pairs.append((pcap_path, json_path))
-    return pairs
+    return [
+        path
+        for path in sorted(VECTORS_DIR.iterdir())
+        if path.suffix in CAPTURE_SUFFIXES and path.is_file() and _has_reference(path)
+    ]
 
 
 def _vector_params():
     """Return one parameter set for every vector."""
-    return [
-        pytest.param(pcap_path, json_path, id=pcap_path.name)
-        for pcap_path, json_path in _vector_files()
-    ]
+    return [pytest.param(pcap_path, id=pcap_path.name) for pcap_path in _vector_files()]
 
 
-def _value_params():
-    """Return one parameter set for every expected (vector, stream, occurrence)."""
+def _value_params(frozen):
+    """Return one parameter set for every reference (vector, stream, method, occurrence).
+
+    Args:
+        frozen: True for the cases of the frozen JA4 file, and False for the cases of the
+            dissector.
+    """
     params = []
-    for pcap_path, json_path in _vector_files():
-        streams = index_expected(_load_expected(json_path))
-        for stream in sorted(streams.values(), key=lambda item: (item.index, item.identity)):
+    for pcap_path in _vector_files():
+        streams = _reference_streams(pcap_path)
+        for stream in sorted(streams.values(), key=lambda item: (str(item.index), item.label)):
             for method in sorted(stream.methods):
+                if (method in FROZEN_METHODS) != frozen:
+                    continue
                 for occurrence, expected in sorted(stream.methods[method].items()):
+                    key = value_key(
+                        pcap_path.name, stream.index, stream.src_port, method, occurrence
+                    )
                     params.append(
                         pytest.param(
                             pcap_path,
@@ -140,25 +232,44 @@ def _value_params():
                                 method,
                                 occurrence,
                             ),
-                            marks=_deviation_marks(
-                                value_key(
-                                    pcap_path.name,
-                                    stream.index,
-                                    stream.src_port,
-                                    method,
-                                    occurrence,
-                                )
-                            ),
+                            marks=_deviation_marks(key),
                         )
                     )
+    return params
+
+
+def _all_value_params():
+    """Return the value parameter sets of both sources."""
+    return _value_params(frozen=True) + _value_params(frozen=False)
+
+
+def _zeek_params():
+    """Return one parameter set for every line of every Zeek JA4 baseline."""
+    params = []
+    for name, (capture, _) in sorted(ZEEK_BASELINES.items()):
+        seen = {}
+        for method, value in baseline_values(name):
+            seen[method] = seen.get(method, 0) + 1
+            key = zeek_key(capture, name, method, seen[method])
+            params.append(
+                pytest.param(
+                    capture,
+                    name,
+                    method,
+                    seen[method],
+                    value,
+                    id="{}-{}-{}.{}".format(capture, name, method, seen[method]),
+                    marks=_deviation_marks(key),
+                )
+            )
     return params
 
 
 def _method_params():
     """Return one parameter set for every (vector, method) pair the suite reports."""
     params = []
-    for pcap_path, json_path in _vector_files():
-        streams = index_expected(_load_expected(json_path))
+    for pcap_path in _vector_files():
+        streams = _reference_streams(pcap_path)
         methods = set(REPORTED_METHODS)
         for stream in streams.values():
             methods.update(stream.methods)
@@ -166,7 +277,6 @@ def _method_params():
             params.append(
                 pytest.param(
                     pcap_path,
-                    json_path,
                     method,
                     id="{}-{}".format(pcap_path.name, method),
                     marks=_deviation_marks(occurrence_key(pcap_path.name, method)),
@@ -288,14 +398,11 @@ class TestConformanceIndex:
         assert stream.methods["JA4_r"] == {1: "t13d1715h2_002f,0035_0005,000a_0403"}
 
     def test_the_raw_method_map_names_only_a_key_the_reference_publishes(self):
-        # The FoxIO Python implementation publishes the first five keys, and an
-        # expected-output file under `tests/foxio_vectors/` holds each one. It publishes
-        # no JA4X_r key, and two other FoxIO implementations do:
-        # `rust/ja4x/src/lib.rs` writes `ja4x_r` and
-        # `wireshark/source/packet-ja4.c:1726` registers `ja4.ja4x_r`. #267 decided that
-        # this project publishes it, and `tests/test_foxio_rust_parity.py` compares it
-        # against the FoxIO Rust snapshot through the hash.
-        published = {"JA4_r", "JA4_ro", "JA4_o", "JA4S_r", "JA4H_ro", "JA4X_r"}
+        # The frozen FoxIO Python file publishes the three raw JA4 keys. The dissector
+        # publishes the other four: `ja4.ja4s_r`, `ja4.ja4h_r`, `ja4.ja4h_ro` and
+        # `ja4.ja4x_r`. `wireshark/test/generate-output-files.sh` at FoxIO `aaf2113` names
+        # each one. #267 decided that this project publishes `JA4X_r`.
+        published = {"JA4_r", "JA4_ro", "JA4_o", "JA4S_r", "JA4H_r", "JA4H_ro", "JA4X_r"}
         named = {method for pairs in RAW_METHODS.values() for method, _ in pairs}
         assert named == published
 
@@ -360,44 +467,38 @@ def test_the_produced_index_holds_every_raw_form_ja4plus_computes():
     for vector in ("tls-alpn-h2.pcap", "http1-with-cookies.pcapng", "https-connect.pcap"):
         for values in index_produced(VECTORS_DIR / vector).values():
             methods.update(values)
-    assert {"JA4_r", "JA4_ro", "JA4_o", "JA4S_r", "JA4H_ro", "JA4X_r"} <= methods
+    assert {"JA4_r", "JA4_ro", "JA4_o", "JA4S_r", "JA4H_r", "JA4H_ro", "JA4X_r"} <= methods
 
 
 @pytest.mark.spec_validation
 @pytest.mark.skipif(not have_vectors(), reason="FoxIO test vectors not downloaded")
 def test_the_suite_collects_one_case_for_every_raw_key_of_the_reference():
-    """Fail when a raw key the reference publishes carries no case.
+    """Fail when a raw key a reference publishes carries no case.
 
-    The FoxIO Python implementation publishes a raw key for JA4, JA4S and JA4H, and this
-    check reads its expected-output files alone. A raw form no case reads is a value this
-    project never compares, which is the defect #121 records.
-
-    `JA4X_r` is absent here because no expected-output file holds the key.
-    `TestTheJa4xRawFormTheRustSnapshotImplies` in `tests/test_foxio_rust_parity.py`
-    compares it against the FoxIO Rust snapshot through the hash, so it is no such value.
+    The frozen FoxIO Python file publishes the three raw JA4 keys. The dissector publishes
+    `ja4.ja4s_r`, `ja4.ja4h_r`, `ja4.ja4h_ro` and `ja4.ja4x_r`. A raw form no case reads
+    is a value this project never compares, which is the defect #121 records.
     """
     collected = {
         method
-        for _, _, method, _, _ in (param.values for param in _value_params())
+        for _, _, method, _, _ in (param.values for param in _all_value_params())
         if "_" in method
     }
-    assert collected == {"JA4_r", "JA4_ro", "JA4_o", "JA4S_r", "JA4H_ro"}
+    assert collected == {"JA4_r", "JA4_ro", "JA4_o", "JA4S_r", "JA4H_r", "JA4H_ro", "JA4X_r"}
 
 
-@pytest.mark.spec_validation
-@pytest.mark.skipif(not have_vectors(), reason="FoxIO test vectors not downloaded")
-@pytest.mark.parametrize("pcap_path,stream,method,occurrence,expected", _value_params())
-def test_the_produced_fingerprint_equals_the_reference(
-    pcap_path, stream, method, occurrence, expected
-):
-    """Compare one occurrence of one method on one stream against the reference."""
+def _compare_one_value(pcap_path, stream, method, occurrence, expected):
+    """Fail when ja4plus produces a different value at one occurrence of one stream."""
     produced = index_produced(pcap_path).get(stream.identity, {}).get(method, ())
+    frame = getattr(stream, "frames", {}).get((method, occurrence))
+    where = "" if frame is None else " frame {}".format(frame)
     if len(produced) < occurrence:
         pytest.fail(
-            "{} {} {}.{}: expected={!r} produced=<none>, {} produced {} value(s) "
+            "{} {}{} {}.{}: expected={!r} produced=<none>, {} produced {} value(s) "
             "on this stream".format(
                 pcap_path.name,
                 stream.label,
+                where,
                 method,
                 occurrence,
                 expected,
@@ -409,23 +510,79 @@ def test_the_produced_fingerprint_equals_the_reference(
     actual = produced[occurrence - 1]
     if actual != expected:
         pytest.fail(
-            "{} {} {}.{}: expected={!r} produced={!r}".format(
-                pcap_path.name, stream.label, method, occurrence, expected, actual
+            "{} {}{} {}.{}: expected={!r} produced={!r}".format(
+                pcap_path.name, stream.label, where, method, occurrence, expected, actual
             )
         )
 
 
 @pytest.mark.spec_validation
 @pytest.mark.skipif(not have_vectors(), reason="FoxIO test vectors not downloaded")
-@pytest.mark.parametrize("pcap_path,json_path,method", _method_params())
-def test_the_produced_occurrence_keys_equal_the_reference(pcap_path, json_path, method):
+@pytest.mark.parametrize("pcap_path,stream,method,occurrence,expected", _value_params(frozen=False))
+def test_the_produced_fingerprint_equals_the_reference(
+    pcap_path, stream, method, occurrence, expected
+):
+    """Compare one occurrence of one method on one stream against the dissector.
+
+    `tests/wireshark_reference.py` maps each dissector frame to its stream, and it numbers
+    the values of one method on one stream in frame order.
+    """
+    _compare_one_value(pcap_path, stream, method, occurrence, expected)
+
+
+@pytest.mark.spec_validation
+@pytest.mark.skipif(not have_vectors(), reason="FoxIO test vectors not downloaded")
+@pytest.mark.parametrize("pcap_path,stream,method,occurrence,expected", _value_params(frozen=True))
+def test_the_produced_fingerprint_equals_the_frozen_record(
+    pcap_path, stream, method, occurrence, expected
+):
+    """Compare one JA4 value against the record of the deleted FoxIO Python code.
+
+    FoxIO commit `a9fcfd21` deleted `python/` and `rust/`. The frozen file of the pin
+    `16b96d95` stays the reference for a JA4 value that no Zeek baseline holds, by the
+    ruling of 2026-12-01.
+    """
+    _compare_one_value(pcap_path, stream, method, occurrence, expected)
+
+
+@pytest.mark.spec_validation
+@pytest.mark.skipif(not have_vectors(), reason="FoxIO test vectors not downloaded")
+@pytest.mark.parametrize("capture,baseline,method,line,expected", _zeek_params())
+def test_the_produced_values_hold_the_zeek_baseline_value(
+    capture, baseline, method, line, expected
+):
+    """Fail when ja4plus produces a Zeek baseline value fewer times than the baseline holds.
+
+    A baseline is sorted and names no connection, so line `n` asks for the value as many
+    times as lines 1 to `n` hold it.
+    """
+    lines = [value for name, value in baseline_values(baseline) if name == method]
+    wanted = lines[:line].count(expected)
+    produced = [
+        value
+        for methods in index_produced(VECTORS_DIR / capture).values()
+        for value in methods.get(method, ())
+    ]
+    if produced.count(expected) < wanted:
+        pytest.fail(
+            "{} {} {} line {}: the baseline holds {!r} {} time(s) up to this line, and "
+            "ja4plus produces it {} time(s)".format(
+                capture, baseline, method, line, expected, wanted, produced.count(expected)
+            )
+        )
+
+
+@pytest.mark.spec_validation
+@pytest.mark.skipif(not have_vectors(), reason="FoxIO test vectors not downloaded")
+@pytest.mark.parametrize("pcap_path,method", _method_params())
+def test_the_produced_occurrence_keys_equal_the_reference(pcap_path, method):
     """Compare the occurrence keys of one method on one vector against the reference.
 
     A vector that produces more fingerprints than the reference fails, and the failure
     names the extra occurrence keys. A vector that exercises the method nowhere is
     reported as not applicable.
     """
-    streams = index_expected(_load_expected(json_path))
+    streams = _reference_streams(pcap_path)
     produced = index_produced(pcap_path)
 
     labels = {identity: stream.label for identity, stream in streams.items()}
@@ -471,19 +628,20 @@ def _unlabelled(identity):
 
 @pytest.mark.spec_validation
 @pytest.mark.skipif(not have_vectors(), reason="FoxIO test vectors not downloaded")
-@pytest.mark.parametrize("pcap_path,json_path", _vector_params())
-def test_the_vector_is_readable(pcap_path, json_path):
-    """Read the capture and the expected-output file of one vector."""
+@pytest.mark.parametrize("pcap_path", _vector_params())
+def test_the_vector_is_readable(pcap_path):
+    """Read the capture and every expected-output file of one vector."""
     from scapy.all import rdpcap
 
     packets = rdpcap(str(pcap_path))
     assert len(packets) > 0, "No packets in {}".format(pcap_path.name)
 
-    expected = _load_expected(json_path)
-    # FoxIO ships an empty array for a capture that its Python implementation
-    # produces no fingerprint for, such as dhcp.pcapng. That file is still a
-    # valid vector, so an empty array is not a defect.
-    assert isinstance(expected, list), "Expected JSON should be a list of records"
+    # FoxIO ships an empty array for a capture that a reference produces no fingerprint
+    # for, such as `tls12.pcap` under the dissector. That file is still a valid vector,
+    # so an empty array is not a defect.
+    for path in (_frozen_path(pcap_path), dissector_path(pcap_path.name)):
+        if path.is_file():
+            assert isinstance(_load_expected(path), list), "{} is not a list".format(path)
 
 
 @pytest.mark.spec_validation
@@ -496,8 +654,10 @@ def test_the_suite_collects_at_least_one_vector():
 def _collected_case_counts():
     """Return the number of test cases the suite collected for each vector."""
     counts = {}
-    for param in _value_params():
+    for param in _all_value_params():
         counts[param.values[0].name] = counts.get(param.values[0].name, 0) + 1
+    for param in _zeek_params():
+        counts[param.values[0]] = counts.get(param.values[0], 0) + 1
     for param in _method_params():
         counts[param.values[0].name] = counts.get(param.values[0].name, 0) + 1
     return counts
@@ -532,11 +692,17 @@ def collected_register_keys():
     """
     keys = {
         value_key(pcap_path.name, stream.index, stream.src_port, method, occurrence)
-        for pcap_path, stream, method, occurrence, _ in (param.values for param in _value_params())
+        for pcap_path, stream, method, occurrence, _ in (
+            param.values for param in _all_value_params()
+        )
     }
     keys.update(
         occurrence_key(pcap_path.name, method)
-        for pcap_path, _, method in (param.values for param in _method_params())
+        for pcap_path, method in (param.values for param in _method_params())
+    )
+    keys.update(
+        zeek_key(capture, baseline, method, line)
+        for capture, baseline, method, line, _ in (param.values for param in _zeek_params())
     )
     return keys
 
@@ -551,7 +717,9 @@ def test_the_register_key_of_every_case_is_unique():
     """
     keys = [
         value_key(pcap_path.name, stream.index, stream.src_port, method, occurrence)
-        for pcap_path, stream, method, occurrence, _ in (param.values for param in _value_params())
+        for pcap_path, stream, method, occurrence, _ in (
+            param.values for param in _all_value_params()
+        )
     ]
     duplicates = sorted({key for key in keys if keys.count(key) > 1})
     assert not duplicates, "two cases share one register key: {}".format(duplicates)

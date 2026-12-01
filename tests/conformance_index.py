@@ -35,9 +35,9 @@ logger = logging.getLogger(__name__)
 # form. `JA4_o` holds a hash of the original-order fields rather than a raw form, and the
 # reference publishes it beside `JA4_ro`, so the index treats the two the same way.
 #
-# JA4H names only `JA4H_ro`, because the per-stream expected-output file this module reads
-# publishes no `JA4H_r` key. The per-packet files of the Wireshark dissector publish 62 of
-# them, and `tests/test_ja4h_raw_sorted.py` compares the produced value against those.
+# JA4H names both raw keys. The frozen FoxIO Python file publishes `JA4H_ro` alone, and
+# the dissector publishes `ja4.ja4h_r` and `ja4.ja4h_ro`. #814 made the dissector the
+# reference, so the suite compares both.
 RAW_METHODS = {
     "JA4": (
         ("JA4_r", "raw"),
@@ -45,10 +45,8 @@ RAW_METHODS = {
         ("JA4_o", "fingerprint_original_order"),
     ),
     "JA4S": (("JA4S_r", "raw"),),
-    "JA4H": (("JA4H_ro", "raw_original_order"),),
-    # No expected-output file holds a `JA4X_r` key, because the FoxIO Python
-    # implementation writes none. `tests/test_foxio_rust_parity.py` compares the value
-    # against the FoxIO Rust snapshot through the hash, and #267 decided the form.
+    "JA4H": (("JA4H_r", "raw"), ("JA4H_ro", "raw_original_order")),
+    # The dissector publishes `ja4.ja4x_r`, and #267 decided the form.
     "JA4X": (("JA4X_r", "raw"),),
 }
 
@@ -207,6 +205,8 @@ def index_produced(pcap_path):
     from scapy.all import rdpcap
 
     from ja4plus.fingerprinters.ja4 import JA4Fingerprinter
+    from ja4plus.fingerprinters.ja4d import JA4DFingerprinter
+    from ja4plus.fingerprinters.ja4d6 import JA4D6Fingerprinter
     from ja4plus.fingerprinters.ja4h import JA4HFingerprinter
     from ja4plus.fingerprinters.ja4l import JA4LFingerprinter
     from ja4plus.fingerprinters.ja4s import JA4SFingerprinter
@@ -215,12 +215,8 @@ def index_produced(pcap_path):
     from ja4plus.fingerprinters.ja4ts import JA4TSFingerprinter
     from ja4plus.fingerprinters.ja4x import JA4XFingerprinter
 
-    # The FoxIO Python expected-output file holds no JA4T value and no JA4TS value, so no
-    # case of `tests/test_spec_validation.py` reads either name. `REPORTED_METHODS` in
-    # that module names neither, so neither adds a case there.
-    # `tests/test_foxio_rust_parity.py` reads JA4T, because the FoxIO Rust snapshot holds
-    # 39 JA4T values. `tests/test_foxio_zeek_ja4ts.py` reads JA4TS, because the FoxIO Zeek
-    # baselines are the one FoxIO source that publishes a JA4TS value. #515 added it.
+    # The dissector writes every method below, so the suite compares each one. #814 added
+    # JA4D and JA4D6, which the dissector writes under the one key `ja4.ja4d`.
     fingerprinters = {
         "JA4": JA4Fingerprinter(),
         "JA4S": JA4SFingerprinter(),
@@ -230,6 +226,8 @@ def index_produced(pcap_path):
         "JA4L": JA4LFingerprinter(),
         "JA4T": JA4TFingerprinter(),
         "JA4TS": JA4TSFingerprinter(),
+        "JA4D": JA4DFingerprinter(),
+        "JA4D6": JA4D6Fingerprinter(),
     }
 
     for packet in rdpcap(str(pcap_path)):

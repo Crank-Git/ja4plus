@@ -361,7 +361,11 @@ class TestTheReferenceOmitsTheStreamDeviations:
         }
 
     def test_the_issue_owns_every_entry_it_settled(self):
-        assert len(self._entries()) == 34
+        # #138 settled 34 entries against the FoxIO Python file. #814 moved the reference
+        # to the dissector, and the dissector holds the value ja4plus produces for 10 of
+        # them: the JA4S and JA4S_r occurrence keys of five captures, and the JA4X
+        # occurrence key of `https-connect.pcap`.
+        assert len(self._entries()) == 24
 
     def test_every_settled_entry_is_decided(self):
         undecided = sorted(
@@ -439,7 +443,24 @@ class TestTheQuicMarkerDeviations:
         }
 
     def test_the_issue_owns_the_sixteen_keys_the_round_names(self):
-        assert sorted(self._entries()) == sorted(QUIC_MARKER_KEYS)
+        """#814 took every key of the round away from #225.
+
+        The dissector writes the `quic` marker too, so the marker is no difference against
+        the reference. Nine keys pass and leave the register. On the other seven the
+        dissector reads a different QUIC latency, and #826 owns that difference.
+        """
+        register = load_register()
+        assert self._entries() == {}
+        moved = sorted(key for key in QUIC_MARKER_KEYS if key in register)
+        # The maintainer ruled on 2026-12-01 that #622 stands, and the standing rule moved
+        # each key where the Zeek baseline agrees with ja4plus to a decline under #622.
+        for key in TIMING_FORK_KEYS:
+            assert register[key].issue == TIMING_FORK_OWNER, key
+            assert "zeek/testing/Baseline/" in register[key].cause, key
+        latency = [key for key in moved if key not in TIMING_FORK_KEYS]
+        assert [register[key].issue for key in latency] == [QUIC_LATENCY_OWNER]
+        for key in latency:
+            assert "The entry recorded a ruling of #225" in register[key].cause, key
 
     def test_every_settled_entry_is_decided(self):
         undecided = sorted(
@@ -479,6 +500,26 @@ TCP_OPTION_KEYS = ()
 
 JA4L_OWNER = 272
 
+# The issue that owns the JA4L latency the dissector reads differently. #814 moved every
+# JA4L entry that read the FoxIO Python file to it.
+QUIC_LATENCY_OWNER = 826
+
+# The QUIC keys of the round where the Zeek baseline agrees with ja4plus and the dissector
+# differs, and the issue that declines the dissector value under the standing rule.
+TIMING_FORK_KEYS = (
+    "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-C.1",
+    "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1",
+    "tls3.pcapng/23:49791/JA4L-C.1",
+    "tls3.pcapng/24:56684/JA4L-C.1",
+    "tls3.pcapng/25:61884/JA4L-S.1",
+    "tls3.pcapng/28:58117/JA4L-C.1",
+)
+TIMING_FORK_OWNER = 622
+
+# The two method filter keys whose comparison the dissector reaches and passes. The other
+# three moved to #826, because the dissector writes a JA4L value on those captures.
+PASSING_METHOD_FILTER_KEYS = ("https-connect.pcap/JA4L-C", "https-connect.pcap/JA4L-S")
+
 # Every entry that stays open. #272 decided the five method filter entries and repaired
 # the sixth, and no JA4T entry stays open after #215.
 OPEN_KEYS = TCP_OPTION_KEYS
@@ -507,42 +548,42 @@ class TestTheOpenRegisterEntries:
         for key, deviation in self._undecided().items():
             assert "#{}".format(deviation.issue) in deviation.cause, key
 
-    def test_every_method_filter_entry_names_the_issue_that_declined_it(self):
-        """#34 closed on 2026-08-07 and left the six entries with no owner.
+    def _moved_method_filter_keys(self):
+        return [key for key in METHOD_FILTER_KEYS if key not in PASSING_METHOD_FILTER_KEYS]
 
-        An entry whose owner is closed names nobody a worker can reach. #272 took the six,
-        it declined the five the method filter produced, and it repaired the sixth.
+    def test_the_dissector_passes_the_two_https_connect_method_filter_keys(self):
+        """#272 declined five keys that the FoxIO Python file never published.
+
+        The dissector publishes the JA4L key of `https-connect.pcap` and agrees with
+        ja4plus, so the two cases pass and leave the register.
         """
-        for key in METHOD_FILTER_KEYS:
-            assert load_register()[key].issue == JA4L_OWNER, key
+        register = load_register()
+        for key in PASSING_METHOD_FILTER_KEYS:
+            assert key not in register, key
 
-    def test_every_method_filter_entry_records_a_decided_value_decline(self):
-        for key in METHOD_FILTER_KEYS:
-            deviation = load_register()[key]
+    def test_every_other_method_filter_entry_moved_from_the_issue_that_declined_it(self):
+        """#34 closed on 2026-08-07, #272 took the entries, and #814 moved three to #826.
+
+        The dissector publishes a JA4L value on each of the three captures, so the
+        comparison is no longer unreachable, and it fails on the latency.
+        """
+        register = load_register()
+        for key in self._moved_method_filter_keys():
+            deviation = register[key]
+            assert deviation.issue == QUIC_LATENCY_OWNER, key
             assert deviation.decided is True, key
             assert deviation.capability is False, key
+            assert "The entry recorded a ruling of #{}".format(JA4L_OWNER) in deviation.cause
 
-    def test_every_method_filter_entry_names_the_reference_line_that_deletes_the_key(self):
-        """#611 corrected the citation from 339 to 340.
+    def test_no_moved_method_filter_entry_cites_the_deleted_reference_line(self):
+        """`python/ja4.py:340` deleted the key, and FoxIO commit `a9fcfd21` deleted the file.
 
-        Line 339 holds the `if` and line 340 holds the `delete_keys` call. The call is
-        the line that deletes the key, so the cause names 340.
+        The dissector publishes the key, so no moved cause rests on that line.
         """
-        for key in METHOD_FILTER_KEYS:
+        for key in self._moved_method_filter_keys():
             cause = load_register()[key].cause
-            assert "python/ja4.py:340" in cause, key
-            assert "python/ja4.py:339" not in cause, key
-
-    def test_every_method_filter_entry_states_that_the_comparison_is_unreachable(self):
-        """The cause states the reading in exact words, because wrong words read as a pass.
-
-        This project was never emitting more than the reference on these five. The
-        reference published nothing to compare, because the method filter deleted the key.
-        """
-        for key in METHOD_FILTER_KEYS:
-            cause = load_register()[key].cause
-            assert "unreachable and not satisfied" in cause, key
-            assert "published nothing to compare" in cause, key
+            assert "python/ja4.py:340" not in cause, key
+            assert "unreachable and not satisfied" not in cause, key
 
     def test_the_register_holds_no_duplicate_server_value_entry(self):
         """#272 repaired the defect, so the case passes and needs no register entry.
@@ -550,7 +591,11 @@ class TestTheOpenRegisterEntries:
         `ssh2.pcapng` stream 15 produced `JA4L-S=6252_58` twice where the reference holds
         it once. A retransmitted SYN-ACK now gives no value, so the counts agree.
         """
-        assert DUPLICATE_SERVER_VALUE_KEY not in load_register()
+        # #814 measured the key against the dissector, which writes the JA4L-S value of
+        # other streams of the capture on different frames. The key returns under #826,
+        # and the #272 defect stays repaired.
+        deviation = load_register().get(DUPLICATE_SERVER_VALUE_KEY)
+        assert deviation is None or deviation.issue == QUIC_LATENCY_OWNER
 
 
 class TestTheRegisterMarkerRule:
@@ -742,8 +787,15 @@ class TestTheMarkerRuleCounts:
 # they record, never to read the kind from an issue number again.
 CAPABILITY_ISSUE = 129
 
-# The count of entries that record a capability decline. All 43 name #129.
-CAPABILITY_ENTRIES = 43
+# The issue that declines HTTP over UDP. The maintainer ruled on 2026-12-01 that JA4H reads
+# HTTP over TCP alone, so the 111 dissector values of an SSDP request record a capability
+# this project chose not to build.
+UDP_HTTP_ISSUE = 824
+
+# The count of entries that record a capability decline. 72 name #129 and 111 name #824.
+# #814 added 29 of the #129 entries, because the dissector publishes the raw JA4H form and
+# the raw JA4X form of the decrypted traffic.
+CAPABILITY_ENTRIES = 183
 
 
 class TestTheKindOfDecline:
@@ -795,17 +847,17 @@ class TestTheKindOfDecline:
             "b.pcap/JA4S is decided and records no kind of decline",
         ]
 
-    def test_the_encryption_boundary_owns_every_capability_decline(self):
+    def test_two_rulings_own_every_capability_decline(self):
         register = load_register()
         owners = {entry.issue for entry in register.values() if entry.capability}
-        assert owners == {CAPABILITY_ISSUE}
+        assert owners == {CAPABILITY_ISSUE, UDP_HTTP_ISSUE}
 
     def test_every_entry_of_the_encryption_boundary_records_a_capability_decline(self):
         for key, entry in load_register().items():
             if entry.issue == CAPABILITY_ISSUE:
                 assert entry.capability is True, key
 
-    def test_the_register_holds_forty_three_capability_declines(self):
+    def test_the_register_holds_the_counted_capability_declines(self):
         capability = [key for key, entry in load_register().items() if entry.capability]
         assert len(capability) == CAPABILITY_ENTRIES
 

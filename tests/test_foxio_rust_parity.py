@@ -43,7 +43,7 @@ def _deviation_marks(key):
     Returns:
         A tuple of pytest marks. The tuple is empty when the register holds no entry.
     """
-    deviation = lookup(DEVIATIONS, key)
+    deviation = lookup(DEVIATIONS, RECORD_PREFIX + key)
     if deviation is None:
         return ()
     return (pytest.mark.xfail(reason=deviation.reason(), strict=True),)
@@ -883,6 +883,13 @@ def hashed_form(raw):
     return "_".join(hash12(part) for part in parts)
 
 
+# FoxIO commit `a9fcfd21` deleted `rust/`, and #814 moved the reference to the dissector.
+# The snapshots stay as a record of the pin `16b96d95`. The conformance suite now builds a
+# JA4T key and a JA4X key for the same streams, so a key of this module carries this
+# prefix. One entry then never marks a case of each module.
+RECORD_PREFIX = "rust-record:"
+
+
 def register_keys():
     """Return every register key this module reads.
 
@@ -903,7 +910,7 @@ def register_keys():
             key = certificate_key(capture, case)
             if key:
                 keys.append(key)
-    return keys
+    return [RECORD_PREFIX + key for key in keys]
 
 
 def label(identity):
@@ -1248,7 +1255,9 @@ class TestTheJa4lValuesTheRustSnapshotHolds:
         ]
         assert python_value == "10990_56"
         wireshark = (VECTORS_DIR / "wireshark_expected" / "{}.json".format(capture)).read_text()
-        assert '"9285_0_quic"' in wireshark
+        # The dissector file of the pin `16b96d95` held `9285_0_quic`. The file of the pin
+        # `aaf2113` writes the TTL part, and the latency part still reads 9285.
+        assert '"9285_56_quic"' in wireshark
         # The snapshot identity finds the produced value, so the two references name one
         # stream and the four readings above describe one connection.
         produced = index_produced(VECTORS_DIR / capture).get(case.identity, {})
@@ -1804,19 +1813,25 @@ class TestTheJa4sshValuesTheRustSnapshotHolds:
         assert second.value == "c36s52_c42s76_c51s2"
         assert self._python_values()[1] == "c36s36_c0s0_c2s0"
 
-    def test_the_register_declines_the_second_python_value_as_a_value(self):
-        """#97 owns the decline, and the field states the kind rather than the cause.
+    def test_the_dissector_holds_the_first_window_alone_and_214_owns_the_second(self):
+        """The dissector writes no trailing window, so #214 owns the second Rust value.
 
-        A value decline admits the precedence exception, so another FoxIO implementation
-        may hold the reference value for the window. The Rust snapshot and the Zeek
-        baseline both hold `c36s52_c42s76_c51s2`, which `tests/test_precedence_exception.py`
-        records as one of the 6 rows the exception reaches.
+        #97 declined the FoxIO Python value of the second window. #814 moved the reference
+        to the dissector, and the dissector holds the first window of the stream alone.
+        The second Rust value is the window ja4plus emits at the end of the capture, which
+        #214 decided. The #97 key therefore leaves the register, and the occurrence key of
+        the capture names #214.
         """
-        key = value_key(self.SSH_CAPTURE, "14", "57377", SNAPSHOT_SSH_METHOD, 2)
-        deviation = DEVIATIONS[key]
-        assert deviation.issue == 97
+        from tests.foxio_deviations import occurrence_key
+        from tests.wireshark_reference import index_dissector
+
+        assert value_key(self.SSH_CAPTURE, "14", "57377", SNAPSHOT_SSH_METHOD, 2) not in DEVIATIONS
+        first, _ = ssh_cases(self.SSH_CAPTURE)
+        stream = index_dissector(self.SSH_CAPTURE)[first.identity]
+        assert stream.methods[SNAPSHOT_SSH_METHOD] == {1: first.value}
+        deviation = DEVIATIONS[occurrence_key(self.SSH_CAPTURE, SNAPSHOT_SSH_METHOD)]
+        assert deviation.issue == 214
         assert deviation.decided
-        assert not deviation.capability
 
     def test_this_module_keys_no_ja4ssh_case_against_the_register(self):
         """A mark on either case reports a state that neither case holds.

@@ -25,8 +25,8 @@ Code inside this repository is different. Read the code.
 
 | Interface | Version pinned | Documentation |
 |---|---|---|
-| FoxIO JA4+ specification | Upstream default branch, commit dated 2026-07-21 | https://github.com/FoxIO-LLC/ja4/tree/main/technical_details |
-| FoxIO test vectors | `pcap/`, `python/test/testdata/`, `wireshark/test/testdata/` and `rust/ja4/src/snapshots/` at the pinned commit | https://github.com/FoxIO-LLC/ja4/tree/main/python/test/testdata |
+| FoxIO JA4+ specification | Commit `aaf2113031b76e98642355b69bf83799c3e6b9af`, retrieved 2026-12-01 | https://github.com/FoxIO-LLC/ja4/tree/main/technical_details |
+| FoxIO test vectors | `pcap/`, `wireshark/test/testdata/` and `zeek/testing/Baseline/` at the pinned commit, and `python/test/testdata/` and `rust/ja4/src/snapshots/` at the record pin `16b96d95` | https://github.com/FoxIO-LLC/ja4/tree/main/python/test/testdata |
 | FoxIO mapping file | `ja4plus-mapping.csv` at the pinned commit | https://github.com/FoxIO-LLC/ja4/blob/main/ja4plus-mapping.csv |
 | FoxIO Zeek package | `zeek/` at the pinned commit | https://github.com/FoxIO-LLC/ja4/tree/main/zeek |
 | `FoxIO-LLC/ja4tscan` | Commit `d01bfec4e64366d37ae95982a5068a5b41ca43b0`, dated 2024-08-29 | https://github.com/FoxIO-LLC/ja4tscan |
@@ -42,6 +42,16 @@ Code inside this repository is different. Read the code.
 
 ## Rules specific to this project
 
+**#814 moved the pin to `aaf2113`, and the order of authority of 2026-11-30 replaces the
+precedence rules below.** `docs/specs/foxio/README.md` states the order: the specification
+text first, the Wireshark dissector second, and the Zeek package third. FoxIO commit
+`a9fcfd21` deleted `python/` and `rust/`, so the FoxIO Python files and the FoxIO Rust
+snapshots are a record of the pin `16b96d95`. **The FoxIO Python file decides the four JA4
+methods alone**, where no Zeek baseline holds the value, by the ruling of 2026-12-01. Every
+rule below that ranks `python/test/testdata/` above another source is a record of the
+earlier pin, and `tests/test_precedence_exception.py` reads it against
+`tests/foxio_deviations_16b96d95.json`.
+
 **FoxIO is the authority on behavior.** The specification decides intent and schema. The
 vectors decide the exact bytes where intent runs out. A provable reference defect is
 declined and recorded.
@@ -53,16 +63,19 @@ is 278 bytes and states one rule, so JA4H is an image method too.
 procedure.
 
 **The vector fallback needs an image that a person read and found ambiguous.** Where a
-reader reads the image and the image does not settle the question, the expected-output
-files under `python/test/testdata/` decide, and `docs/implementation_notes.md` records the
-reading. An image that nobody read is not a license to use the fallback. Read the image
+reader reads the image and the image does not settle the question, the dissector files
+under `wireshark/test/testdata/` decide, and `docs/implementation_notes.md` records the
+reading. A JA4 value follows the Zeek baseline, or the frozen file of the pin `16b96d95`
+where no baseline holds one. An image that nobody read is not a license to use the fallback. Read the image
 first. Transcribe it into `docs/specs/foxio/<METHOD>.md`. Use the fallback only for what
 the image leaves open.
 
-**The files under `wireshark/test/testdata/` are not the authority.**
-`wireshark/test/testdata/tls12.pcap.json` is an empty array, while the file with the
-same name under `python/test/testdata/` holds four fingerprints. Where both directories
-carry a value for a method, `python/test/testdata/` decides.
+**At the pin `16b96d95`, the files under `wireshark/test/testdata/` were not the
+authority.** `wireshark/test/testdata/tls12.pcap.json` is an empty array, while the file
+with the same name under `python/test/testdata/` holds four fingerprints. Where both
+directories carried a value for a method, `python/test/testdata/` decided. **#814 reversed
+that rank at the pin `aaf2113`**, and this paragraph and the precedence rules below it are a
+record of the earlier pin.
 
 **JA4D and JA4D6 are the one exception.** The FoxIO Python implementation emits neither
 method, so `python/test/testdata/dhcp.pcapng.json` and
@@ -99,7 +112,8 @@ reaches it.
 and the directory holds 118 `ja4.ja4t` values and 58 `ja4.ja4ts` values. The earlier search
 read the key `ja4t`, and the dissector writes the key `ja4.ja4t`. #515 corrected the row.
 
-**A snapshot under `rust/ja4/src/snapshots/` decides for a stream the Python file omits.**
+**At the pin `16b96d95`, a snapshot under `rust/ja4/src/snapshots/` decided for a stream
+the Python file omits.** The paragraph below is that record.
 The unit is the stream, not the file. `python/test/testdata/tls3.pcapng.json` holds seven
 streams and omits six, and the Rust snapshot holds all thirteen. Where the Python file
 holds no value for a stream and the Rust snapshot holds one, the Rust snapshot decides.
@@ -119,9 +133,11 @@ holds an empty array", and that form covered one capture of the eight.
 eight methods and carries seven baselines under `zeek/tests/Traces/`. Every baseline
 names its capture, and this project holds all seven captures.
 `docs/specs/foxio/zeek.md` records the whole reading, and
-`tests/compare_zeek_baselines.py` reproduces the comparison. Where
-`python/test/testdata/` and a Zeek baseline both hold a value for one method on one
-connection, `python/test/testdata/` decides. **Read no JA4L or JA4LS value of a Zeek
+`tests/compare_zeek_baselines.py` reproduces the comparison. At the pin `16b96d95`, where
+`python/test/testdata/` and a Zeek baseline both held a value for one method on one
+connection, `python/test/testdata/` decided. At the pin `aaf2113`, the standing rule of
+`## The order of authority` in `docs/specs/foxio/README.md` decides between the dissector
+and the Zeek package. **Read no JA4L or JA4LS value of a Zeek
 baseline as a reference value.** Three rules of the Zeek script diverge from the Python
 reference.
 

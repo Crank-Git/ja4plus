@@ -54,10 +54,12 @@ from tests.foxio_deviations import (  # noqa: E402 - the path insert must run fi
     IGNORE_VARIABLE,
     REGISTER_PATH,
     load_register,
+    zeek_key,
     occurrence_key,
     value_key,
 )
 from tests.foxio_manifest import MANIFEST_PATH  # noqa: E402 - the path insert must run first
+
 
 # The issue that owns each method. #12 records the measurement that assigns them.
 #
@@ -115,6 +117,12 @@ JA4L_MIRRORED_CAPTURE_ISSUE = 101
 JA4L_QUIC_SERVER_POINT_ISSUE = 102
 
 SUITE = "tests/test_spec_validation.py"
+
+# #814 moved the FoxIO pin to `aaf2113` and made the dissector the reference. A deviation
+# the move exposes names #814 until the project manager files the issue that owns it. A
+# run that passes this number writes it on every new entry, and the routing above reaches
+# no new entry.
+PIN_MOVE_ISSUE = 814
 
 # The counts the occurrence-key failure message reports.
 EXTRA_KEYS = re.compile(r": (\d+) extra occurrence key")
@@ -252,7 +260,15 @@ def _manifest(collector):
     """Return the case count of each vector, read from the collected items."""
     counts = {}
     for callspec in collector.params.values():
-        if callspec is None or "pcap_path" not in callspec.params:
+        if callspec is None:
+            continue
+        if "baseline" in callspec.params:
+            # A Zeek baseline case names its capture by name, because a baseline names
+            # no connection and the case reads no stream.
+            vector = callspec.params["capture"]
+            counts[vector] = counts.get(vector, 0) + 1
+            continue
+        if "pcap_path" not in callspec.params:
             continue
         if "method" not in callspec.params:
             # `test_the_vector_is_readable` runs once for each vector, and it is not a
@@ -287,7 +303,7 @@ def _committed(path=REGISTER_PATH):
         return json.load(handle)
 
 
-def _register(collector, committed):
+def _register(collector, committed, owner=None):
     """Return the register entries and the failures that are not conformance cases.
 
     A structural test, such as the manifest check, carries no method parameter. It is
@@ -303,6 +319,7 @@ def _register(collector, committed):
     Args:
         collector: The collector that ran the suite.
         committed: The stored register, as `_committed` returns it.
+        owner: The issue every new entry names, or None to route a new entry by method.
 
     Returns:
         A (register, other) pair. The register maps each key to its entry, sorted by
@@ -313,6 +330,17 @@ def _register(collector, committed):
     for nodeid, message in collector.failures:
         callspec = collector.params.get(nodeid)
         params = callspec.params if callspec else {}
+        if "baseline" in params:
+            method = params["method"]
+            message = _failure_line(message)
+            key = zeek_key(params["capture"], params["baseline"], method, params["line"])
+            held = committed.get(key)
+            register[key] = held or {
+                "issue": owner or PIN_MOVE_ISSUE,
+                "cause": "ja4plus produces the Zeek baseline {} value fewer times than the "
+                "baseline holds it.".format(method),
+            }
+            continue
         if "method" not in params or "pcap_path" not in params:
             other.append(nodeid)
             continue
@@ -327,7 +355,12 @@ def _register(collector, committed):
             key = occurrence_key(vector, method)
             occurrence_form = True
         held = committed.get(key)
-        register[key] = _entry(method, message, occurrence_form) if held is None else held
+        if held is not None:
+            register[key] = held
+        elif owner is not None:
+            register[key] = {"issue": owner, "cause": _cause(method, message, occurrence_form)}
+        else:
+            register[key] = _entry(method, message, occurrence_form)
     return {key: register[key] for key in sorted(register)}, other
 
 
@@ -339,7 +372,7 @@ def main():
     pytest.main([SUITE, "-m", "spec_validation", "-q", "-p", "no:randomly"], plugins=[collector])
 
     manifest = _manifest(collector)
-    register, other = _register(collector, committed)
+    register, other = _register(collector, committed, owner=PIN_MOVE_ISSUE)
     _write(MANIFEST_PATH, manifest)
     _write(REGISTER_PATH, register)
     print("wrote {} vectors to {}".format(len(manifest), MANIFEST_PATH))

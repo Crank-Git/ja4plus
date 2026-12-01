@@ -292,7 +292,7 @@ expected-output file holds `99`, so the register holds four entries of it under 
 0 to 5 of `alpn-condition.pcap` also differ from their expected-output file now, and the
 register holds 24 entries for them under #811.
 
-`tests/data/foxio_aaf21130/ja4s-alpn.pcap` is the FoxIO capture of the rule.
+`tests/foxio_vectors/ja4s-alpn.pcap` is the FoxIO capture of the rule.
 `tests/test_alpn_foxio_hex_form.py` reads the 17 TLS values that
 `wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states at `aaf21130`. The
 capture holds one DTLS 1.2 ServerHello, and `ja4plus` writes no JA4S for it. #811 leaves that
