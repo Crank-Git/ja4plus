@@ -481,3 +481,28 @@ def test_reset_drops_the_fragments_of_both_fingerprinters():
     server.reset()
     assert len(client._dtls_fragments) == 0
     assert len(server._dtls_fragments) == 0
+
+
+def test_a_tcp_segment_that_opens_like_dtls_stays_out_of_the_dtls_walk():
+    from scapy.all import TCP
+
+    payload = message(CLIENT_HELLO, hello_body())
+    packet = (
+        Ether() / IP(src="10.0.0.1", dst="10.0.0.2") / TCP(sport=5000, dport=443) / Raw(payload)
+    )
+    assert extract_tls_info(packet) is None
+    assert JA4Fingerprinter().process_packet(packet) is None
+
+
+def test_every_prefix_of_every_dtls_datagram_of_the_captures_raises_nothing():
+    """A cut at any byte returns nothing or a value, and it never raises."""
+    from ja4plus.processor import Processor
+
+    for capture in ("dtls-udp.pcap", "ja4s-alpn.pcap"):
+        for packet in rdpcap(str(VECTORS / capture)):
+            if UDP not in packet or Raw not in packet:
+                continue
+            payload = bytes(packet[Raw])
+            processor = Processor()
+            for cut in range(len(payload) + 1):
+                processor.process_packet(datagram(payload[:cut], sport=7000, dport=6000))

@@ -730,8 +730,9 @@ def add_dtls_fragment(
     """Add one fragment to the table, and return the hello when the fragment completes it.
 
     The table key holds the connection, the handshake type and the message sequence
-    number, so two messages of one connection never share an entry. The first fragment
-    of a byte wins where fragments overlap. A fragment that states another message
+    number, so two messages of one connection never share an entry. RFC 6347 Section 4.2.3
+    requires a reader to accept overlapping fragment ranges. The first fragment of a byte
+    wins where fragments overlap. A fragment that states another message
     length than the first fragment drops the entry, and so does the sixty-fifth
     fragment of one message.
 
