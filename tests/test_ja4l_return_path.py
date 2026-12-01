@@ -48,18 +48,18 @@ CLIENT_VALUE_COUNTS = {
     "ssh-scp-1050.pcap": (1, 1),
     "ssh2-malformed.pcap": (1, 1),
     "ssh2-moloch-crash.pcap": (1, 1),
-    "ssh2.pcapng": (7, 7),
+    "ssh2.pcapng": (8, 8),
     "sshv1.pcap": (1, 1),
     "tcpdump-geneve.pcap": (1, 1),
     "tls-alpn-h2.pcap": (0, 0),
-    "tls3.pcapng": (12, 12),
+    "tls3.pcapng": (13, 13),
     "v6.pcap": (1, 1),
 }
 
 # The totals of the table above. The reference reports one client value for one
 # connection, so both counts hold the same number.
-RETURNED_TOTAL = 47
-STORED_TOTAL = 47
+RETURNED_TOTAL = 49
+STORED_TOTAL = 49
 
 
 @lru_cache(maxsize=None)

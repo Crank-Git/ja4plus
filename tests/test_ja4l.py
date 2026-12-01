@@ -13,11 +13,11 @@ ANSWER_TIME = 1000.100
 MORE_TIME = 1000.140
 
 # JA4L halves the time between two measurement points, so the SYN-ACK gives 10000 and
-# the data packet moves point `C` and gives 20000. The second field is the TTL of the packet that closes the point.
+# the bare ACK sets point `C` and gives 15000. The second field is the TTL of the packet that closes the point.
 # The third field is half the time from point `D` to point `E` for the server value, and
 # half the time from point `E` to point `F` for the client value.
 EXPECTED_SERVER = "JA4L-S=10000_64_20000"
-EXPECTED_CLIENT = "JA4L-C=20000_128_20000"
+EXPECTED_CLIENT = "JA4L-C=15000_128_20000"
 
 
 class TestJA4L(unittest.TestCase):

@@ -74,68 +74,6 @@ def long_header_packet_type(udp_payload: bytes) -> int | None:
     return packet_type
 
 
-def _long_header_packet_end(packet_bytes: bytes, packet_type: int) -> int:
-    """Return the offset one past the end of the long-header packet at the start.
-
-    A Retry packet has no Length field, so it ends with the datagram. Every other long
-    header names the length of its protected payload (RFC 9000 Section 17.2).
-
-    Args:
-        packet_bytes: The bytes from the start of one long-header packet to the end of
-            the datagram.
-        packet_type: The long-header packet type of the packet at the start.
-
-    Returns:
-        The end offset the Length field gives. Returns the length of `packet_bytes`
-        when the header is unreadable, when the Length field names an offset beyond the
-        datagram, or when the packet is a Retry packet.
-    """
-    if packet_type == QUIC_RETRY:
-        return len(packet_bytes)
-    try:
-        position = 5
-        position += 1 + packet_bytes[position]
-        position += 1 + packet_bytes[position]
-        if packet_type == QUIC_INITIAL:
-            token_length, consumed = _decode_varint(packet_bytes[position:])
-            position += consumed + token_length
-        length, consumed = _decode_varint(packet_bytes[position:])
-        end = position + consumed + length
-    except (IndexError, ValueError):
-        return len(packet_bytes)
-    if end <= 0 or end > len(packet_bytes):
-        return len(packet_bytes)
-    return end
-
-
-def long_header_packets(udp_payload: bytes) -> list[tuple[int, bytes]]:
-    """Return every long-header QUIC packet of one datagram, in order.
-
-    RFC 9000 Section 12.2 lets a sender coalesce several QUIC packets into one
-    datagram. The reader stops at the first packet that has a short header, because a
-    short-header packet extends to the end of the datagram.
-
-    Args:
-        udp_payload: The bytes of the UDP payload.
-
-    Returns:
-        A list of (packet type, packet bytes) pairs. The list is empty when the
-        datagram starts with no long header. Each iteration consumes at least one byte,
-        so the number of pairs never exceeds the datagram length.
-    """
-    packets: list[tuple[int, bytes]] = []
-    offset = 0
-    while offset < len(udp_payload):
-        rest = udp_payload[offset:]
-        packet_type = long_header_packet_type(rest)
-        if packet_type is None:
-            break
-        end = max(_long_header_packet_end(rest, packet_type), 1)
-        packets.append((packet_type, rest[:end]))
-        offset += end
-    return packets
-
-
 def _decode_varint(data: bytes) -> tuple[int, int]:
     """Decode a QUIC variable-length integer (RFC 9000 Section 16)."""
     prefix = data[0] >> 6
@@ -709,3 +647,65 @@ def parse_quic_initial(udp_payload: bytes) -> dict[str, Any] | None:
     except (IndexError, ValueError, InvalidTag) as e:
         logger.debug(f"QUIC parsing failed: {e}")
         return None
+
+
+def _long_header_packet_end(packet_bytes: bytes, packet_type: int) -> int:
+    """Return the offset one past the end of the long-header packet at the start.
+
+    A Retry packet has no Length field, so it ends with the datagram. Every other long
+    header names the length of its protected payload (RFC 9000 Section 17.2).
+
+    Args:
+        packet_bytes: The bytes from the start of one long-header packet to the end of
+            the datagram.
+        packet_type: The long-header packet type of the packet at the start.
+
+    Returns:
+        The end offset the Length field gives. Returns the length of `packet_bytes`
+        when the header is unreadable, when the Length field names an offset beyond the
+        datagram, or when the packet is a Retry packet.
+    """
+    if packet_type == QUIC_RETRY:
+        return len(packet_bytes)
+    try:
+        position = 5
+        position += 1 + packet_bytes[position]
+        position += 1 + packet_bytes[position]
+        if packet_type == QUIC_INITIAL:
+            token_length, consumed = _decode_varint(packet_bytes[position:])
+            position += consumed + token_length
+        length, consumed = _decode_varint(packet_bytes[position:])
+        end = position + consumed + length
+    except (IndexError, ValueError):
+        return len(packet_bytes)
+    if end <= 0 or end > len(packet_bytes):
+        return len(packet_bytes)
+    return end
+
+
+def long_header_packets(udp_payload: bytes) -> list[tuple[int, bytes]]:
+    """Return every long-header QUIC packet of one datagram, in order.
+
+    RFC 9000 Section 12.2 lets a sender coalesce several QUIC packets into one
+    datagram. The reader stops at the first packet that has a short header, because a
+    short-header packet extends to the end of the datagram.
+
+    Args:
+        udp_payload: The bytes of the UDP payload.
+
+    Returns:
+        A list of (packet type, packet bytes) pairs. The list is empty when the
+        datagram starts with no long header. Each iteration consumes at least one byte,
+        so the number of pairs never exceeds the datagram length.
+    """
+    packets: list[tuple[int, bytes]] = []
+    offset = 0
+    while offset < len(udp_payload):
+        rest = udp_payload[offset:]
+        packet_type = long_header_packet_type(rest)
+        if packet_type is None:
+            break
+        end = max(_long_header_packet_end(rest, packet_type), 1)
+        packets.append((packet_type, rest[:end]))
+        offset += end
+    return packets

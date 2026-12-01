@@ -2,7 +2,9 @@
 
 #742 measured the defect. `ja4plus analyze tests/foxio_vectors/tls3.pcapng` printed
 `unknown` in place of the address pair for the value `JA4L-S=3583_57_quic`, and 22 values
-of the committed captures printed that word.
+of the committed captures printed that word. #826 reads every QUIC packet of a datagram, so
+that connection fills point `D` and publishes no window. The cases below read the first
+window of `tls-handshake.pcapng` instead.
 
 **Every guard that stood when the defect shipped read a fingerprint entry, and no guard
 read a printed line.** The entry of `JA4LFingerprinter` carries the four endpoint fields,
@@ -15,7 +17,9 @@ line.
 
 The captures of `CAPTURES_THAT_HOLD_A_WINDOW` are the committed captures that publish a
 value from `close_open_windows`. A census of 2026-08-16 read 28 such values: 22 from JA4L
-and 6 from JA4SSH. The 22 are the count the register row of #606 states.
+and 6 from JA4SSH. The 22 are the count the register row of #606 states. #826 moved two
+JA4L values to the frame that fills point `D`, so a census of 2026-12-01 reads 26 values:
+20 from JA4L and 6 from JA4SSH.
 """
 
 import io
@@ -34,19 +38,20 @@ CAPTURES_THAT_HOLD_A_WINDOW = {
     "ssh.pcapng": 1,
     "ssh2-malformed.pcap": 1,
     "ssh2-moloch-crash.pcap": 1,
-    "ssh2.pcapng": 2,
+    "ssh2.pcapng": 1,
     "tcpdump-geneve.pcap": 1,
     "tls-handshake.pcapng": 20,
-    "tls3.pcapng": 1,
+    "tls3.pcapng": 0,
 }
 
-# The count of values the eight captures publish. 22 belong to JA4L and 6 belong to
+# The count of values the eight captures publish. 20 belong to JA4L and 6 belong to
 # JA4SSH.
-CLOSED_WINDOW_VALUE_COUNT = 28
+CLOSED_WINDOW_VALUE_COUNT = 26
 
-# The line of `tls3.pcapng` that #742 measured, and the address pair it must carry.
-TLS3_QUIC_SERVER_VALUE = "JA4L-S=3583_57_quic"
-TLS3_QUIC_SERVER_PAIR = "104.21.234.234:443 -> 192.168.1.169:61884"
+# The line of `tls-handshake.pcapng` that holds a window, and the address pair it must
+# carry. The first QUIC connection of the capture that never fills point `D` gives it.
+WINDOW_SERVER_VALUE = "JA4L-S=2842_60_quic"
+WINDOW_SERVER_PAIR = "172.253.122.84:443 -> 192.168.1.168:57816"
 
 
 def run_analyze(capture):
@@ -98,16 +103,16 @@ def closed_window_entries(capture):
 class TheCommandPrintsAnAddressPairForEveryClosedWindow(unittest.TestCase):
     """#742 — the printed line carries the address pair, and never the word `unknown`."""
 
-    def test_the_command_prints_the_address_pair_of_the_quic_server_value_of_tls3(self):
+    def test_the_command_prints_the_address_pair_of_a_quic_server_value_held_at_the_end(self):
         lines = [
             line
-            for line in run_analyze("tls3.pcapng").splitlines()
-            if TLS3_QUIC_SERVER_VALUE in line
+            for line in run_analyze("tls-handshake.pcapng").splitlines()
+            if WINDOW_SERVER_VALUE in line
         ]
         self.assertEqual(len(lines), 1, lines)
         self.assertTrue(
-            lines[0].startswith(TLS3_QUIC_SERVER_PAIR),
-            f"the line reads {lines[0]!r} and it must start with {TLS3_QUIC_SERVER_PAIR!r}",
+            lines[0].startswith(WINDOW_SERVER_PAIR),
+            f"the line reads {lines[0]!r} and it must start with {WINDOW_SERVER_PAIR!r}",
         )
 
     def test_no_capture_that_holds_an_open_window_prints_unknown(self):
@@ -130,14 +135,13 @@ class TheCommandPrintsAnAddressPairForEveryClosedWindow(unittest.TestCase):
 class TheProcessorCarriesTheEndpointsOfTheEntry(unittest.TestCase):
     """The result of `close_open_windows` holds the four endpoint fields of the entry."""
 
-    def test_the_quic_server_value_of_tls3_carries_the_four_endpoint_fields(self):
-        entries = closed_window_entries("tls3.pcapng")
-        self.assertEqual(len(entries), 1, entries)
-        entry = entries[0]
-        self.assertEqual(entry["src"], "104.21.234.234")
+    def test_a_held_quic_server_value_carries_the_four_endpoint_fields(self):
+        entries = closed_window_entries("tls-handshake.pcapng")
+        entry = next(one for one in entries if one["fingerprint"] == WINDOW_SERVER_VALUE)
+        self.assertEqual(entry["src"], "172.253.122.84")
         self.assertEqual(entry["srcport"], 443)
-        self.assertEqual(entry["dst"], "192.168.1.169")
-        self.assertEqual(entry["dstport"], 61884)
+        self.assertEqual(entry["dst"], "192.168.1.168")
+        self.assertEqual(entry["dstport"], 57816)
 
     def test_a_ja4ssh_window_carries_no_endpoint_field_and_carries_the_key(self):
         entries = closed_window_entries("ssh.pcapng")

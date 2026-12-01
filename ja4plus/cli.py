@@ -68,7 +68,7 @@ VALID_TYPES = [
 # The prefix that opens a JA4LS value. One fingerprinter writes JA4L and JA4LS, and
 # `ja4plus/processor.py` sets the type from `_SPEC`, so both methods report the type
 # `ja4l`. The value prefix is therefore the one discriminator the command holds.
-# `ja4plus/fingerprinters/ja4l.py:807` writes it, and `cmd/ja4plus/types.go` of
+# `ja4plus/fingerprinters/ja4l.py:812` writes it, and `cmd/ja4plus/types.go` of
 # `Crank-Git/ja4plus-go` reads the same prefix for the same reason.
 _SERVER_LATENCY_PREFIX = "JA4L-S="
 
