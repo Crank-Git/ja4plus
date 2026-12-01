@@ -1606,16 +1606,15 @@ and of part d. `tests/foxio_vectors/wireshark_expected/http1-with-cookies.pcapng
 holds `ja4.ja4h_r` and `ja4.ja4h`, and the three fields of the first hash to the last three
 parts of the second.
 
-**A request that carries no cookie ends after the header names and one underscore, in both
-forms.** The Wireshark dissector writes two trailing underscores for that request.
-`Crank-Git/ja4plus-go#285` holds that reference split, and the maintainer rules it.
+**A request that carries no cookie ends after the header names and two underscores, in
+both forms.** The Wireshark dissector writes them, and #823 adopted that form.
 
 The form is `<part a>_<header names>_<cookie names>_<cookie pairs>`. A request that
-carries no cookie ends after the header names and one underscore, as
-`http1.pcapng.json` writes it:
+carries no cookie ends after the header names and two underscores. `http1.pcapng.json`
+writes one underscore, and the register records that difference:
 
 ```
-po11nn050000_Host,Accept,User-Agent,Content-Type,Content-Length_
+po11nn050000_Host,Accept,User-Agent,Content-Type,Content-Length__
 ge11cr04da00_Host,User-Agent,Accept,Accept-Language_yummy_cookie,tasty_cookie_yummy_cookie=choco,tasty_cookie=strawberry
 ```
 

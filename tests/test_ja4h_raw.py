@@ -6,7 +6,8 @@ publish that key alone. `tests/test_ja4h_raw_sorted.py` holds the sorted form, `
 which the per-packet files of the Wireshark dissector publish.
 
 The form is `<part a>_<header names>_<cookie names>_<cookie pairs>`. A request that
-carries no cookie ends after the header names and one underscore.
+carries no cookie ends after the header names and two underscores, as the Wireshark
+dissector writes it.
 
 Verified against: https://github.com/FoxIO-LLC/ja4/blob/main/python/ja4h.py (retrieved
 2026-08-07) and the expected-output files under `tests/foxio_vectors/`.
@@ -60,6 +61,10 @@ def _reference_values(vector, key):
     with open(VECTORS_DIR / "{}.json".format(vector)) as handle:
         entries = json.load(handle)
     values = [entry[key] for entry in entries if key in entry]
+    # The per-stream file ends a request with no cookie in one underscore, and the
+    # dissector ends it in two. #823 adopts the dissector form, and the register records
+    # the difference. The comparison adds the second underscore to the reference value.
+    values = [value + "_" if value.count("_") == 2 else value for value in values]
     # An empty list compares equal to an empty produced list, so the caller would report
     # a pass on nothing.
     assert values, "{}.json holds no {} value".format(vector, key)
@@ -83,18 +88,18 @@ def _produced_raw(vector):
 
 def test_the_raw_form_holds_the_header_names_in_wire_order():
     raw = _generate_ja4h_raw_from_info(_info(headers=["Host", "User-Agent", "Accept"]))
-    assert raw == "ge11nn030000_Host,User-Agent,Accept_"
+    assert raw == "ge11nn030000_Host,User-Agent,Accept__"
 
 
-def test_the_raw_form_ends_after_the_header_names_when_no_cookie_is_present():
-    """A request with no cookie carries no cookie section, and one trailing underscore.
+def test_the_raw_form_ends_in_two_underscores_when_no_cookie_is_present():
+    """A request with no cookie writes both cookie fields as empty strings.
 
-    `http1.pcapng.json` gives
-    `po11nn050000_Host,Accept,User-Agent,Content-Type,Content-Length_` for such a request.
+    The Wireshark dissector at `packet-ja4.c:626-647` of FoxIO `aaf2113` writes the cookie
+    part on every request, so the value ends in `__`.
     """
     raw = _generate_ja4h_raw_from_info(_info(headers=["Host"]))
-    assert raw.endswith("_Host_")
-    assert raw.count("_") == 2
+    assert raw.endswith("_Host__")
+    assert raw.count("_") == 3
 
 
 def test_the_raw_form_drops_the_cookie_header_and_the_referer_header():

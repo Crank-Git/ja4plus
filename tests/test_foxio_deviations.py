@@ -788,14 +788,14 @@ class TestTheMarkerRuleCounts:
 CAPABILITY_ISSUE = 129
 
 # The issue that declines HTTP over UDP. The maintainer ruled on 2026-12-01 that JA4H reads
-# HTTP over TCP alone, so the 111 dissector values of an SSDP request record a capability
+# HTTP over TCP alone, so the 117 dissector values of an SSDP request record a capability
 # this project chose not to build.
 UDP_HTTP_ISSUE = 824
 
-# The count of entries that record a capability decline. 72 name #129 and 111 name #824.
+# The count of entries that record a capability decline. 72 name #129 and 117 name #824.
 # #814 added 29 of the #129 entries, because the dissector publishes the raw JA4H form and
 # the raw JA4X form of the decrypted traffic.
-CAPABILITY_ENTRIES = 183
+CAPABILITY_ENTRIES = 189
 
 
 class TestTheKindOfDecline:

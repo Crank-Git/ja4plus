@@ -19,9 +19,10 @@ from ja4plus.utils.http_utils import extract_http_info, parse_http_request
 
 VECTORS_DIR = Path(__file__).parent / "foxio_vectors"
 
-# The values `tests/foxio_vectors/http-empty-useragent.pcap.json` holds for stream 0.
+# The values `tests/foxio_vectors/http-empty-useragent.pcap.json` holds for stream 0. The file
+# ends the raw value in one underscore, and #823 adopts the two underscores of the dissector.
 EXPECTED_JA4H = "ge10nn010000_b8bcd45ac095_000000000000_000000000000"
-EXPECTED_JA4H_RO = "ge10nn010000_User-Agent_"
+EXPECTED_JA4H_RO = "ge10nn010000_User-Agent__"
 
 # The request the capture carries. Every line ends with one line feed, and the
 # `User-Agent` header carries no value.
