@@ -142,8 +142,8 @@ def test_the_register_names_the_lines_of_this_project_that_emit() -> None:
     absent = [
         citation
         for citation in (
-            "`ja4plus/fingerprinters/ja4h.py:154`",
-            "`ja4plus/fingerprinters/ja4h.py:175`",
+            "`ja4plus/fingerprinters/ja4h.py:155`",
+            "`ja4plus/fingerprinters/ja4h.py:176`",
             "`ja4plus/utils/http_utils.py:105`",
         )
         if citation not in row
@@ -205,13 +205,13 @@ def test_the_register_row_states_that_the_ruling_is_reversible() -> None:
 def test_the_module_reads_the_header_block_end_at_the_cited_line() -> None:
     """`process_packet` holds one call that reads where the header block ends."""
     tree = ast.parse(FINGERPRINTER.read_text(encoding="utf-8"))
-    assert _call_lines(tree, BLOCK_END) == [154]
+    assert _call_lines(tree, BLOCK_END) == [155]
 
 
 def test_the_module_returns_the_fingerprint_at_the_cited_line() -> None:
     """The line the row names returns the value the header block produced."""
     lines = FINGERPRINTER.read_text(encoding="utf-8").splitlines()
-    assert lines[174].strip() == "return fingerprint"
+    assert lines[175].strip() == "return fingerprint"
 
 
 def test_the_module_reads_no_content_length_header() -> None:

@@ -61,7 +61,7 @@ LATENCY_DIVISOR = 2
 QUIC_PORT = 443
 
 # A QUIC connection carries a protocol marker as the third part. The Wireshark dissector
-# writes `quic` at `packet-ja4.c:1441` and `packet-ja4.c:1447`, and
+# writes `quic` at `packet-ja4.c:1468` and `packet-ja4.c:1475`, and
 # `wireshark/test/testdata/` publishes that spelling on 18 values. The Zeek script writes
 # `q`, and `.claude/rules/external-apis.md:124` declines every JA4L value of a Zeek
 # baseline as a reference value. #225 holds the ruling.
@@ -610,7 +610,7 @@ def _quic_ja4l(packet: Packet, conn: dict[str, Any], ttl: int, now: int) -> list
 
     The function reads every long-header packet of the datagram, in order, as the
     dissector reads every `quic.long.packet_type` field of a frame
-    (`wireshark/source/packet-ja4.c:1408`). A server datagram that coalesces an Initial
+    (`wireshark/source/packet-ja4.c:1435`). A server datagram that coalesces an Initial
     packet and a Handshake packet therefore fills point `B` and point `C`. #826 holds
     the ruling of 2026-12-01.
 
@@ -698,8 +698,8 @@ def _quic_packet_values(
             QUIC_MARKER,
         )
         # The reference writes the server value before the client value on this frame.
-        # `wireshark/source/packet-ja4.c:1443` updates `hf_ja4ls`, and
-        # `wireshark/source/packet-ja4.c:1449` updates `hf_ja4l` after it. #606 holds
+        # `wireshark/source/packet-ja4.c:1471` updates `hf_ja4ls`, and
+        # `wireshark/source/packet-ja4.c:1478` updates `hf_ja4l` after it. #606 holds
         # that reading of the frame.
         server_value = conn.pop("pending_server_value", None)
         if server_value is None:

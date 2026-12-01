@@ -495,6 +495,25 @@ The value agrees. The count does not. `.claude/rules/conformance.md` states that
 that emits more fingerprints than the reference is a defect. The image states no emission
 rule, so the specification does not decide D4.
 
+## The QUIC rulings read against the dissector
+
+**#830 read four QUIC rulings against `wireshark/source/packet-ja4.c` and the Zeek package at
+FoxIO `aaf2113` on 2026-12-01.** It moved no fingerprint value.
+
+- **Point D keeps every point.** The dissector zeroes each timestamp on the first allocation, at
+  `packet-ja4.c:465-470`, and it sets a point only while that point is zero, at
+  `packet-ja4.c:1441-1460`. `ja4plus` agrees.
+- **Every long-header packet of a datagram counts.** `packet-ja4.c:1435` matches each
+  `quic.long.packet_type` field. #826 holds the ruling.
+- **A value without point D.** The dissector writes both QUIC values at `packet-ja4.c:1459-1480`,
+  inside the branch that fills point D. The Zeek package writes the server value on the server
+  Initial packet, at `zeek/scripts/fingerprints/ja4l/main.zeek:222-234`. `ja4plus` agrees with the
+  Zeek package, and the register records the dissector value under #826.
+- **Point B.** The dissector reads the first server Initial packet, at `packet-ja4.c:1445-1449`.
+  The Zeek package reads the last one, at `zeek/scripts/fingerprints/ja4l/main.zeek:222`.
+  `ja4plus` reads the Initial packet that completes the ServerHello, and the maintainer ruled on
+  2026-12-01 that this rule stays. The register records the dissector value under #622 and #826.
+
 ## The register
 
 **#225 added 16 entries on 2026-08-08, and the register now holds 22 JA4L entries.** Each

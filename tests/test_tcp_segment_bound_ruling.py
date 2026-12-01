@@ -159,7 +159,7 @@ def _peak_segment_counts(byte_cap: int) -> tuple[tuple[int, str, str], ...]:
             if ip_layer is None:
                 continue
             tcp = packet[TCP]
-            # `ja4plus/fingerprinters/ja4h.py:127` builds this key, and the replay reads
+            # `ja4plus/fingerprinters/ja4h.py:128` builds this key, and the replay reads
             # the same one so that the count describes the stream the library stores.
             key = f"{ip_layer.src}:{tcp.sport}-{ip_layer.dst}:{tcp.dport}"
             reassembler.add_segment(key, int(tcp.seq), bytes(packet[Raw]), packet_seconds(packet))

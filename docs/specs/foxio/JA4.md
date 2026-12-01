@@ -274,6 +274,12 @@ extension, a DTLS hello reads its own Protocol Version and never the version of 
 `technical_details/JA4.md:58` states that the handshake version at the top of the packet is
 ignored, and the record header of a DTLS datagram stands there.
 
+**Known limitation: DTLS numbers its versions downward.** `0xFEFF` is 1.0, `0xFEFD` is 1.2 and
+`0xFEFC` is 1.3. A client that offers DTLS 1.3 and 1.2 therefore writes `d2`, and `d3` appears
+only where a client offers 1.3 alone. `ja4plus` keeps that reading, so its value equals the
+value of every FoxIO tool and of the Go port. The maintainer ruled it on 2026-12-01:
+https://github.com/Crank-Git/ja4plus/issues/828#issuecomment-7323464679
+
 ### R6 — The SNI character is `d` for a domain and `i` for an address
 
 `technical_details/JA4.md:74` states that extension `0x0000` makes the character `d`, and
