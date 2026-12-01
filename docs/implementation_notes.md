@@ -1734,7 +1734,7 @@ spaces plus `HTTPX` cost 3017.9 milliseconds under a path group of `[^ \t\r\n][^
 and it costs 0.630 milliseconds under rule 4. A read of 2026-08-15 measured both.
 
 **`is_http_request` reads 8192 bytes of every TCP payload**, so one packet paid about 200
-milliseconds of processor time under the form that rule 4 replaces. `ja4h.py:142` calls that reader. #826 removed the call of `ja4l.py`, because point `C` reads no payload.
+milliseconds of processor time under the form that rule 4 replaces. `ja4h.py:143` calls that reader. #826 removed the call of `ja4l.py`, because point `C` reads no payload.
 
 **A path that ends with a character other than a space admits one split for each such
 character.** Each split reads the run of spaces after it once, so the cost is the line

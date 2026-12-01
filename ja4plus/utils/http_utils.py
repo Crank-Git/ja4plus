@@ -348,3 +348,75 @@ def extract_http_info(packet: Packet) -> dict[str, Any] | None:
     except (ValueError, TypeError, UnicodeDecodeError) as e:
         logger.debug(f"Packet does not contain HTTP data: {e}")
         return None
+
+
+# The method code of JA4H field a1 for each method the dissector names. The maintainer
+# ruled on 2026-12-01, on Crank-Git/ja4plus-go#906 for both repositories, that ja4plus
+# follows this table. It is a verbatim copy of `wireshark/source/packet-ja4.c:1106-1151`
+# at FoxIO `aaf2113`. Two methods share a code: `PRI` and `PURGE` both write `pr`. Keys are
+# upper case, because the dissector matches without regard to case (`:1157-1164`).
+METHOD_CODES: dict[str, str] = {
+    "ACL": "ac",
+    "BASELINE-CONTROL": "ba",
+    "BIND": "bi",
+    "CHECKIN": "cn",
+    "CHECKOUT": "ct",
+    "CONNECT": "co",
+    "COPY": "cy",
+    "DELETE": "de",
+    "GET": "ge",
+    "HEAD": "he",
+    "LABEL": "la",
+    "LINK": "li",
+    "LOCK": "lo",
+    "MERGE": "me",
+    "MKACTIVITY": "ma",
+    "MKCALENDAR": "mc",
+    "MKCOL": "ml",
+    "MKREDIRECTREF": "mr",
+    "MKWORKSPACE": "mw",
+    "MOVE": "mo",
+    "M-SEARCH": "ms",
+    "NOTIFY": "no",
+    "OPTIONS": "op",
+    "PATCH": "pa",
+    "POST": "po",
+    "PRI": "pr",
+    "PROPFIND": "pf",
+    "PROPPATCH": "pp",
+    "PURGE": "pr",
+    "PUT": "pu",
+    "REBIND": "rb",
+    "REPORT": "rp",
+    "SEARCH": "se",
+    "SUBSCRIBE": "su",
+    "TRACE": "tr",
+    "UNBIND": "ub",
+    "UNCHECKOUT": "uc",
+    "UNLINK": "ui",
+    "UNLOCK": "uo",
+    "UNSUBSCRIBE": "un",
+    "UPDATE": "up",
+    "UPDATEREDIRECTREF": "ur",
+    "VERSION-CONTROL": "ve",
+}
+
+# The code of a method outside the table, as `wireshark/source/packet-ja4.c:1160` writes it.
+UNKNOWN_METHOD_CODE = "00"
+
+
+def method_code(method: str) -> str:
+    """Return the two-character JA4H code of a request method.
+
+    Args:
+        method: The request method as the request line holds it.
+
+    Returns:
+        The code of the dissector table, matched without regard to case, or `00` for a
+        method outside the table.
+    """
+    # `str.upper` folds a non-ASCII letter such as `ſ` to `S`, and `g_ascii_strcasecmp`
+    # folds ASCII letters alone.
+    if not method.isascii():
+        return UNKNOWN_METHOD_CODE
+    return METHOD_CODES.get(method.upper(), UNKNOWN_METHOD_CODE)

@@ -380,7 +380,7 @@ This page raises no bound question.
 
 | Field | Rule | `ja4h.py` | Reading |
 |---|---|---|---|
-| a1, method code | R3 | `ja4h.py:285` and `ja4h.py:305` | Agrees. `method[:2].lower()` writes the same two characters as the reference for each of the nine methods the parser reads. |
+| a1, method code | R3 | `ja4h.py:285` and `ja4h.py:305` | Superseded on 2026-12-01 by `## The method ruling of 2026-12-01`. The earlier reading agreed with `python/ja4h.py:9` for the nine methods the parser read. |
 | a2, version code | R4 | `ja4h.py:29` to `ja4h.py:50`, used at `ja4h.py:286` | Agrees. `HTTP/1.0` writes `10`, `HTTP/1.1` writes `11`, `HTTP/2` writes `20`, `HTTP/3` writes `30`. |
 | a2, version token | R4 | `http_utils.py:18` | Agrees. The pattern reads `HTTP/<major>.<minor>`, `HTTP/2` and `HTTP/3`, and it reads no other token. |
 | a5, the two omitted names | R7 | `ja4h.py:293` | Agrees. The count drops `cookie` and `referer`, and it ignores the case of the name. |
@@ -443,9 +443,38 @@ foxio  JA4H_ro : ge11cr04da00_Host,User-Agent,Accept,Accept-Language_yummy_cooki
 ja4plus        : ge11cr04da00_Host,User-Agent,Accept,Accept-Language_yummy_cookie,tasty_cookie_yummy_cookie=choco,tasty_cookie=strawberry
 ```
 
+### The method ruling of 2026-12-01
+
+**The method code follows the 43-method table of the Wireshark dissector.** The maintainer
+ruled on 2026-12-01, on `Crank-Git/ja4plus-go#906` for both repositories, and #838 holds
+this half. The table is a verbatim copy of `wireshark/source/packet-ja4.c:1106-1151` at
+FoxIO `aaf2113`. The match ignores the case of the method, as `packet-ja4.c:1157-1164`
+does. **A method outside the table writes `00`.** `PRI` and `PURGE` both write `pr`, and the
+table keeps that overlap.
+
+| Method | Code | Method | Code | Method | Code |
+|---|---|---|---|---|---|
+| `ACL` | `ac` | `BASELINE-CONTROL` | `ba` | `BIND` | `bi` |
+| `CHECKIN` | `cn` | `CHECKOUT` | `ct` | `CONNECT` | `co` |
+| `COPY` | `cy` | `DELETE` | `de` | `GET` | `ge` |
+| `HEAD` | `he` | `LABEL` | `la` | `LINK` | `li` |
+| `LOCK` | `lo` | `MERGE` | `me` | `MKACTIVITY` | `ma` |
+| `MKCALENDAR` | `mc` | `MKCOL` | `ml` | `MKREDIRECTREF` | `mr` |
+| `MKWORKSPACE` | `mw` | `MOVE` | `mo` | `M-SEARCH` | `ms` |
+| `NOTIFY` | `no` | `OPTIONS` | `op` | `PATCH` | `pa` |
+| `POST` | `po` | `PRI` | `pr` | `PROPFIND` | `pf` |
+| `PROPPATCH` | `pp` | `PURGE` | `pr` | `PUT` | `pu` |
+| `REBIND` | `rb` | `REPORT` | `rp` | `SEARCH` | `se` |
+| `SUBSCRIBE` | `su` | `TRACE` | `tr` | `UNBIND` | `ub` |
+| `UNCHECKOUT` | `uc` | `UNLINK` | `ui` | `UNLOCK` | `uo` |
+| `UNSUBSCRIBE` | `un` | `UPDATE` | `up` | `UPDATEREDIRECTREF` | `ur` |
+| `VERSION-CONTROL` | `ve` |  |  |  |  |
+
+Rule R3 and disagreement D1 state the first-two-characters reading. The ruling superseded it.
+
 ### The disagreements
 
-**D1 — `http_utils.py:17` names nine request methods, and the reference reads any method.**
+**D1 — Superseded on 2026-12-01 by `## The method ruling of 2026-12-01`. `http_utils.py:17` names nine request methods, and the reference reads any method.**
 
 `REQUEST_LINE_PATTERN` lists `GET`, `POST`, `PUT`, `DELETE`, `HEAD`, `OPTIONS`, `CONNECT`,
 `TRACE` and `PATCH`. A request that carries any other method produces no JA4H value. R3
