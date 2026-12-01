@@ -81,15 +81,18 @@ that read on 2026-12-01.
 | The window a connection holds open at the end of a capture, #214 | `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103`, which calls `do_ja4ssh` from `connection_state_remove` | None. The maintainer ruled on 2026-12-01 that #214 stands, and the register declines the dissector reading. |
 | The flag test that selects the SYN of a JA4T value, `Crank-Git/ja4plus-go#126` and #543 | The dissector at `aaf2113` masks the flags, as `ja4plus` does | None here. `Crank-Git/ja4plus-go#890` holds the question of the port. |
 | The JA4L-S timing fork, #622 | `zeek/testing/Baseline/tests.ja4-conn-quic/output:2`, which holds `10990_56_q` | None. The maintainer ruled on 2026-12-01 that #622 stands, and the register declines the dissector value. |
-| The JA4H method code | None | #838 follows the dissector table of 43 methods. |
-| The JA4L points a QUIC connection holds at point D | None | #830 reads the dissector rule for this row. |
-| The frame that emits a JA4H value, #607 | None | #830 reads the dissector rule for this row. |
-| The QUIC packets of one datagram that JA4L reads, #613 | None | #830 reads the dissector rule for this row. |
-| A QUIC JA4L server value without point D | None | #830 reads the dissector rule for this row. |
-| The QUIC packet that fills JA4L point B | None | #830 reads the dissector rule for this row. |
+| The JA4H method code | The dissector table of 43 methods, `wireshark/source/packet-ja4.c:1106-1151` and `:1157-1164` at `aaf2113` | None. The maintainer ruled on 2026-12-01 under `Crank-Git/ja4plus-go#906`, and #838 holds the change. |
+| The JA4L points a QUIC connection holds at point D | `wireshark/source/packet-ja4.c:465-470` and `:1441-1460`, which keep each point once it is set | None. The dissector agrees with `ja4plus`. |
+| The frame that emits a JA4H value, #607 | `wireshark/source/packet-ja4.c:1168` and `:1663`, which gate on the request line. The Zeek package emits at the end of the body, `zeek/scripts/fingerprints/ja4h/main.zeek:145-157`. | None. The maintainer ruled on 2026-12-01 that JA4H stays at the end of the request headers, and the register records the Zeek difference. |
+| The QUIC packets of one datagram that JA4L reads, #613 | `wireshark/source/packet-ja4.c:1435`, which matches every `quic.long.packet_type` field | None. The maintainer reversed #613 on 2026-12-01, and #826 holds the change. |
+| A QUIC JA4L server value without point D | `wireshark/source/packet-ja4.c:1459-1480` writes both values at point D alone, and `zeek/scripts/fingerprints/ja4l/main.zeek:222-234` writes the server value without it | None. The standing rule of 2026-12-01 applies, and the register records `tls-handshake.pcapng/JA4L-S` under #826. |
+| The QUIC packet that fills JA4L point B | The dissector reads the first server Initial packet, `wireshark/source/packet-ja4.c:1445-1449`. The Zeek package reads the last one, `zeek/scripts/fingerprints/ja4l/main.zeek:222`. | None. The maintainer ruled on 2026-12-01 that `ja4plus` keeps its rule, and the register records the dissector value under #622 and #826. |
 
 **#814 changed no fingerprinter.** A row with an open question keeps the behavior it
 records until the maintainer rules on it.
+
+**#830 read the last six rows against the dissector and the Zeek package at `aaf2113`.** It
+changed no fingerprinter and moved no fingerprint value. No row keeps an open question.
 
 ## The inventory
 
