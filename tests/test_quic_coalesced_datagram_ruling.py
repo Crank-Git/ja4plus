@@ -245,7 +245,7 @@ def test_the_register_names_the_records_that_hold_the_ruling() -> None:
     row = _register_row()
     absent = [
         citation
-        for citation in ("#613", "#826", "`Crank-Git/ja4plus-go#449`", "`Crank-Git/ja4plus-go#896`")
+        for citation in ("#613", "#826", "`Crank-Git/ja4plus-go#449`", "`Crank-Git/ja4plus-go#927`")
         if citation not in row
     ]
     assert absent == [], f"the row names none of these records: {absent}"

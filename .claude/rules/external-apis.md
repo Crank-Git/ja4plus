@@ -242,7 +242,7 @@ the search. A case reads this sentence, so a register move fails the gate here.
 | `ssh-scp-1050.pcap/0:49237/JA4SSH.4` | #96 | Rust and Wireshark, which agree |
 | `ssh2.pcapng/14:57377/JA4SSH.2` | #97 | Rust and Zeek, which agree |
 | `ssh2.pcapng/33:51810/JA4L-S.1` | #225 | Wireshark alone |
-| `tls3.pcapng/25:61884/JA4L-S.1` | #225 | Wireshark alone |
+| `tls3.pcapng/25:61884/JA4L-S.1` | #225 at the record pin, and #826 at the pin `aaf2113`, where it is a standing-rule decline that cites the Zeek package | Wireshark alone at the record pin |
 
 **`FoxIO-LLC/ja4tscan` holds source code and no baseline.** Its `README.md` gives eight
 JA4TScan example values against named operating systems, and one of them records TCP
