@@ -1,2 +1,3 @@
 Captures copied without change from https://github.com/FoxIO-LLC/ja4 at aaf2113031b76e98642355b69bf83799c3e6b9af.
 http-accept-language.pcap: pcap/http-accept-language.pcap
+ja4s-alpn.pcap: wireshark/test/testdata/ja4s-alpn.pcap. Read by tests/test_alpn_foxio_hex_form.py (#811).
