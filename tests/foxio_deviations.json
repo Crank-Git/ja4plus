@@ -167,30 +167,6 @@
     "decided": true,
     "capability": false
   },
-  "badcurveball.pcap/0:55318/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `2177_64_114797` on frame 9, and ja4plus writes `2181_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "browsers-x509.pcapng/0:54524/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `56_128_3758` on frame 10, and ja4plus writes `278_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "browsers-x509.pcapng/1:54525/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `73_128_4054` on frame 46, and ja4plus writes `349_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "browsers-x509.pcapng/2:54603/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `78_128_150466` on frame 128, and ja4plus writes `247_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "browsers-x509.pcapng/JA4TS": {
     "cause": "ja4plus writes one JA4TS value on frame 119, a server RST that carries ACK, and the dissector writes none there. #246 adopted the Zeek reading of the RST bit, and #609 published the stored value on a server RST. `TestTheAckResetDivergence` of `tests/test_foxio_wireshark_ja4ts.py` measures the frame, and Crank-Git/ja4plus-go#503 holds the consequence.",
     "issue": 246,
@@ -250,12 +226,6 @@
     "issue": 129,
     "decided": true,
     "capability": true
-  },
-  "chrome-cloudflare-quic-with-secrets.pcapng/0:57098/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `30_64_830` on frame 10, and ja4plus writes `149_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
   },
   "chrome-cloudflare-quic-with-secrets.pcapng/0:57098/JA4X.1": {
     "cause": "The reference decrypts the QUIC handshake with the secrets the capture carries, and ja4plus reads no encrypted certificate. Changelog round 26 settled the decision on 2026-08-07, and it is reversible: a program that reads a key log file reads the plain text of the traffic the operator captured, and that capability is larger than fingerprint production.",
@@ -344,12 +314,6 @@
   "dtls-udp.pcap/zeek:tests.ja4-dtls/JA4S.1": {
     "issue": 828,
     "cause": "The Zeek baseline `tests.ja4-dtls` holds a JA4S value for the DTLS handshake of this capture, and ja4plus writes no JA4S value for the capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #828 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "gre-sample.pcap/0:40264/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #813 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-C value `36_64_63648` on frame 22, and ja4plus writes `26150_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -641,12 +605,6 @@
     "decided": true,
     "capability": true
   },
-  "http2-with-cookies.pcapng/0:58847/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `47_128_455044` on frame 12, and ja4plus writes `470_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "http2-with-cookies.pcapng/0:58847/JA4X.1": {
     "cause": "The reference decrypts the TLS 1.3 handshake with the secrets the capture carries, and ja4plus reads no encrypted certificate. Changelog round 26 settled the decision on 2026-08-07, and it is reversible: a program that reads a key log file reads the plain text of the traffic the operator captured, and that capability is larger than fingerprint production.",
     "issue": 129,
@@ -719,12 +677,6 @@
     "decided": true,
     "capability": false
   },
-  "https3-301-get.pcap/0:62599/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `33_64_20332` on frame 10, and ja4plus writes `206_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "https3-301-get.pcap/0:62599/JA4TS.2": {
     "cause": "The client sent the RST of this frame, and ja4plus produces no JA4TS value for it. `wireshark/source/packet-ja4.c:1600` keys the connection by the stream, and `_connection_key` of ja4plus/fingerprinters/ja4ts.py keys it by the server endpoint, so a client RST reaches no stored connection. R13 of docs/specs/foxio/JA4T.md records the decline and #246 decided it. #609 narrowed the earlier decline under the maintainer ruling Crank-Git/ja4plus-go#484, which publishes the four-part value on a server RST of a connection that holds one SYN-ACK. Crank-Git/ja4plus-go#502 holds the client RST question, and the maintainer rules it.",
     "issue": 246,
@@ -746,36 +698,6 @@
   "https3-301-get.pcap/JA4TS": {
     "cause": "The client sent the RST of this frame, and ja4plus produces no JA4TS value for it. `wireshark/source/packet-ja4.c:1600` keys the connection by the stream, and `_connection_key` of ja4plus/fingerprinters/ja4ts.py keys it by the server endpoint, so a client RST reaches no stored connection. R13 of docs/specs/foxio/JA4T.md records the decline and #246 decided it. #609 narrowed the earlier decline under the maintainer ruling Crank-Git/ja4plus-go#484, which publishes the four-part value on a server RST of a connection that holds one SYN-ACK. Crank-Git/ja4plus-go#502 holds the client RST question, and the maintainer rules it.",
     "issue": 246,
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/10:52941/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `61_128_1680` on frame 199, and ja4plus writes `487_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/1:52936/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `62_128_930` on frame 23, and ja4plus writes `513_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/3:52937/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `57_128_2696` on frame 82, and ja4plus writes `449_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/5:52938/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `47_128_34471` on frame 117, and ja4plus writes `188_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/9:52940/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `40_128_1829` on frame 165, and ja4plus writes `513_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -851,12 +773,6 @@
     "decided": true,
     "capability": true
   },
-  "macos_tcp_flags.pcap/0:61311/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `62_64_3598` on frame 12, and ja4plus writes `393_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "quic-tls-handshake.pcapng/JA4": {
     "cause": "The FoxIO Rust snapshot holds the exact JA4 value ja4plus produces. The FoxIO Python implementation reads no QUIC handshake, so its expected-output file omits the stream. tests/test_foxio_rust_parity.py measures the match.",
     "issue": 138,
@@ -866,12 +782,6 @@
   "quic-with-several-tls-frames.pcapng/JA4": {
     "cause": "The FoxIO Rust snapshot holds the exact JA4 value ja4plus produces. The FoxIO Python implementation reads no QUIC handshake, so its expected-output file omits the stream. tests/test_foxio_rust_parity.py measures the match.",
     "issue": 138,
-    "decided": true,
-    "capability": false
-  },
-  "sigalg-grease.pcapng/0:56544/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `93_64_1780` on frame 17, and ja4plus writes `303_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -905,24 +815,6 @@
     "decided": true,
     "capability": false
   },
-  "socks-https-example.pcap/0:53554/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `23_64_200` on frame 8, and ja4plus writes `292_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "socks-https-example.pcap/2:53555/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `22_64_274` on frame 38, and ja4plus writes `30_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "socks-https-example.pcap/4:53556/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `15_64_318` on frame 68, and ja4plus writes `26_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "socks4-https.pcap/JA4S": {
     "cause": "ja4plus produces a JA4S value on the SOCKS4 tunnel on port 9901, and no FoxIO implementation holds one. ja4plus reads the record layer without regard to the tunnel protocol that carries it, which is the behaviour #138 decided to keep for the three JA4X values on the same stream. #151 made the value reachable by bounding a hello on its own length field rather than on the length of the record that carries it.",
     "issue": 151,
@@ -935,33 +827,15 @@
     "decided": true,
     "capability": false
   },
-  "ssh-r.pcap/0:64980/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `94_128_5421` on frame 7, and ja4plus writes `4991_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh-r.pcap/0:64980/JA4SSH.3": {
     "issue": 827,
     "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c64s64_c33s48_c41s2` on frame 1851, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
     "decided": true,
     "capability": false
   },
-  "ssh-r.pcap/1:46394/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `14_64_108` on frame 304, and ja4plus writes `2058_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh-r.pcap/1:46394/JA4SSH.2": {
     "issue": 827,
     "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c48s21_c6s5_c4s5` on frame 339, after an earlier FIN+ACK packet of the same connection wrote a value, and ja4plus writes no value at this occurrence. `wireshark/source/packet-ja4.c:1426-1430` at `aaf2113` writes the value on every FIN+ACK packet of a connection that uses port 22, and it resets no counter after the first one. The Zeek package writes one value for the window that the connection holds at teardown, at `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105` at `aaf2113`, so it agrees with ja4plus that one FIN+ACK packet writes one value. The standing rule of 2026-12-01 keeps the value ja4plus writes, and ja4plus adds no repeat.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh-r.pcap/2:46396/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `12_64_222` on frame 399, and ja4plus writes `184_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -977,12 +851,6 @@
     "decided": true,
     "capability": false
   },
-  "ssh-scp-1050.pcap/0:49237/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `179_128_2773` on frame 10, and ja4plus writes `6615_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh-scp-1050.pcap/JA4SSH": {
     "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
@@ -995,70 +863,16 @@
     "issue": 214,
     "capability": false
   },
-  "ssh2-malformed.pcap/0:61672/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `7_64_45` on frame 11, and ja4plus writes `6310_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh2-malformed.pcap/JA4SSH": {
     "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
     "issue": 214,
     "capability": false
   },
-  "ssh2-moloch-crash.pcap/0:61672/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `7_64_45` on frame 11, and ja4plus writes `6310_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh2-moloch-crash.pcap/JA4SSH": {
     "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
     "issue": 214,
-    "capability": false
-  },
-  "ssh2.pcapng/11:57374/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `46_128_3294` on frame 239, and ja4plus writes `161_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/12:57375/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `55_128_80306` on frame 288, and ja4plus writes `563_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/13:57376/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `58_128_1588` on frame 274, and ja4plus writes `236_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/14:57377/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `77_128_1108` on frame 300, and ja4plus writes `2645_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/33:51810/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes `279_128_quic` on frame 1046, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/5:57368/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `44_128_926` on frame 97, and ja4plus writes `414_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/8:57371/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `56_128_1303` on frame 170, and ja4plus writes `234_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
     "capability": false
   },
   "ssh2.pcapng/JA4": {
@@ -1084,12 +898,6 @@
     "cause": "A declined reference value, decided on #824 on 2026-12-01. The dissector writes a JA4H value for an HTTP request in a UDP datagram, an SSDP `M-SEARCH` request here, and ja4plus reads HTTP on TCP alone. `technical_details/JA4H.md` at `aaf2113` names no transport. The Zeek package writes no such value, because `HTTP_Analyzer` of Zeek 8.0.0 derives from `analyzer::tcp::TCP_ApplicationAnalyzer`. The decline covers 117 entries, and ja4plus adds no parser for HTTP over UDP.",
     "decided": true,
     "capability": true
-  },
-  "ssh2.pcapng/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
   },
   "ssh2.pcapng/JA4SSH": {
     "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus. Stream 14 ends with no FIN+ACK packet, so ja4plus writes `c36s52_c42s76_c51s2` as its second window, and the dissector holds the first window alone.",
@@ -1979,12 +1787,6 @@
     "decided": true,
     "capability": true
   },
-  "sshv1.pcap/0:1022/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `271_64_25298` on frame 22, and ja4plus writes `39940_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "sshv1.pcap/0:1022/JA4SSH.1": {
     "issue": 827,
     "cause": "A declined reference value, decided on #827 on 2026-12-01. The dissector writes `c20s12_c18s21_c10s1` on frame 72, and ja4plus writes `c20s20_c18s25_c10s1` at this occurrence. The Zeek package counts every TCP payload segment in `ConnThreshold::packets_threshold_crossed`, `zeek/scripts/fingerprints/ja4ssh/main.zeek:75-91` at `aaf2113`, and it does not read the SSH version, so it counts all 25 server segments and agrees with ja4plus on the counts and the mode. The dissector counts only the segments tshark labels, 21 of the 25, because tshark stalls on SSH 1 (`wireshark/source/packet-ja4.c:1498-1508`). The standing rule of 2026-12-01 keeps the value ja4plus writes. Note: a scapy replay of the Zeek counting rule, and no Zeek run, gives teardown ACK fields `c11s2` against `c10s1`, because Zeek also counts bare ACK packets after the first FIN+ACK packet.",
@@ -2015,12 +1817,6 @@
     "decided": true,
     "capability": false
   },
-  "tcpdump-geneve.pcap/0:51225/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `93_64_124` on frame 13, and ja4plus writes `3418_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "tcpdump-geneve.pcap/JA4SSH": {
     "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
@@ -2035,7 +1831,7 @@
   },
   "tls-handshake.pcapng/JA4L-S": {
     "issue": 826,
-    "cause": "The entry recorded a ruling of #272 against the FoxIO Python file, and that reading no longer explains the failure. The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
+    "cause": "The entry recorded a ruling of #272 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes no JA4L-S value on this capture, and ja4plus writes 20, one for each QUIC connection that sends a server Initial packet and no client Handshake packet. The dissector writes the value on the client Handshake packet alone. The maintainer ruled on 2026-08-16 under #606 that ja4plus publishes the held value at the end of the capture. The Zeek package publishes `JA4L-S` on the server Initial packet, at `zeek/scripts/fingerprints/ja4l/main.zeek:198-232`, so it also needs no client Handshake packet. No Zeek baseline holds a `conn.log` for this capture, so the agreement of the Zeek package with the 20 values rests on the script and on no baseline value. The maintainer decided on 2026-12-01 that the standing rule keeps the value ja4plus writes, and this entry records the dissector reading as a decline that cites the Zeek package. The maintainer decided on 2026-12-01, at https://github.com/Crank-Git/ja4plus/issues/826#issuecomment-7321078107, that ja4plus keeps the 20 values under #606. No Zeek baseline covers this capture.",
     "decided": true,
     "capability": false
   },
@@ -2105,39 +1901,9 @@
     "decided": true,
     "capability": false
   },
-  "tls3.pcapng/10:63251/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `15_128_73` on frame 484, and ja4plus writes `78_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/11:63252/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `15_128_1312` on frame 214, and ja4plus writes `66_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/12:63253/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `11_128_502` on frame 988, and ja4plus writes `360_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/13:63254/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `15_128_115` on frame 966, and ja4plus writes `71_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/14:63255/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `11_128_453` on frame 973, and ja4plus writes `53_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "tls3.pcapng/21:62481/JA4L-C.1": {
     "issue": 826,
-    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-C value `90_128_quic` on frame 147, and ja4plus writes `59_128_quic`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
+    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes `90_128_quic` on frame 147 and ja4plus writes `59_128_quic`, and the Zeek package writes `60_128_q` at `zeek/testing/Baseline/tests.ja4-conn-tls3/output:61` at `aaf2113`. The three readings split on two points. **Point C:** the dissector keeps the first server Handshake packet, frame 145, and its own comment at `wireshark/source/packet-ja4.c:1452-1456` reads \"keep updating\". The Zeek package keeps the last one at `zeek/scripts/fingerprints/ja4l/main.zeek:238-256`, frame 146. The maintainer decided on 2026-12-01 that ja4plus follows the Zeek package, and ja4plus keeps the last server Handshake packet. The register records the dissector value `90` as a decline that cites that comment. **Rounding:** the last Handshake packet gives 119 microseconds, so the half is 59.5. ja4plus truncates it to 59, as the dissector arithmetic at `wireshark/source/packet-ja4.c:283-286` does, and the Zeek package rounds it to 60. The maintainer decided on 2026-12-01, at https://github.com/Crank-Git/ja4plus/issues/826#issuecomment-7321078107, that ja4plus keeps the truncated `59` on the last server Handshake packet.",
     "decided": true,
     "capability": false
   },
@@ -2153,33 +1919,15 @@
     "decided": true,
     "capability": false
   },
-  "tls3.pcapng/25:61884/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes `271_128_quic` on frame 297, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "tls3.pcapng/25:61884/JA4L-S.1": {
-    "cause": "A declined reference value, decided on #622. The dissector at `aaf2113` writes `3051_57_quic`, and ja4plus writes `3583_57_quic`. `zeek/testing/Baseline/tests.ja4-conn-tls3/output:56` at `aaf2113` holds `3583_57_q`, so the Zeek package agrees with ja4plus on the timing part. The standing rule of 2026-12-01 keeps the value ja4plus writes, and #622 owns the QUIC JA4L timing split between the dissector and the Zeek package.",
-    "issue": 622,
+    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes `3051_57_quic` on frame 297, and ja4plus writes `3583_57_quic`. The dissector sets point B on the first server Initial packet, frame 293. ja4plus sets it on the Initial packet that completes the ServerHello, frame 295, and so does the Zeek package, which holds `3583_57_q` at `zeek/testing/Baseline/tests.ja4-conn-tls3/output:56` at `aaf2113`. The maintainer decided on 2026-12-01 that the standing rule keeps the value ja4plus writes, and this entry records the decline citing the Zeek package. #622 owns the same split on the other QUIC streams. ja4plus wrote no value on this stream until #826 made it read every QUIC packet of a datagram, because frame 295 coalesces the Initial packet that completes the ServerHello with the first server Handshake packet.",
+    "issue": 826,
     "decided": true,
     "capability": false
   },
   "tls3.pcapng/28:58117/JA4L-C.1": {
     "cause": "A declined reference value, decided on #622. The dissector at `aaf2113` writes `83_128_quic`, and ja4plus writes `45_128_quic`. `zeek/testing/Baseline/tests.ja4-conn-tls3/output:59` at `aaf2113` holds `45_128_q`, so the Zeek package agrees with ja4plus on the timing part. The standing rule of 2026-12-01 keeps the value ja4plus writes, and #622 owns the QUIC JA4L timing split between the dissector and the Zeek package.",
     "issue": 622,
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/7:63248/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `16_128_14777` on frame 81, and ja4plus writes `86_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/9:63250/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `13_128_93` on frame 580, and ja4plus writes `64_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -2206,12 +1954,6 @@
     "cause": "A declined reference value, decided on #824 on 2026-12-01. The dissector writes a JA4H value for an HTTP request in a UDP datagram, an SSDP `M-SEARCH` request here, and ja4plus reads HTTP on TCP alone. `technical_details/JA4H.md` at `aaf2113` names no transport. The Zeek package writes no such value, because `HTTP_Analyzer` of Zeek 8.0.0 derives from `analyzer::tcp::TCP_ApplicationAnalyzer`. The decline covers 117 entries, and ja4plus adds no parser for HTTP over UDP.",
     "decided": true,
     "capability": true
-  },
-  "tls3.pcapng/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
   },
   "tls3.pcapng/JA4_o": {
     "cause": "ja4plus produces a JA4_o value on a stream the FoxIO Python expected-output file omits. The FoxIO Python implementation reads no QUIC handshake. The FoxIO Rust snapshot holds the hashed form of the same stream, and it equals the value ja4plus produces. The reference publishes no raw form for the stream.",
@@ -2302,12 +2044,6 @@
     "cause": "A declined reference value, decided on #824 on 2026-12-01. The dissector writes a JA4H value for an HTTP request in a UDP datagram, an SSDP `M-SEARCH` request here, and ja4plus reads HTTP on TCP alone. `technical_details/JA4H.md` at `aaf2113` names no transport. The Zeek package writes no such value, because `HTTP_Analyzer` of Zeek 8.0.0 derives from `analyzer::tcp::TCP_ApplicationAnalyzer`. The decline covers 117 entries, and ja4plus adds no parser for HTTP over UDP. The dissector writes `ms11nn040000_HOST,MAN,ST,MX__` on frame 50, and ja4plus writes no value at this occurrence.",
     "decided": true,
     "capability": true
-  },
-  "v6.pcap/0:1022/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The dissector writes the JA4L-C value `271_64_25298` on frame 22, and ja4plus writes `39940_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
   },
   "v6.pcap/0:1022/JA4SSH.1": {
     "issue": 827,

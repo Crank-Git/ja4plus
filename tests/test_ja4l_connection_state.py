@@ -85,14 +85,14 @@ def test_a_second_connection_on_the_same_endpoints_gets_its_own_values():
         + _handshake(5.000, 9000, 7000)
         + _exchange(5.000, 9000, 7000)
     )
-    # The first data packet of each connection moves point `C` to +3 ms, and point `B`
-    # is at +1 ms, so part b of the client value reads 1000. Part a of the server value
+    # The first bare ACK of each connection sets point `C` at +2 ms, and point `B`
+    # is at +1 ms, so part b of the client value reads 500. Part a of the server value
     # reads 500, and part c reads 2000.
     assert values == [
         "JA4L-S=500_64_2000",
-        "JA4L-C=1000_128_4000",
+        "JA4L-C=500_128_4000",
         "JA4L-S=500_64_2000",
-        "JA4L-C=1000_128_4000",
+        "JA4L-C=500_128_4000",
     ]
 
 
@@ -113,7 +113,7 @@ def test_a_repeated_syn_that_carries_the_same_number_changes_nothing():
     values = _values(
         [handshake[0], _client("S", 0, 0, 0.0005), handshake[1], handshake[2]] + _exchange(0.000)
     )
-    assert values == ["JA4L-S=500_64_2000", "JA4L-C=1000_128_4000"]
+    assert values == ["JA4L-S=500_64_2000", "JA4L-C=500_128_4000"]
 
 
 def test_a_retransmitted_syn_ack_reports_no_second_server_value():
@@ -129,24 +129,23 @@ def test_a_retransmitted_syn_ack_reports_no_second_server_value():
     values = _values(
         [handshake[0], handshake[1], _server("SA", 0, 1, 0.0015), handshake[2]] + _exchange(0.000)
     )
-    assert values == ["JA4L-S=500_64_2000", "JA4L-C=1000_128_4000"]
+    assert values == ["JA4L-S=500_64_2000", "JA4L-C=500_128_4000"]
 
 
 def test_a_connection_of_100_bare_acks_stores_one_client_value():
     """The stored list holds one client value for one connection.
 
-    A bare ACK carries the relative sequence number 1 and the relative acknowledgement
-    number 1, so every one of the 100 ACKs moves point `C`. The value appears once, on
-    the packet that fills point `F`, and it holds the last point `C` the connection set.
+    Every one of the 100 bare ACKs carries the relative sequence number 1 and the relative
+    acknowledgement number 1, and the first one sets point `C`. The value appears once, on
+    the packet that fills point `F`, and the 99 later ACKs leave the point where it is.
     """
     packets = [_client("S", 0, 0, 0.000), _server("SA", 0, 1, 0.001)]
     for index in range(100):
         packets.append(_client("A", 1, 1, 0.002 + index * 0.001))
     packets += _exchange(0.100)
     client_values = [value for value in _values(packets) if value.startswith("JA4L-C=")]
-    # The first data packet arrives at 0.103 s and moves point `C` once more, because it
-    # carries the relative numbers 1 and 1. Point `B` is at 0.001 s.
-    assert client_values == ["JA4L-C=51000_128_4000"]
+    # The first ACK arrives at 0.002 s and point `B` is at 0.001 s, so part b reads 500.
+    assert client_values == ["JA4L-C=500_128_4000"]
 
 
 def test_a_capture_that_starts_after_the_handshake_reports_nothing():

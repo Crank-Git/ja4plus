@@ -32,17 +32,6 @@ VECTORS = REPO_ROOT / "tests" / "foxio_vectors"
 
 QUIC_SUFFIX = "_quic"
 
-# The dissector reads every QUIC packet of one datagram, and this project reads the first
-# packet alone. `docs/specs/spec.md` records that ruling under #613, and the row names
-# `ssh2.pcapng` frame 1042 and `tls3.pcapng` frame 295. Point `C` therefore stays empty on
-# those two connections and point `D` never fills, so `close_open_windows` publishes the
-# server value of each one and no frame of the capture carries it.
-FRAMES_THAT_PUBLISH_AT_THE_END_OF_THE_CAPTURE = {
-    "ssh2.pcapng": (1046,),
-    "tls3.pcapng": (297,),
-}
-
-# Each capture holds one QUIC connection for each frame this map names.
 CAPTURES = ("chrome-cloudflare-quic-with-secrets.pcapng", "ssh2.pcapng", "tls3.pcapng")
 
 
@@ -98,8 +87,7 @@ def test_the_dissector_writes_the_two_quic_values_on_one_frame() -> None:
 def test_the_quic_server_value_reaches_the_frame_that_fills_point_d() -> None:
     """Every QUIC server value lands on the frame the dissector names."""
     for capture in CAPTURES:
-        late = FRAMES_THAT_PUBLISH_AT_THE_END_OF_THE_CAPTURE.get(capture, ())
-        expected = [frame for frame in _dissector_frames(capture, "ja4.ja4ls") if frame not in late]
+        expected = _dissector_frames(capture, "ja4.ja4ls")
         produced = [frame for frame, value in _produced(capture) if value.startswith("JA4L-S=")]
         assert produced == expected, capture
 
@@ -131,24 +119,21 @@ def test_the_reference_value_reaches_the_reference_frame_on_the_two_captures() -
             assert pair in produced, (capture, pair)
 
 
-def test_a_connection_that_never_fills_point_d_publishes_its_server_value() -> None:
-    """The end of a capture publishes the server value point `D` never released.
+def test_a_coalesced_server_datagram_leaves_no_held_value_at_the_end() -> None:
+    """A connection that fills point `D` holds no server value at the end of the capture.
 
-    The FoxIO references split two against two on whether this value exists, and the
-    maintainer ruled on 2026-08-16 that this project publishes it. A connection that
-    stops at point `B` therefore reports its server value here and nowhere else.
+    `ssh2.pcapng` frame 1042 and `tls3.pcapng` frame 295 each coalesce a server Initial
+    packet with a server Handshake packet. #826 reads both packets, so the client
+    Handshake packet that follows fills point `D` and releases the value. The ruling of
+    #606 still publishes a value that point `D` never released, and
+    `test_the_end_of_a_capture_publishes_each_held_value_once` holds that half.
     """
-    expected = {
-        "ssh2.pcapng": ["JA4L-S=16192_57_quic"],
-        "tls3.pcapng": ["JA4L-S=3583_57_quic"],
-    }
-    for capture, values in expected.items():
+    for capture in ("ssh2.pcapng", "tls3.pcapng"):
         fingerprinter = JA4LFingerprinter()
         with PcapReader(str(VECTORS / capture)) as reader:
             for packet in reader:
                 fingerprinter.process_packet(packet)
-        emitted = [entry["fingerprint"] for entry in fingerprinter.close_open_windows()]
-        assert emitted == values, capture
+        assert fingerprinter.close_open_windows() == [], capture
 
 
 def test_the_end_of_a_capture_publishes_each_held_value_once() -> None:
@@ -200,12 +185,14 @@ def test_the_stored_quic_server_value_names_the_address_pair_of_the_server() -> 
     ]
     server = [entry for entry in stored if entry["fingerprint"].startswith("JA4L-S=")]
     client = [entry for entry in stored if entry["fingerprint"].startswith("JA4L-C=")]
-    assert len(server) == 1
-    assert len(client) == 1
-    assert server[0]["srcport"] == 443
-    assert client[0]["dstport"] == 443
-    assert server[0]["src"] == client[0]["dst"]
-    assert server[0]["dst"] == client[0]["src"]
+    # Streams 33 and 36 are the two QUIC connections of the capture.
+    assert len(server) == 2
+    assert len(client) == 2
+    for one_server, one_client in zip(server, client):
+        assert one_server["srcport"] == 443
+        assert one_client["dstport"] == 443
+        assert one_server["src"] == one_client["dst"]
+        assert one_server["dst"] == one_client["src"]
 
 
 def test_the_processor_reports_both_quic_values_on_the_frame_that_fills_point_d() -> None:

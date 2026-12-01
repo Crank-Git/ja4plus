@@ -10,8 +10,8 @@ The reference holds six measurement points on a TCP connection:
 
 - `A` is the first SYN, and it carries the client TTL.
 - `B` is the first SYN-ACK, and it carries the server TTL.
-- `C` is the last packet that carries the relative sequence number 1 and the relative
-  acknowledgement number 1, and that holds no complete HTTP request.
+- `C` is the first bare ACK that carries the relative sequence number 1 and the relative
+  acknowledgement number 1.
 - `D` is the first client packet with payload, after the handshake ACK.
 - `E` is the first server packet with payload after `D`.
 - `F` is the first client packet with payload after `E`.
@@ -33,7 +33,6 @@ from typing import Any
 from scapy.all import IP, IPv6, TCP, UDP, Packet, Padding
 
 from ja4plus.fingerprinters.base import BaseFingerprinter
-from ja4plus.utils.http_utils import header_block_end, is_http_request
 from ja4plus.utils.packet_utils import opens_a_connection, packet_endpoints, packet_seconds
 from ja4plus.utils.state_table import BoundedStateTable
 from ja4plus.utils.quic_utils import (
@@ -42,7 +41,7 @@ from ja4plus.utils.quic_utils import (
     collect_crypto_fragments,
     decrypt_quic_server_initial_crypto,
     initial_packet_dcid,
-    long_header_packet_type,
+    long_header_packets,
     server_hello_is_complete,
 )
 
@@ -443,32 +442,6 @@ def _relative_numbers(
     return sequence, acknowledgement
 
 
-def _holds_a_complete_http_request(payload: bytes) -> bool:
-    """Report whether the payload holds an HTTP request with its whole header block.
-
-    The reference keeps the timestamps of a packet under the protocol its dissector
-    reports. A packet that holds a whole HTTP request reaches a separate cache, so it
-    never moves the client measurement point. A packet that holds the first part of a
-    request reaches the same cache as any other TCP packet, and it does move the
-    point. `http-empty-useragent.pcap` and `latest.pcapng` prove both halves.
-
-    The reader of `ja4plus.utils.http_utils` answers where a header block ends. This
-    function calls that reader, and it holds no second copy of the rule. Two fixed byte
-    groups stood here before. They declined the terminator that one line feed and one
-    carriage return and line feed build. Such a request then completed a client value
-    that the reference does not publish. #630 records the defect.
-
-    Args:
-        payload: The TCP payload bytes.
-
-    Returns:
-        True when the payload starts an HTTP request and holds the whole header block.
-    """
-    if not is_http_request(payload):
-        return False
-    return header_block_end(payload) is not None
-
-
 def _restart_connection(conn: dict[str, Any]) -> None:
     """Drop every measurement point of one connection.
 
@@ -480,7 +453,7 @@ def _restart_connection(conn: dict[str, Any]) -> None:
     conn["timestamps"] = {}
     conn["ttls"] = {}
     conn["isns"] = {}
-    for key in ("client_port", "server_port", "handshake_acked", "server_endpoints"):
+    for key in ("client_port", "server_port", "server_endpoints"):
         conn.pop(key, None)
 
 
@@ -538,25 +511,24 @@ def _tcp_ja4l(
             ttls["server"] = ttl
         return []
 
-    # The reference moves the client measurement point to every packet that starts
-    # the payload of its sender and acknowledges no payload. That is the bare ACK of
-    # the handshake first, and then the first packet of the application handshake.
-    # #826 owns this point.
-    relative = _relative_numbers(conn, source, target, tcp_layer) if ack else None
+    # The dissector sets point `C` once, on the first bare ACK that carries the relative
+    # sequence number 1 and the relative acknowledgement number 1. It masks the three
+    # congestion bits before it compares the flags. Points `D`, `E` and `F` start after
+    # that ACK. `wireshark/source/packet-ja4.c:1322-1336` holds the code, and the Zeek
+    # package agrees at `zeek/scripts/fingerprints/ja4l/main.zeek:116-138`. #826 holds the
+    # ruling.
     payload_length = _tcp_payload_length(tcp_layer)
-    if relative == (1, 1):
-        # Points `D`, `E` and `F` start after the first bare ACK of the handshake. The
-        # dissector masks the three congestion bits before it compares the flags.
-        if payload_length == 0 and (flags & ~0x1C0) == 0x10:
-            conn["handshake_acked"] = True
-        if (
-            "B" in timestamps
-            and "client" in ttls
-            and not _holds_a_complete_http_request(bytes(tcp_layer.payload))
-        ):
-            timestamps["C"] = now
+    if (
+        "C" not in timestamps
+        and "B" in timestamps
+        and "client" in ttls
+        and payload_length == 0
+        and (flags & ~0x1C0) == 0x10
+        and _relative_numbers(conn, source, target, tcp_layer) == (1, 1)
+    ):
+        timestamps["C"] = now
 
-    if payload_length == 0 or not conn.get("handshake_acked"):
+    if payload_length == 0 or "C" not in timestamps:
         return []
     return _tcp_application_values(conn, int(tcp_layer.sport), int(tcp_layer.dport), now)
 
@@ -634,7 +606,13 @@ def _quic_server_initial(conn: dict[str, Any], udp_payload: bytes, ttl: int, now
 
 
 def _quic_ja4l(packet: Packet, conn: dict[str, Any], ttl: int, now: int) -> list[str]:
-    """Return every JA4L value this QUIC packet gives.
+    """Return every JA4L value this QUIC datagram gives.
+
+    The function reads every long-header packet of the datagram, in order, as the
+    dissector reads every `quic.long.packet_type` field of a frame
+    (`wireshark/source/packet-ja4.c:1408`). A server datagram that coalesces an Initial
+    packet and a Handshake packet therefore fills point `B` and point `C`. #826 holds
+    the ruling of 2026-12-01.
 
     Args:
         packet: A network packet.
@@ -643,29 +621,53 @@ def _quic_ja4l(packet: Packet, conn: dict[str, Any], ttl: int, now: int) -> list
         now: The timestamp of the packet, in microseconds.
 
     Returns:
-        The two values of the packet that fills point `D`, the server value first. Every
-        other packet gives an empty list.
+        The two values of the datagram that fills point `D`, the server value first.
+        Every other datagram gives an empty list.
     """
     udp_layer = packet[UDP]
-    udp_payload = bytes(udp_layer.payload)
-    packet_type = long_header_packet_type(udp_payload)
-    if packet_type is None:
-        return []
     to_server = int(udp_layer.dport) == QUIC_PORT
     from_server = int(udp_layer.sport) == QUIC_PORT
     # A flow whose two ports are 443 names no server, so the direction of a packet is
     # unknown and every value it gives is a guess.
     if to_server and from_server:
         return []
+    values: list[str] = []
+    for packet_type, quic_packet in long_header_packets(bytes(udp_layer.payload)):
+        values += _quic_packet_values(conn, packet_type, quic_packet, to_server, ttl, now)
+    return values
+
+
+def _quic_packet_values(
+    conn: dict[str, Any],
+    packet_type: int,
+    quic_packet: bytes,
+    to_server: bool,
+    ttl: int,
+    now: int,
+) -> list[str]:
+    """Record the point one QUIC packet fills, and return the values it completes.
+
+    Args:
+        conn: The connection state.
+        packet_type: The long-header packet type of the packet.
+        quic_packet: The bytes of the packet.
+        to_server: True when the datagram goes to the server, and false when it comes
+            from the server.
+        ttl: The TTL of the datagram.
+        now: The timestamp of the datagram, in microseconds.
+
+    Returns:
+        The two values of the packet that fills point `D`, the server value first.
+        Every other packet gives an empty list.
+    """
     timestamps = conn["timestamps"]
     ttls = conn["ttls"]
 
     if packet_type == QUIC_INITIAL:
         if to_server:
-            _quic_client_initial(conn, udp_payload, ttl, now)
-            return []
-        if from_server:
-            _quic_server_initial(conn, udp_payload, ttl, now)
+            _quic_client_initial(conn, quic_packet, ttl, now)
+        else:
+            _quic_server_initial(conn, quic_packet, ttl, now)
         return []
 
     if packet_type != QUIC_HANDSHAKE:
@@ -679,9 +681,12 @@ def _quic_ja4l(packet: Packet, conn: dict[str, Any], ttl: int, now: int) -> list
     if "B" not in timestamps:
         return []
 
-    # The server sends one to five Handshake packets. The client measurement starts
-    # at the last of them, so this point moves until the client answers.
-    if from_server and "D" not in timestamps:
+    # The server sends one to five Handshake packets. The Zeek package starts the client
+    # measurement at the last of them (`zeek/scripts/fingerprints/ja4l/main.zeek:238-256`),
+    # so this point moves until the client answers. The dissector keeps the first one,
+    # and its own comment reads "keep updating" at `packet-ja4.c:1452-1456`. #826 records
+    # the ruling of 2026-12-01 that follows the Zeek package.
+    if not to_server and "D" not in timestamps:
         timestamps["C"] = now
         return []
 

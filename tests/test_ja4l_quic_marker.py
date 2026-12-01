@@ -25,10 +25,9 @@ A TCP connection carries no marker. Its third part is the application latency, a
 from pathlib import Path
 
 import pytest
-from scapy.all import IP, UDP, Raw, rdpcap
+from scapy.all import rdpcap
 
 from ja4plus.fingerprinters.ja4l import JA4LFingerprinter
-from tests.quic_builder import handshake_packet
 
 VECTORS_DIR = Path(__file__).parent / "foxio_vectors"
 
@@ -75,45 +74,18 @@ class TestTheQUICMarker:
             "chrome-cloudflare-quic-with-secrets.pcapng", CLOUDFLARE_QUIC
         )
 
-    def test_a_quic_connection_that_completes_the_handshake_after_the_capture_ends(self):
-        """The server value carries the marker on the packet that fills point `D`.
+    def test_a_coalesced_server_datagram_gives_both_quic_values_their_marker(self):
+        """Both values carry the marker where one server datagram holds two QUIC packets.
 
-        ssh2.pcapng stream 33 carries a client Initial packet and a server Initial
-        packet, and it ends before a Handshake packet moves. The reference publishes
-        the server value on the packet that fills point `D`, so the capture alone
-        gives no value. Two packets built here, past the end of the capture, complete
-        the handshake and prove the value the capture's two Initial packets gave.
+        ssh2.pcapng stream 33 carries a server datagram that coalesces an Initial packet
+        and a Handshake packet, so the client Handshake packet of frame 1046 fills point
+        `D`. The dissector writes `279_128_quic` on that frame, and #826 holds the ruling
+        that ja4plus reads every packet of the datagram.
         """
-        connection_key = "udp_142.251.32.74:443_172.16.225.48:51810"
-        fingerprinter = JA4LFingerprinter()
-        last_moment = 0.0
-        for packet in rdpcap(str(VECTORS_DIR / "ssh2.pcapng")):
-            fingerprinter.process_packet(packet)
-            if hasattr(packet, "time"):
-                last_moment = max(last_moment, float(packet.time))
-        assert [
-            entry
-            for entry in fingerprinter.get_fingerprints()
-            if entry["connection"] == connection_key
-        ] == []
-
-        server_handshake = (
-            IP(src="142.251.32.74", dst="172.16.225.48")
-            / UDP(sport=443, dport=51810)
-            / Raw(load=handshake_packet())
-        )
-        server_handshake.time = last_moment + 0.001
-        fingerprinter.process_packet(server_handshake)
-
-        client_handshake = (
-            IP(src="172.16.225.48", dst="142.251.32.74")
-            / UDP(sport=51810, dport=443)
-            / Raw(load=handshake_packet())
-        )
-        client_handshake.time = last_moment + 0.002
-        result = fingerprinter.process_packet(client_handshake)
-
-        assert result == "JA4L-S=16192_57_quic"
+        assert values_on("ssh2.pcapng", "udp_142.251.32.74:443_172.16.225.48:51810") == [
+            "JA4L-S=16192_57_quic",
+            "JA4L-C=279_128_quic",
+        ]
 
     def test_both_values_of_one_quic_connection_carry_the_marker(self):
         assert values_on("tls3.pcapng", TLS3_QUIC_CLIENT) == [
@@ -125,7 +97,7 @@ class TestTheQUICMarker:
         # A TCP value holds the application latency as its third part, and the marker
         # `quic` belongs to a QUIC value alone. #825 holds the ruling of 2026-12-01.
         produced = values_on("badcurveball.pcap", BADCURVEBALL_TCP)
-        assert produced == ["JA4L-S=781_238_9042", "JA4L-C=2181_64_114797"]
+        assert produced == ["JA4L-S=781_238_9042", "JA4L-C=2177_64_114797"]
 
     def test_every_tcp_value_of_any_vector_holds_a_numeric_third_part(self):
         """Fail when a TCP connection gains a marker, or loses its third part.

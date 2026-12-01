@@ -458,7 +458,7 @@ class TestTheQuicMarkerDeviations:
             assert register[key].issue == TIMING_FORK_OWNER, key
             assert "zeek/testing/Baseline/" in register[key].cause, key
         latency = [key for key in moved if key not in TIMING_FORK_KEYS]
-        assert [register[key].issue for key in latency] == [QUIC_LATENCY_OWNER]
+        assert [register[key].issue for key in latency] == [QUIC_LATENCY_OWNER] * len(latency)
         for key in latency:
             assert "The entry recorded a ruling of #225" in register[key].cause, key
 
@@ -510,7 +510,6 @@ TIMING_FORK_KEYS = (
     "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1",
     "tls3.pcapng/23:49791/JA4L-C.1",
     "tls3.pcapng/24:56684/JA4L-C.1",
-    "tls3.pcapng/25:61884/JA4L-S.1",
     "tls3.pcapng/28:58117/JA4L-C.1",
 )
 TIMING_FORK_OWNER = 622

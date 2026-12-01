@@ -891,35 +891,40 @@ microsecond.
 
 ### The client measurement point
 
-FoxIO publishes JA4L as an image, so the expected-output files decide the
-measurement point. `python/ja4.py` in the FoxIO repository records the client
-point on every TCP packet that carries the relative sequence number `1` and the
-relative acknowledgement number `1`. It keeps the last one. That is the bare ACK
-of the handshake first, and then the first packet of the application handshake.
+FoxIO publishes JA4L as an image, so the implementations decide the measurement point.
+The Wireshark dissector sets point `C` once, on the first packet that carries only the ACK
+flag, holds no payload, and carries the relative sequence number 1 and the relative
+acknowledgement number 1 (`wireshark/source/packet-ja4.c:1322-1336` at FoxIO `aaf2113`).
+The Zeek package reads the second client packet, which is that ACK
+(`zeek/scripts/fingerprints/ja4l/main.zeek:116-138`). `ja4plus` follows both, and #826
+records the ruling of 2026-12-01.
 
-`browsers-x509.pcapng` stream 0 proves it. The SYN-ACK is at `+0.003815s`, the
-bare ACK at `+0.003927s` and the Client Hello at `+0.004371s`. The reference
-`JA4L-C` is `278_128`, and `(4371 - 3815) / 2 = 278`.
+`browsers-x509.pcapng` stream 0 proves it. The SYN-ACK is at `+0.003815s` and the bare ACK
+at `+0.003927s`. The dissector value is `56_128_3758`, and `(3927 - 3815) / 2 = 56`.
 
-The point moves in either direction. `http1-with-cookies.pcapng` stream 0 puts it
-on the bare ACK the server sends.
+The point does not move after the first bare ACK. The older reading moved it to every later
+packet with the same two relative numbers, which put it on the ClientHello or on the SSH
+banner and gave `278_128` where the dissector gives `56_128`. #826 removed that reading,
+and with it the rule that a complete HTTP request does not move the point. The request is
+a payload packet, and a payload packet sets no point `C`.
 
-### A complete HTTP request does not move the client point
+### A QUIC datagram can carry several packets
 
-The FoxIO program keeps the timestamps of a packet under the protocol the tshark
-dissector reports. It holds a separate state table for `http` and for `http2`. A
-packet that carries a whole HTTP request therefore never moves the client point. A
-packet that carries the first part of a request does move it.
+RFC 9000 Section 12.2 lets a sender coalesce several QUIC packets in one datagram. The
+dissector matches each `quic.long.packet_type` field of a frame
+(`wireshark/source/packet-ja4.c:1408`), and `ja4plus` now reads every long-header packet of
+a datagram in order, through `long_header_packets` of `ja4plus/utils/quic_utils.py`.
+`tls3.pcapng` frame 295 coalesces the server Initial packet that completes the ServerHello
+with the first server Handshake packet, so that frame fills point `B` and point `C`. The
+client Handshake packet of frame 297 then fills point `D`, and the value is `271_128_quic`.
+`ssh2.pcapng` frame 1042 and frame 1046 give `279_128_quic` the same way.
 
-Two vectors prove both halves:
-
-- `latest.pcapng` stream 6 sends one complete `GET` request. The reference
-  `JA4L-C` is `32_128`, which is the bare ACK.
-- `http-empty-useragent.pcap` sends the request line, the header and the blank
-  line in three packets. The reference `JA4L-C` is `177863_64`, which is the
-  request line.
-
-`ja4plus` reads the request line and the blank line that ends the header block.
+The QUIC point `C` follows the Zeek package, which keeps the last server Handshake packet
+before point `D` (`zeek/scripts/fingerprints/ja4l/main.zeek:238-256`). The dissector keeps
+the first one, and its own comment reads "keep updating" at `packet-ja4.c:1452-1456`.
+`tls3.pcapng` stream 21 separates the two readings: the dissector writes `90_128_quic`, and
+the last-packet reading gives 119 microseconds, which `ja4plus` truncates to `59_128_quic`
+and the Zeek package rounds to `60_128_q`.
 
 ### The address layer of a tunneled capture
 
@@ -1729,8 +1734,7 @@ spaces plus `HTTPX` cost 3017.9 milliseconds under a path group of `[^ \t\r\n][^
 and it costs 0.630 milliseconds under rule 4. A read of 2026-08-15 measured both.
 
 **`is_http_request` reads 8192 bytes of every TCP payload**, so one packet paid about 200
-milliseconds of processor time under the form that rule 4 replaces. `ja4l.py:406` and
-`ja4h.py:142` each call that reader.
+milliseconds of processor time under the form that rule 4 replaces. `ja4h.py:142` calls that reader. #826 removed the call of `ja4l.py`, because point `C` reads no payload.
 
 **A path that ends with a character other than a space admits one split for each such
 character.** Each split reads the run of spaces after it once, so the cost is the line
