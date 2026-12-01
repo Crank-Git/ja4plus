@@ -662,24 +662,36 @@ class TestJA4TSComprehensive(unittest.TestCase):
 # ===========================================================================
 # JA4L (Latency) comprehensive tests
 # ===========================================================================
+def _conn_before_point_f(now):
+    """Return a connection state that holds points `A` to `E`, so the next client packet fills `F`."""
+    return {
+        "proto": "tcp",
+        "timestamps": {"A": now - 0.050, "B": now - 0.040, "C": now - 0.030, "D": now - 0.025, "E": now - 0.010},
+        "ttls": {"client": 128, "server": 64},
+        "isns": {("10.0.0.1", 54321): 0, ("10.0.0.2", 443): 0},
+        "client_port": 54321,
+        "server_port": 443,
+        "handshake_acked": True,
+    }
+
+
 class TestJA4LComprehensive(unittest.TestCase):
     def setUp(self):
         self.fp = JA4LFingerprinter()
 
     def test_handshake_produces_two_fingerprints(self):
-        """Full handshake should produce server + client fingerprints."""
+        """A handshake and an application exchange produce server + client fingerprints."""
         syn = IP(src="10.0.0.1", dst="10.0.0.2", ttl=128) / TCP(
             sport=54321, dport=443, flags="S", seq=0
         )
-        self.fp.process_packet(syn)
+        self.assertIsNone(self.fp.process_packet(syn))
         time.sleep(0.002)
 
         synack = IP(src="10.0.0.2", dst="10.0.0.1", ttl=64) / TCP(
             sport=443, dport=54321, flags="SA", seq=0, ack=1
         )
-        server_fp = self.fp.process_packet(synack)
-        self.assertIsNotNone(server_fp)
-        self.assertTrue(server_fp.startswith("JA4L-S="))
+        # The server value ends at point `E`, so the SYN-ACK gives no value yet.
+        self.assertIsNone(self.fp.process_packet(synack))
 
         time.sleep(0.002)
         # The client measurement point needs the relative sequence number 1 and the
@@ -687,26 +699,44 @@ class TestJA4LComprehensive(unittest.TestCase):
         ack = IP(src="10.0.0.1", dst="10.0.0.2", ttl=128) / TCP(
             sport=54321, dport=443, flags="A", seq=1, ack=1
         )
-        client_fp = self.fp.process_packet(ack)
-        self.assertIsNotNone(client_fp)
-        self.assertTrue(client_fp.startswith("JA4L-C="))
+        self.assertIsNone(self.fp.process_packet(ack))
+
+        # The application exchange fills points `D`, `E` and `F`, and the last packet
+        # gives both values.
+        exchange = [
+            IP(src="10.0.0.1", dst="10.0.0.2", ttl=128)
+            / TCP(sport=54321, dport=443, flags="PA", seq=1, ack=1)
+            / Raw(b"hello"),
+            IP(src="10.0.0.2", dst="10.0.0.1", ttl=64)
+            / TCP(sport=443, dport=54321, flags="PA", seq=1, ack=6)
+            / Raw(b"world"),
+            IP(src="10.0.0.1", dst="10.0.0.2", ttl=128)
+            / TCP(sport=54321, dport=443, flags="PA", seq=6, ack=6)
+            / Raw(b"again"),
+        ]
+        for packet in exchange[:2]:
+            time.sleep(0.002)
+            self.assertIsNone(self.fp.process_packet(packet))
+        time.sleep(0.002)
+        server_fp = self.fp.process_packet(exchange[2])
+        self.assertIsNotNone(server_fp)
+        self.assertTrue(server_fp.startswith("JA4L-S="))
+        self.assertEqual(len(self.fp.last_extra_fingerprints), 1)
+        self.assertTrue(self.fp.last_extra_fingerprints[0].startswith("JA4L-C="))
 
         self.assertEqual(len(self.fp.fingerprints), 2)
 
     def test_latency_format(self):
-        """JA4L format is JA4L-X=<latency_us>_<ttl>."""
+        """JA4L format is JA4L-X=<latency_us>_<ttl>_<latency_us>."""
         now = time.time()
-        conn = {
-            "proto": "tcp",
-            "timestamps": {"A": now - 0.010},
-            "ttls": {"client": 128, "server": 64},
-        }
-        synack = IP(src="10.0.0.2", dst="10.0.0.1", ttl=64) / TCP(
-            sport=443, dport=54321, flags="SA"
-        )
-        fp = generate_ja4l(synack, conn)
+        conn = _conn_before_point_f(now)
+        packet = IP(src="10.0.0.1", dst="10.0.0.2", ttl=128) / TCP(
+            sport=54321, dport=443, flags="PA", seq=6, ack=6
+        ) / Raw(b"again")
+        packet.time = now
+        fp = generate_ja4l(packet, conn)
         self.assertIsNotNone(fp)
-        self.assertRegex(fp, r"JA4L-S=\d+_\d+")
+        self.assertRegex(fp, r"JA4L-S=\d+_\d+_\d+")
 
     def test_distance_miles(self):
         self.assertAlmostEqual(self.fp.calculate_distance(1000), 80.0, places=1)
@@ -883,10 +913,13 @@ class TestFormatConsistency(unittest.TestCase):
 
     def test_ja4l_server_format_regex(self):
         now = time.time()
-        conn = {"proto": "tcp", "timestamps": {"A": now - 0.01}, "ttls": {}}
-        synack = IP(ttl=64) / TCP(sport=443, dport=54321, flags="SA")
-        fp = generate_ja4l(synack, conn)
-        self.assertRegex(fp, r"^JA4L-S=\d+_\d+$")
+        conn = _conn_before_point_f(now)
+        packet = IP(src="10.0.0.1", dst="10.0.0.2", ttl=128) / TCP(
+            sport=54321, dport=443, flags="PA", seq=6, ack=6
+        ) / Raw(b"again")
+        packet.time = now
+        fp = generate_ja4l(packet, conn)
+        self.assertRegex(fp, r"^JA4L-S=\d+_\d+_\d+$")
 
 
 # ===========================================================================

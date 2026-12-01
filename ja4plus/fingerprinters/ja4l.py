@@ -2,17 +2,24 @@
 
 JA4L reports the one-way latency of a connection and the observed TTL, so that a
 reader estimates the distance between the client and the server. The TCP form reads
-the handshake. The QUIC form reads the Initial packets and the Handshake packets.
-Format: `JA4L-C=<latency_us>_<ttl>` and `JA4L-S=<latency_us>_<ttl>`.
+the handshake and the first application exchange. The QUIC form reads the Initial
+packets and the Handshake packets.
+Format: `JA4L-C=<latency_us>_<ttl>_<latency_us>` and `JA4L-S=<latency_us>_<ttl>_<latency_us>`.
 
-The reference holds three measurement points on a TCP connection:
+The reference holds six measurement points on a TCP connection:
 
 - `A` is the first SYN, and it carries the client TTL.
 - `B` is the first SYN-ACK, and it carries the server TTL.
 - `C` is the last packet that carries the relative sequence number 1 and the relative
   acknowledgement number 1, and that holds no complete HTTP request.
+- `D` is the first client packet with payload, after the handshake ACK.
+- `E` is the first server packet with payload after `D`.
+- `F` is the first client packet with payload after `E`.
 
-`JA4L-S` is half the time from `A` to `B`. `JA4L-C` is half the time from `B` to `C`.
+`JA4L-S` is half the time from `A` to `B`, then the TTL, then half the time from `D`
+to `E`. `JA4L-C` is half the time from `B` to `C`, then the TTL, then half the time
+from `E` to `F`. Both values appear on the packet that fills `F`. A QUIC value keeps
+the marker `quic` as its third part. #825 holds the ruling of 2026-12-01.
 """
 
 # This import makes every annotation a string. No annotation therefore evaluates at
@@ -205,9 +212,9 @@ class JA4LFingerprinter(BaseFingerprinter):
     ) -> None:
         """Put one value into the stored list of this fingerprinter.
 
-        The reference holds one client value for one connection and overwrites it while
-        the measurement point moves. A later packet therefore replaces the value this
-        fingerprinter already reported, and it adds no second value.
+        The reference writes one client value for one connection, on the packet that
+        fills point `F` of a TCP connection or point `D` of a QUIC connection. This
+        method therefore appends every value and replaces none.
 
         Args:
             fingerprint: The value the packet gave.
@@ -217,17 +224,6 @@ class JA4LFingerprinter(BaseFingerprinter):
         Returns:
             None.
         """
-        if fingerprint.startswith("JA4L-C="):
-            index = conn.get("client_entry")
-            if index is not None:
-                self.fingerprints[index]["fingerprint"] = fingerprint
-                self.fingerprints[index].update(endpoints)
-                return
-            # The stored index names a position in `self.fingerprints`, so the read
-            # of the length and the append that follows form one operation. A second
-            # thread that appends between the two gives two connections one entry.
-            conn["client_entry"] = len(self.fingerprints)
-
         entry = {"fingerprint": fingerprint, "connection": conn["reported_key"]}
         entry.update(endpoints)
         self.fingerprints.append(entry)
@@ -484,28 +480,8 @@ def _restart_connection(conn: dict[str, Any]) -> None:
     conn["timestamps"] = {}
     conn["ttls"] = {}
     conn["isns"] = {}
-    for key in ("client_entry", "client_port", "server_port", "handshake_acked", "server_endpoints"):
+    for key in ("client_port", "server_port", "handshake_acked", "server_endpoints"):
         conn.pop(key, None)
-
-
-def _tcp_payload_length(tcp_layer: Packet) -> int:
-    """Return the length of the TCP payload, without the link-layer padding.
-
-    A short frame carries padding after the TCP segment. A bare ACK of such a frame
-    holds no payload, and a count of the bytes after the TCP header would give it one.
-
-    Args:
-        tcp_layer: The TCP layer of a packet.
-
-    Returns:
-        The number of payload bytes the segment carries.
-    """
-    payload = tcp_layer.payload
-    length = len(bytes(payload))
-    padding = payload.getlayer(Padding)
-    if padding is not None:
-        length -= len(bytes(padding))
-    return max(length, 0)
 
 
 def _tcp_ja4l(
@@ -583,73 +559,6 @@ def _tcp_ja4l(
     if payload_length == 0 or not conn.get("handshake_acked"):
         return []
     return _tcp_application_values(conn, int(tcp_layer.sport), int(tcp_layer.dport), now)
-
-
-def _tcp_server_value(timestamps: dict[str, int], server_ttl: int) -> str:
-    """Return the TCP server value from the points `A`, `B`, `D` and `E`.
-
-    Args:
-        timestamps: The measurement points of the connection, in microseconds.
-        server_ttl: The TTL of the SYN-ACK.
-
-    Returns:
-        A `JA4L-S=` value of three parts.
-    """
-    return "JA4L-S={}_{}_{}".format(
-        _one_way_latency(timestamps["A"], timestamps["B"]),
-        server_ttl,
-        _one_way_latency(timestamps["D"], timestamps["E"]),
-    )
-
-
-def _tcp_application_values(
-    conn: dict[str, Any], source_port: int, target_port: int, now: int
-) -> list[str]:
-    """Record points `D`, `E` and `F` of one payload packet, and return the values.
-
-    The dissector reads the three points at `wireshark/source/packet-ja4.c:1348-1412` of
-    FoxIO commit `aaf2113`. A port pair gives the direction of a packet, as it does
-    there.
-
-    Args:
-        conn: The connection state.
-        source_port: The source port of the packet.
-        target_port: The destination port of the packet.
-        now: The timestamp of the packet, in microseconds.
-
-    Returns:
-        The server value and then the client value, on the packet that fills point `F`.
-        Every other packet gives an empty list.
-    """
-    timestamps = conn["timestamps"]
-    ttls = conn["ttls"]
-    if not (ttls.get("client") and ttls.get("server")):
-        return []
-    from_client = (source_port, target_port) == (conn["client_port"], conn["server_port"])
-    from_server = (source_port, target_port) == (conn["server_port"], conn["client_port"])
-
-    if "D" not in timestamps:
-        if from_client:
-            timestamps["D"] = now
-        return []
-    if "E" not in timestamps:
-        if from_server:
-            timestamps["E"] = now
-        return []
-    if "F" in timestamps or not from_client:
-        return []
-
-    timestamps["F"] = now
-    values = [_tcp_server_value(timestamps, ttls["server"])]
-    if "C" in timestamps:
-        values.append(
-            "JA4L-C={}_{}_{}".format(
-                _one_way_latency(timestamps["B"], timestamps["C"]),
-                ttls["client"],
-                _one_way_latency(timestamps["E"], timestamps["F"]),
-            )
-        )
-    return values
 
 
 def _quic_client_initial(conn: dict[str, Any], udp_payload: bytes, ttl: int, now: int) -> None:
@@ -863,3 +772,90 @@ def generate_ja4l(packet: Packet, conn: dict[str, Any] | None = None) -> str | N
     """
     values = _ja4l_values(packet, conn)
     return values[0] if values else None
+
+
+def _tcp_payload_length(tcp_layer: Packet) -> int:
+    """Return the length of the TCP payload, without the link-layer padding.
+
+    A short frame carries padding after the TCP segment. A bare ACK of such a frame
+    holds no payload, and a count of the bytes after the TCP header would give it one.
+
+    Args:
+        tcp_layer: The TCP layer of a packet.
+
+    Returns:
+        The number of payload bytes the segment carries.
+    """
+    payload = tcp_layer.payload
+    length = len(bytes(payload))
+    padding = payload.getlayer(Padding)
+    if padding is not None:
+        length -= len(bytes(padding))
+    return max(length, 0)
+
+
+def _tcp_server_value(timestamps: dict[str, int], server_ttl: int) -> str:
+    """Return the TCP server value from the points `A`, `B`, `D` and `E`.
+
+    Args:
+        timestamps: The measurement points of the connection, in microseconds.
+        server_ttl: The TTL of the SYN-ACK.
+
+    Returns:
+        A `JA4L-S=` value of three parts.
+    """
+    return "JA4L-S={}_{}_{}".format(
+        _one_way_latency(timestamps["A"], timestamps["B"]),
+        server_ttl,
+        _one_way_latency(timestamps["D"], timestamps["E"]),
+    )
+
+
+def _tcp_application_values(
+    conn: dict[str, Any], source_port: int, target_port: int, now: int
+) -> list[str]:
+    """Record points `D`, `E` and `F` of one payload packet, and return the values.
+
+    The dissector reads the three points at `wireshark/source/packet-ja4.c:1348-1412` of
+    FoxIO commit `aaf2113`. A port pair gives the direction of a packet, as it does
+    there.
+
+    Args:
+        conn: The connection state.
+        source_port: The source port of the packet.
+        target_port: The destination port of the packet.
+        now: The timestamp of the packet, in microseconds.
+
+    Returns:
+        The server value and then the client value, on the packet that fills point `F`.
+        Every other packet gives an empty list.
+    """
+    timestamps = conn["timestamps"]
+    ttls = conn["ttls"]
+    if not (ttls.get("client") and ttls.get("server")):
+        return []
+    from_client = (source_port, target_port) == (conn["client_port"], conn["server_port"])
+    from_server = (source_port, target_port) == (conn["server_port"], conn["client_port"])
+
+    if "D" not in timestamps:
+        if from_client:
+            timestamps["D"] = now
+        return []
+    if "E" not in timestamps:
+        if from_server:
+            timestamps["E"] = now
+        return []
+    if "F" in timestamps or not from_client:
+        return []
+
+    timestamps["F"] = now
+    values = [_tcp_server_value(timestamps, ttls["server"])]
+    if "C" in timestamps:
+        values.append(
+            "JA4L-C={}_{}_{}".format(
+                _one_way_latency(timestamps["B"], timestamps["C"]),
+                ttls["client"],
+                _one_way_latency(timestamps["E"], timestamps["F"]),
+            )
+        )
+    return values

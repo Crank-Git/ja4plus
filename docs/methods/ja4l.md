@@ -23,12 +23,12 @@ alone, and this project holds no token that writes the JA4L values alone.
 ## The output format
 
 ```
-JA4L-C=<latency>_<ttl>
+JA4L-C=<latency>_<ttl>_<application latency>
 JA4L-C=<latency>_<ttl>_quic
 ```
 
-`ja4plus/fingerprinters/ja4l.py:482` builds the TCP form, and
-`ja4plus/fingerprinters/ja4l.py:680` builds the QUIC form.
+`ja4plus/fingerprinters/ja4l.py:866` builds the TCP form, and
+`ja4plus/fingerprinters/ja4l.py:701` builds the QUIC form.
 
 ## The parts
 
@@ -37,7 +37,8 @@ JA4L-C=<latency>_<ttl>_quic
 | `JA4L-C=` | The literal prefix that names the client value. |
 | Latency | The one-way latency from the client to the server, in microseconds. |
 | TTL | The IP time-to-live value of the client packet, or the hop limit for IPv6. |
-| `quic` | The marker a QUIC connection appends. A TCP connection appends nothing. |
+| Application latency | The one-way latency of the application handshake of a TCP connection, in microseconds. |
+| `quic` | The marker a QUIC connection holds in place of the application latency. |
 
 **The value reports a one-way latency and not a round-trip time.** #88 records the
 correction. The fingerprinter halves the measured interval and truncates the result.
@@ -47,6 +48,12 @@ correction. The fingerprinter halves the measured interval and truncates the res
 The fingerprinter reads the interval between the SYN-ACK packet and the first client
 packet that carries `seq=1` and `ack=1`. A bare ACK is not that packet. #88 records the
 reading.
+
+The application latency is half the time from point `E` to point `F`. Point `E` is the
+first server packet with payload after the first client packet with payload. Point `F` is
+the first client packet with payload after point `E`. The fingerprinter writes the value
+on the packet that fills point `F`, so a connection that ends before that packet gives no
+value. #825 records the ruling of 2026-12-01.
 
 A QUIC connection uses the client Initial packet and the server Handshake packet
 instead.
@@ -63,13 +70,13 @@ JA4L writes no raw form. Both raw fields of the output line are `null`.
 
 | Capture | Value |
 |---|---|
-| `tests/foxio_vectors/https-connect.pcap` | `JA4L-C=45_64` |
+| `tests/foxio_vectors/https-connect.pcap` | `JA4L-C=45_64_66` |
 
 `tests/test_method_pages.py` reads this table, runs the capture and compares the value
 against what the processor emits.
 
 The value reports 45 microseconds of one-way latency, from a client whose packet carries
-the TTL 64.
+the TTL 64. The application handshake adds 66 microseconds of one-way latency.
 
 ## The FoxIO source
 
@@ -83,7 +90,8 @@ each file.
 
 **Warning: read no JA4L value of a FoxIO Zeek baseline as a reference value.** Three
 rules of the Zeek script part it from the FoxIO Python reference.
-`.claude/rules/external-apis.md` states the bar.
+`.claude/rules/external-apis.md` states the bar. The Wireshark dissector at the pin
+`aaf2113` is the reference for the third part.
 
 Verified against: https://github.com/FoxIO-LLC/ja4/tree/main/technical_details (retrieved
 2026-08-08, commit `27f0cbf9fd3000c072f82a0f7d0361dc99acf6c8`)

@@ -1,6 +1,6 @@
 import unittest
-from scapy.all import IP, TCP
-from ja4plus.fingerprinters.ja4l import JA4LFingerprinter, generate_ja4l
+from scapy.all import IP, TCP, Raw
+from ja4plus.fingerprinters.ja4l import JA4LFingerprinter, _ja4l_values, generate_ja4l
 
 # The handshake below states its own packet times, so the latency of each measurement
 # point is a value this file can name. A packet that carries no time takes the wall
@@ -8,11 +8,16 @@ from ja4plus.fingerprinters.ja4l import JA4LFingerprinter, generate_ja4l
 SYN_TIME = 1000.0
 SYNACK_TIME = 1000.020
 ACK_TIME = 1000.050
+DATA_TIME = 1000.060
+ANSWER_TIME = 1000.100
+MORE_TIME = 1000.140
 
 # JA4L halves the time between two measurement points, so the SYN-ACK gives 10000 and
-# the ACK gives 15000. The second field is the TTL of the packet that closes the point.
-EXPECTED_SERVER = "JA4L-S=10000_64"
-EXPECTED_CLIENT = "JA4L-C=15000_128"
+# the data packet moves point `C` and gives 20000. The second field is the TTL of the packet that closes the point.
+# The third field is half the time from point `D` to point `E` for the server value, and
+# half the time from point `E` to point `F` for the client value.
+EXPECTED_SERVER = "JA4L-S=10000_64_20000"
+EXPECTED_CLIENT = "JA4L-C=20000_128_20000"
 
 
 class TestJA4L(unittest.TestCase):
@@ -31,6 +36,26 @@ class TestJA4L(unittest.TestCase):
         self.ack_packet = IP(src="192.168.1.100", dst="93.184.216.34", ttl=128) / TCP(
             sport=54321, dport=443, flags="A", seq=1, ack=1
         )
+        # The application exchange: the client sends data, the server answers, and the
+        # client sends again. The last packet fills point `F`, and both values appear.
+        self.data_packet = (
+            IP(src="192.168.1.100", dst="93.184.216.34", ttl=128)
+            / TCP(sport=54321, dport=443, flags="PA", seq=1, ack=1)
+            / Raw(b"hello")
+        )
+        self.answer_packet = (
+            IP(src="93.184.216.34", dst="192.168.1.100", ttl=64)
+            / TCP(sport=443, dport=54321, flags="PA", seq=1, ack=6)
+            / Raw(b"world")
+        )
+        self.more_packet = (
+            IP(src="192.168.1.100", dst="93.184.216.34", ttl=128)
+            / TCP(sport=54321, dport=443, flags="PA", seq=6, ack=6)
+            / Raw(b"again")
+        )
+        self.data_packet.time = DATA_TIME
+        self.answer_packet.time = ANSWER_TIME
+        self.more_packet.time = MORE_TIME
         self.syn_packet.time = SYN_TIME
         self.synack_packet.time = SYNACK_TIME
         self.ack_packet.time = ACK_TIME
@@ -44,10 +69,17 @@ class TestJA4L(unittest.TestCase):
             "isns": {},
         }
 
-        # The SYN records the client point, and the SYN-ACK reports the server value.
-        self.assertIsNone(generate_ja4l(self.syn_packet, conn))
-        ja4l_server = generate_ja4l(self.synack_packet, conn)
-        ja4l_client = generate_ja4l(self.ack_packet, conn)
+        # The SYN, the SYN-ACK and the ACK record points `A`, `B` and `C`. The packet
+        # that fills point `F` reports both values, and the function returns the first.
+        for packet in (
+            self.syn_packet,
+            self.synack_packet,
+            self.ack_packet,
+            self.data_packet,
+            self.answer_packet,
+        ):
+            self.assertIsNone(generate_ja4l(packet, conn))
+        ja4l_server, ja4l_client = _ja4l_values(self.more_packet, conn)
 
         # An earlier form of this case matched the pattern `JA4L-S=\d+_\d+`, which every
         # latency meets. The handshake states its own times, so each case names a value.
@@ -62,11 +94,14 @@ class TestJA4L(unittest.TestCase):
         result_syn = self.ja4l_fp.process_packet(self.syn_packet)
         self.assertIsNone(result_syn, "SYN should not generate fingerprint")
 
-        result_synack = self.ja4l_fp.process_packet(self.synack_packet)
-        self.assertEqual(result_synack, EXPECTED_SERVER)
+        for packet in (self.synack_packet, self.ack_packet, self.data_packet, self.answer_packet):
+            self.assertIsNone(self.ja4l_fp.process_packet(packet))
 
-        result_ack = self.ja4l_fp.process_packet(self.ack_packet)
-        self.assertEqual(result_ack, EXPECTED_CLIENT)
+        # The packet that fills point `F` returns the server value, and the client value
+        # follows in `last_extra_fingerprints`.
+        result_more = self.ja4l_fp.process_packet(self.more_packet)
+        self.assertEqual(result_more, EXPECTED_SERVER)
+        self.assertEqual(self.ja4l_fp.last_extra_fingerprints, [EXPECTED_CLIENT])
 
         # Should have collected 2 fingerprints
         self.assertEqual(len(self.ja4l_fp.fingerprints), 2)
