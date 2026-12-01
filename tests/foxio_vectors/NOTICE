@@ -7,65 +7,100 @@ conformance suite compares ja4plus against the reference output without network
 access. The section `Captures the ja4plus authors built` names the exception.
 
 Upstream repository: https://github.com/FoxIO-LLC/ja4
-Upstream commit:     16b96d95c220762cf658f67d678cda2aac95c81e
+Upstream commit:     aaf2113031b76e98642355b69bf83799c3e6b9af
+Record commit:       16b96d95c220762cf658f67d678cda2aac95c81e
+
+The upstream commit supplies every capture, every dissector file and the Zeek JA4
+baselines. FoxIO commit `a9fcfd21` deleted `python/` and `rust/` on 2026-11-17, so the
+FoxIO Python files and the FoxIO Rust snapshots come from the record commit. They stay
+as a record of that pin, and the conformance suite reads the Python files for the four
+JA4 methods alone. `docs/specs/foxio/README.md` states the order of authority.
 
 Source paths in that repository:
 
     pcap/<capture>                  ->  tests/foxio_vectors/<capture>
-    python/test/testdata/<capture>.json  ->  tests/foxio_vectors/<capture>.json
+    python/test/testdata/<capture>.json  ->  tests/foxio_vectors/<capture>.json   (record commit)
 
-This directory holds 38 captures and 38 expected-output files.
+This directory holds 43 FoxIO captures. 38 of them carry a FoxIO
+Python expected-output file. These 3 captures of `pcap/` carry none:
 
-`dtls-udp.notest.cap` is present upstream but is not copied here. It carries a
-`notest` marker and has no expected-output file, so it is not a vector.
+    accecn_handshake.pcap
+    geneve.pcap
+    http-accept-language.pcap
 
-The subdirectory `wireshark_expected/` holds 26 more expected-output
-files:
+`wireshark/test/testdata/ja4s-alpn.pcap` supplies `ja4s-alpn.pcap`, and
+`zeek/testing/traces/dtls-udp.pcap` supplies `dtls-udp.pcap`. `pcap/dtls-udp.notest.cap`
+holds the same bytes as the second.
+
+The subdirectory `wireshark_expected/` holds 41 dissector files:
 
     wireshark/test/testdata/<capture>.json
         ->  tests/foxio_vectors/wireshark_expected/<capture>.json
 
 for each of these captures:
 
-    dhcp.pcapng
-    dhcpv6.pcap
     CVE-2018-6794.pcap
+    accecn_handshake.pcap
     badcurveball.pcap
     browsers-x509.pcapng
     chrome-cloudflare-quic-with-secrets.pcapng
+    dhcp.pcapng
+    dhcpv6.pcap
+    geneve.pcap
     gre-erspan-vxlan.pcap
+    gre-sample.pcap
+    http-accept-language.pcap
     http-empty-useragent.pcap
     http1-with-cookies.pcapng
+    http1.pcapng
     http2-with-cookies.pcapng
     https-connect.pcap
     https3-301-get.pcap
     ipv6.pcapng
     latest.pcapng
+    macos_tcp_flags.pcap
+    quic-tls-handshake.pcapng
+    quic-with-several-tls-frames.pcapng
+    sigalg-grease.pcapng
+    single-packets.pcap
     socks-https-example.pcap
     socks4-https.pcap
     ssh-r.pcap
     ssh-scp-1050.pcap
+    ssh.pcapng
     ssh2-malformed.pcap
     ssh2-moloch-crash.pcap
     ssh2.pcapng
     sshv1.pcap
     tcpdump-geneve.pcap
     tls-alpn-h2.pcap
+    tls-handshake.pcapng
+    tls-non-ascii-alpn.pcapng
+    tls-sni.pcapng
+    tls12.pcap
     tls3.pcapng
     v6.pcap
 
-The FoxIO Python implementation emits no JA4D and no JA4D6, so the two DHCP files
-under `python/test/testdata` hold an empty array. The Wireshark dissector is the only FoxIO
-implementation that writes a reference value for the two methods.
-`docs/implementation_notes.md` records the reading.
+The dissector is the reference of JA4H, JA4S, JA4X, JA4L, JA4SSH, JA4T, JA4TS and
+JA4D. `tests/wireshark_reference.py` maps each frame of a file to its stream.
 
-The 24 files after the two DHCP captures hold the 58 JA4TS values the dissector
-writes. The FoxIO Python implementation writes no JA4TS value for any capture, so
-these files and the Zeek baselines below are the whole FoxIO reference the method
-reaches. `tests/test_foxio_wireshark_ja4ts.py` compares all 58, and issue #515
-measured the directory and committed them.
+The subdirectory `zeek_baseline/` holds 3 Zeek baselines of the upstream
+commit:
 
-The subdirectory `rust_expected/` holds 12 more expected-output files:
+    zeek/testing/Baseline/<test>/output
+        ->  tests/foxio_vectors/zeek_baseline/<test>/output
+
+for each of these tests, beside the capture each one reads:
+
+    tests.ja4-dtls  (dtls-udp.pcap)
+    tests.ja4-tls  (tls-handshake.pcapng)
+    tests.ja4-tls-grease  (sigalg-grease.pcapng)
+
+The maintainer ruled on 2026-12-01 that these baselines decide the JA4 value.
+`tests/zeek_ja4_reference.py` reads them.
+
+The subdirectory `rust_expected/` holds 12 FoxIO Rust snapshots of the record
+commit:
 
     rust/ja4/src/snapshots/ja4__insta@<capture>.snap
         ->  tests/foxio_vectors/rust_expected/ja4__insta@<capture>.snap
@@ -85,23 +120,11 @@ for each of these captures:
     tls-sni.pcapng
     tls3.pcapng
 
-The FoxIO Python implementation reads no QUIC handshake, it reads no TLS on a port
-it does not know, and it reads no ServerHello whose handshake record spans several
-TCP segments. The FoxIO Rust implementation reads all three, so each snapshot above
-holds a stream that `python/test/testdata/<capture>.json` omits. Issue #138 settles the
-first two gaps, issue #151 settles the third, and `tests/test_foxio_rust_parity.py`
-holds the measurement.
-
-`gre-erspan-vxlan.pcap` is here for a fourth reason. The FoxIO Python implementation
-writes no JA4T value for any capture, so its snapshot holds the one local JA4T value
-that reaches D1 of `docs/specs/foxio/JA4T.md`. The two references name that stream by
-different addresses, and issue #242 records the pair.
-
-`sigalg-grease.pcapng` is here for the same reason. Its snapshot holds the JA4T value
-of the capture, and the FoxIO Python implementation writes none. Issue #772 added it.
+`tests/test_foxio_rust_parity.py` compares them as a record of the deleted code. Issue
+#138 and issue #151 record why each snapshot was copied.
 
 The subdirectory `zeek_expected/` holds 7 btest baselines. They come from
-the commit below, because the commit above holds no `zeek/tests/Traces`:
+the commit below, because neither commit above holds `zeek/tests/Traces`:
 
     27f0cbf9fd3000c072f82a0f7d0361dc99acf6c8
 
@@ -118,15 +141,9 @@ for each of these baselines:
     Scripts.ja4-ssh2/ja4ssh.log
     Scripts.ja4-tls-handshake/ssl.log
 
-The FoxIO Zeek package is the one FoxIO implementation that publishes a JA4TS
-value, so these baselines hold the only FoxIO reference the method reaches.
-`tests/test_foxio_zeek_ja4ts.py` compares the nine values this project adopts, and
-`tests/compare_zeek_baselines.py` reads all seven files with no external checkout.
-`docs/specs/foxio/zeek.md` records which baseline is usable as a vector, and issue
-#515 committed the copies.
-
-The conformance suite reads only the top level of this directory, so no
-subdirectory adds a case to it.
+`tests/test_foxio_zeek_ja4ts.py` compares the nine JA4TS values this project adopts,
+and `tests/compare_zeek_baselines.py` reads all seven files with no external checkout.
+`docs/specs/foxio/zeek.md` records which baseline is usable as a vector.
 
 Captures the ja4plus authors built
 ----------------------------------
@@ -140,9 +157,9 @@ Python implementation writes for the capture at the commit below, which was the 
 this directory when #141 measured it:
 
     27f0cbf9fd3000c072f82a0f7d0361dc99acf6c8
- The FoxIO Rust
-implementation writes the same two JA4 values. `docs/implementation_notes.md` holds
-both commands and their output.
+
+The FoxIO Rust implementation writes the same two JA4 values.
+`docs/implementation_notes.md` holds both commands and their output.
 
 This script does not write these two files, and it does not delete them.
 
@@ -158,11 +175,11 @@ The FoxIO repository publishes two licenses, and both apply to this directory.
 JA4S, JA4H, JA4L, JA4LS, JA4X, JA4T, JA4TS, JA4TScan, JA4D, JA4D6, JA4SScan,
 JA4E and JA4SSH are under the FoxIO License 1.1:
 
-    https://github.com/FoxIO-LLC/ja4/blob/16b96d95c220762cf658f67d678cda2aac95c81e/LICENSE
+    https://github.com/FoxIO-LLC/ja4/blob/aaf2113031b76e98642355b69bf83799c3e6b9af/LICENSE
 
 JA4 itself, which is TLS client fingerprinting, is under a BSD 3-Clause license:
 
-    https://github.com/FoxIO-LLC/ja4/blob/16b96d95c220762cf658f67d678cda2aac95c81e/LICENSE-JA4
+    https://github.com/FoxIO-LLC/ja4/blob/aaf2113031b76e98642355b69bf83799c3e6b9af/LICENSE-JA4
 
 Copyright (c) 2026 FoxIO. The ja4plus project is not affiliated with FoxIO, LLC
 and claims no right in the FoxIO material.

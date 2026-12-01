@@ -60,9 +60,10 @@ denies a citation in other words fails the gate. Reword the cause. A gate that m
 ruling costs more than a gate that asks a question.
 
 The rule runs in one direction. An entry that cites no ruling may still carry the
-marker, which 38 of the 141 decided entries do. A FoxIO Rust snapshot settled those by
-measurement, and no person decided them. The 38 are the 34 entries of #138 and 4 of the 5
-entries of #151.
+marker, which 25 of the 346 decided entries do. A FoxIO Rust snapshot settled those by
+measurement, and no person decided them. The 25 are the 24 entries of #138 and the one
+entry of #151. #814 moved the reference to the dissector, and the dissector agrees with
+ja4plus on the 10 entries of #138 and the 4 entries of #151 that left the register.
 
 `TestTheMarkerRuleCounts` in `tests/test_foxio_deviations.py` reads the two counts out of
 the sentence above and measures them against the register. The denominator went stale
@@ -92,8 +93,11 @@ decline, and `tests/test_precedence_exception.py` reads this field for that bar.
 held the same fact as a set of issue numbers inside that test file, and #341 moved it
 here.
 
-43 entries record a capability decline today, and all 43 name #129. `ja4plus` reads no
+189 entries record a capability decline today. 72 name #129: `ja4plus` reads no
 encrypted request and no encrypted certificate, by a ruling Changelog round 26 settled.
+#814 added 29 of them, because the dissector publishes `ja4.ja4h_r` and `ja4.ja4x_r` for
+the decrypted traffic and the FoxIO Python file published neither key. 117 name #824:
+JA4H reads HTTP over TCP alone, by the ruling of 2026-12-01.
 
 ## How to remove an entry
 
@@ -187,6 +191,24 @@ def value_key(vector, stream_index, source_port, method, occurrence):
         The key, in the form `<vector>/<stream>:<port>/<method>.<occurrence>`.
     """
     return "{}/{}:{}/{}.{}".format(vector, stream_index, source_port, method, occurrence)
+
+
+def zeek_key(vector, baseline, method, line):
+    """Return the register key of one line of a Zeek JA4 baseline.
+
+    The key takes the value form. A Zeek baseline names no connection, so the stream part
+    names `zeek` and the baseline in place of the stream index and the port.
+
+    Args:
+        vector: The capture file name, such as `dtls-udp.pcap`.
+        baseline: The baseline name, such as `tests.ja4-dtls`.
+        method: The method name, such as `JA4`.
+        line: The position of the value among the values of the method, counted from 1.
+
+    Returns:
+        The key, in the form `<vector>/zeek:<baseline>/<method>.<line>`.
+    """
+    return value_key(vector, "zeek", baseline, method, line)
 
 
 def occurrence_key(vector, method):

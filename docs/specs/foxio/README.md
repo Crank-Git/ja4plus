@@ -8,10 +8,91 @@ directory holds. It also states the procedure that every transcription under
 | Item | Value |
 |---|---|
 | Source | `https://github.com/FoxIO-LLC/ja4/tree/main/technical_details` |
-| Pinned commit | `16b96d95c220762cf658f67d678cda2aac95c81e` |
-| Retrieval date | 2026-09-30 |
+| Pinned commit | `aaf2113031b76e98642355b69bf83799c3e6b9af` |
+| Retrieval date | 2026-12-01 |
+| Frozen record of the deleted code | `16b96d95c220762cf658f67d678cda2aac95c81e` |
 
-Verified against: https://github.com/FoxIO-LLC/ja4/tree/main/technical_details (retrieved 2026-09-30, commit `16b96d95c220762cf658f67d678cda2aac95c81e`)
+Verified against: https://github.com/FoxIO-LLC/ja4/tree/aaf2113031b76e98642355b69bf83799c3e6b9af/technical_details (retrieved 2026-12-01, commit `aaf2113031b76e98642355b69bf83799c3e6b9af`)
+
+## The order of authority
+
+**FoxIO commit `a9fcfd21` deleted `python/` and `rust/` on 2026-11-17.** The pin
+`aaf2113` holds two implementations: the Wireshark dissector and the Zeek package. The
+maintainer ruled on 2026-11-30 to adopt this order, and #814 records the ruling.
+
+1. The FoxIO specification text in `technical_details/` decides first.
+2. The Wireshark dissector, `wireshark/source/packet-ja4.c`, decides where the text states
+   nothing. Its expected files are `wireshark/test/testdata/<capture>.json`.
+3. The Zeek package is the second reading. It decides where the dissector reports no
+   value.
+
+**If the dissector and the Zeek package disagree, record both readings.**
+`.claude/rules/conformance.md` states that procedure.
+
+**The maintainer set a standing rule on 2026-12-01, and #814 records it.**
+
+- Where the dissector and the Zeek package disagree, and the Zeek package agrees with the
+  value `ja4plus` writes, `ja4plus` keeps its value. The register records the dissector
+  value as a decline that cites the Zeek package.
+- Every other disagreement goes to the maintainer. That covers a Zeek reading that agrees
+  with the dissector, and a Zeek reading that agrees with neither.
+
+**The maintainer ruled on 2026-12-01 how the conformance suite reads the reference.**
+#814 records both parts.
+
+1. The Zeek baselines decide the JA4 value. They are `zeek/testing/Baseline/tests.ja4-tls`,
+   `tests.ja4-tls-grease` and `tests.ja4-dtls`, and `tests/foxio_vectors/zeek_baseline/`
+   holds a copy of each one. Where no Zeek baseline holds a JA4 value, the frozen value
+   of the pin `16b96d95` stays. The suite names each such case a record of the deleted
+   code.
+2. An adapter maps each dissector frame to its stream, so the dissector is the reference
+   of JA4H, JA4S, JA4X, JA4L, JA4SSH, JA4T, JA4TS and JA4D. `tests/wireshark_reference.py`
+   holds the adapter.
+
+**No Zeek baseline names a connection or holds `ja4_r`, `ja4_o` or `ja4_ro`.** The suite
+therefore compares a Zeek JA4 value as a count over the capture, and the frozen file
+decides every raw JA4 form.
+
+**The Python files and the Rust snapshots stay as a record of the pin `16b96d95`.**
+`tests/foxio_vectors/*.json` and `tests/foxio_vectors/rust_expected/` hold them, and no
+case reads either one as the reference of a method other than JA4.
+
+## The rulings that cite the deleted code
+
+**Read every citation of `python/` or `rust/` at the record pin `16b96d95`.** FoxIO
+commit `a9fcfd21` deleted both directories, so such a citation states a fact about the
+deleted code, and it stays true at that pin. A citation that corroborates a rule beside
+the image or the dissector needs no change.
+
+**A ruling that rests on the deleted code alone needs a new source or an open question.**
+#814 read the rows of `### Divergence register` in `docs/specs/spec.md` that cite either
+directory, and the rule `R9` of `docs/specs/foxio/JA4T.md`. The table states the result of
+that read on 2026-12-01.
+
+| Ruling | New source | Open question |
+|---|---|---|
+| `R9` of `JA4T.md`, the first SYN of a connection | `zeek/scripts/fingerprints/ja4t/main.zeek:87-88` | None. #829 ruled on 2026-12-01. |
+| `#789`, the ALPN end byte | `technical_details/JA4.md:95-101` and `set_ja4s_alpn` of the dissector | None. #811 reversed #789 on 2026-11-30. |
+| The JA4L protocol marker, #225 | The dissector writes `quic` as the third part, for example `264_64_quic` | None. |
+| The JA4L comparison on a file that holds no JA4L key, #272 | The dissector publishes a JA4L value on all three captures | None. The ruling no longer applies, and #826 owns the three entries. |
+| The 25 entries of #138 and #151 that rest on the FoxIO Rust snapshot | The snapshot of the record pin `16b96d95` | None. They stay decided as records, under part 1 of the ruling of 2026-12-01. |
+| The zero sentinel of an empty list | The dissector writes `000000000000`, for example in `http1.pcapng.json` | None. |
+| The empty option list and the zero fields of JA4T | The dissector writes `00`, for example `8192_2-1-3-1-1-8_1440_00` in `sshv1.pcap.json` | None. |
+| The window a connection holds open at the end of a capture, #214 | `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103`, which calls `do_ja4ssh` from `connection_state_remove` | None. The maintainer ruled on 2026-12-01 that #214 stands, and the register declines the dissector reading. |
+| The flag test that selects the SYN of a JA4T value, `Crank-Git/ja4plus-go#126` and #543 | The dissector at `aaf2113` masks the flags, as `ja4plus` does | None here. `Crank-Git/ja4plus-go#890` holds the question of the port. |
+| The JA4L-S timing fork, #622 | `zeek/testing/Baseline/tests.ja4-conn-quic/output:2`, which holds `10990_56_q` | None. The maintainer ruled on 2026-12-01 that #622 stands, and the register declines the dissector value. |
+| The JA4H method code | The dissector table of 43 methods, `wireshark/source/packet-ja4.c:1106-1151` and `:1157-1164` at `aaf2113` | None. The maintainer ruled on 2026-12-01 under `Crank-Git/ja4plus-go#906`, and #838 holds the change. |
+| The JA4L points a QUIC connection holds at point D | `wireshark/source/packet-ja4.c:465-470` and `:1441-1460`, which keep each point once it is set | None. The dissector agrees with `ja4plus`. |
+| The frame that emits a JA4H value, #607 | `wireshark/source/packet-ja4.c:1168` and `:1663`, which gate on the request line. The Zeek package emits at the end of the body, `zeek/scripts/fingerprints/ja4h/main.zeek:145-157`. | None. The maintainer ruled on 2026-12-01 that JA4H stays at the end of the request headers, and the register records the Zeek difference. |
+| The QUIC packets of one datagram that JA4L reads, #613 | `wireshark/source/packet-ja4.c:1435`, which matches every `quic.long.packet_type` field | None. The maintainer reversed #613 on 2026-12-01, and #826 holds the change. |
+| A QUIC JA4L server value without point D | `wireshark/source/packet-ja4.c:1459-1480` writes both values at point D alone, and `zeek/scripts/fingerprints/ja4l/main.zeek:222-234` writes the server value without it | None. The standing rule of 2026-12-01 applies, and the register records `tls-handshake.pcapng/JA4L-S` under #826. |
+| The QUIC packet that fills JA4L point B | The dissector reads the first server Initial packet, `wireshark/source/packet-ja4.c:1445-1449`. The Zeek package reads the last one, `zeek/scripts/fingerprints/ja4l/main.zeek:222`. | None. The maintainer ruled on 2026-12-01 that `ja4plus` keeps its rule, and the register records the dissector value under #622 and #826. |
+
+**#814 changed no fingerprinter.** A row with an open question keeps the behavior it
+records until the maintainer rules on it.
+
+**#830 read the last six rows against the dissector and the Zeek package at `aaf2113`.** It
+changed no fingerprinter and moved no fingerprint value. No row keeps an open question.
 
 ## The inventory
 
@@ -23,6 +104,10 @@ twelve hashes and all twelve byte counts hold at the new pin. The GitHub content
 interface reports the same blob for each of the twelve files at both commits. The new pin
 adds `pcap/sigalg-grease.pcapng`, which `tests/foxio_vectors/` holds, and it changes no
 file of `technical_details/`.
+
+**#814 moved the pin to `aaf2113` and took the measurement again on 2026-12-01.** All
+twelve hashes and all twelve byte counts hold at the new pin, so FoxIO changed no file of
+`technical_details/` between the two pins.
 
 | File | Bytes | SHA-256 | What it holds |
 |---|---|---|---|

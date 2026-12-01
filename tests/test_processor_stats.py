@@ -29,9 +29,9 @@ CAPTURE = "latest.pcapng"
 # The count of state tables the ten fingerprinters hold. #39 moved thirteen tables to
 # `BoundedStateTable`, #285 made `SynAckTracker.prefixes` the fourteenth, #215 made the
 # JA4T connection table the fifteenth, and the three reassemblers of JA4H, JA4X and JA4 (#772) carry
-# their own bounds, so the report covers eighteen. The case below re-measures the count
+# their own bounds, and #828 added two DTLS fragment tables, so the report covers twenty. The case below re-measures the count
 # rather than trusting this number.
-STATE_TABLE_COUNT = 18
+STATE_TABLE_COUNT = 20
 
 # The seconds a case waits for a thread. A case that hangs reports nothing, so every
 # wait states a limit.

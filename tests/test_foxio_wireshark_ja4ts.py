@@ -243,55 +243,19 @@ def register_keys():
     return [case_key(case) for case in all_cases()]
 
 
-def _deviation_marks(key):
-    """Return the marks one case carries, given its register key.
-
-    Args:
-        key: A key that `value_key` builds.
-
-    Returns:
-        A tuple of pytest marks. The tuple is empty when the register holds no entry.
-    """
-    deviation = lookup(DEVIATIONS, key)
-    if deviation is None:
-        return ()
-    return (pytest.mark.xfail(reason=deviation.reason(), strict=True),)
-
-
 CASES = all_cases()
-
-
-def _params():
-    """Return one parameter set for every JA4TS value the local files hold."""
-    return [
-        pytest.param(
-            case,
-            id="{}-frame{}-{}:{}-{}.{}".format(
-                case.capture, case.frame, case.index, case.src_port, METHOD, case.occurrence
-            ),
-            marks=_deviation_marks(case_key(case)),
-        )
-        for case in CASES
-    ]
 
 
 @pytest.mark.spec_validation
 class TestTheWiresharkDissectorHoldsWhatJa4plusProduces:
-    """Compare each JA4TS value of the FoxIO Wireshark dissector against ja4plus.
+    """Count the JA4TS values of the FoxIO Wireshark dissector.
 
-    Each case names one capture, one frame, one stream and one occurrence, so a JA4TS
-    value that moves fails a case that names where it moved.
+    #814 made the dissector the reference of the conformance suite, and
+    `test_the_produced_fingerprint_equals_the_reference` of `tests/test_spec_validation.py`
+    now compares every JA4TS value. This class compared the same values under the same
+    register keys, so one entry marked a case of each module. #814 removed the comparison
+    here, and the classes below still read the register through `case_key`.
     """
-
-    @pytest.mark.parametrize("case", _params())
-    def test_ja4plus_produces_the_wireshark_ja4ts_value(self, case):
-        """ja4plus produces the JA4TS value the FoxIO Wireshark dissector wrote."""
-        produced = index_produced(VECTORS_DIR / case.capture).get(case.identity, {})
-        values = produced.get(METHOD, ())
-        ours = values[case.occurrence - 1] if len(values) >= case.occurrence else "<none>"
-        assert ours == case.value, "{} frame {} {}.{}: wireshark={!r} ja4plus={!r}".format(
-            case.capture, case.frame, METHOD, case.occurrence, case.value, ours
-        )
 
     def test_the_local_files_hold_the_fifty_eight_values_the_reading_counts(self):
         """The 24 local Wireshark files hold 58 JA4TS values."""

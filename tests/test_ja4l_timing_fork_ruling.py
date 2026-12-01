@@ -48,13 +48,16 @@ PORT_VALUE = "9285_56_quic"
 READINGS = (
     ("10990_56", "FoxIO Python"),
     ("10990_56_q", "FoxIO Zeek"),
-    ("9285_0_quic", "Wireshark"),
+    ("9285_56_quic", "Wireshark"),
     ("9285_56", "FoxIO Rust"),
 )
 
-# The register entry that already declines the value, and the issue that owns it.
+# The register entry that declines the dissector value, and the issue that owns it. #225
+# owned it until #814 moved the reference to the dissector. The maintainer ruled on
+# 2026-12-01 that #622 stands, and the entry cites the Zeek baseline.
 DEVIATION_KEY = "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1"
-DEVIATION_ISSUE = 225
+DEVIATION_ISSUE = 622
+RULING_ISSUE = "tests.ja4-conn-quic"
 
 
 def _register_row() -> str:
@@ -120,9 +123,13 @@ def test_the_foxio_python_file_holds_the_reading_the_row_states() -> None:
 
 
 def test_the_wireshark_file_holds_the_reading_the_row_states() -> None:
-    """The Wireshark expected-output file reads `9285_0_quic` for the ruled connection."""
+    """The Wireshark expected-output file reads `9285_56_quic` for the ruled connection.
+
+    The file of the pin `16b96d95` read `9285_0_quic`. The file of the pin `aaf2113`
+    writes the TTL part, and the latency part still reads 9285.
+    """
     text = (VECTORS / "wireshark_expected" / f"{CAPTURE}.json").read_text(encoding="utf-8")
-    assert '"9285_0_quic"' in text
+    assert '"9285_56_quic"' in text
 
 
 def test_the_rust_snapshot_holds_the_reading_the_row_states() -> None:
@@ -145,13 +152,14 @@ def test_the_four_readings_split_two_against_two() -> None:
 
 
 def test_the_deviation_register_declines_the_value_under_the_earlier_ruling() -> None:
-    """`tests/foxio_deviations.json` already declines the value, and #225 owns it."""
+    """`tests/foxio_deviations.json` declines the dissector value under #622, citing Zeek."""
     register = json.loads(
         (REPO_ROOT / "tests" / "foxio_deviations.json").read_text(encoding="utf-8")
     )
     assert register[DEVIATION_KEY]["issue"] == DEVIATION_ISSUE
     assert register[DEVIATION_KEY]["decided"] is True
     assert register[DEVIATION_KEY]["capability"] is False
+    assert RULING_ISSUE in register[DEVIATION_KEY]["cause"]
 
 
 def test_a_case_of_the_rust_parity_module_reads_the_ja4l_snapshot_value() -> None:

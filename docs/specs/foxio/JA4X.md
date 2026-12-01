@@ -438,7 +438,7 @@ that the next reader does not mistake them for fields nobody read.
 
 | Field | `ja4x.py` | Reading |
 |---|---|---|
-| The address layer the stream key reads | `ja4x.py:116`, through `packet_utils.py:60` | The image states no rule. `get_ip_layer` returns the outer address layer, and `ja4l.py:108` reads the inner one through `innermost_layer`. The two methods therefore key a mirrored capture differently. |
+| The address layer the stream key reads | `ja4x.py:116`, through `packet_utils.py:60` | The image states no rule. `get_ip_layer` returns the outer address layer, and `ja4l.py:158` reads the inner one through `innermost_layer`. The two methods therefore key a mirrored capture differently. |
 | The state bound of the certificate table | `ja4x.py:36`, `ja4x.py:291` to `ja4x.py:302` | The image states no rule. `MAX_PROCESSED_CERTS` is a rule of this project, under the state rules of `CLAUDE.md`. |
 
 ### The measurement that proves the order rule

@@ -184,29 +184,29 @@ def test_field_a5_writes_the_exact_count_below_the_cap(parse):
 
 @PARSE_PATHS
 def test_reads_a_method_the_nine_named_methods_omit(parse):
-    """R3. `PROPFIND` writes the method code `pr`, as `python/ja4h.py:9` does."""
-    assert parse(PROPFIND) == "pr11nn010000_{}_{}_{}".format(HOST_HASH, NO_COOKIE, NO_COOKIE)
+    """`PROPFIND` writes the dissector code `pf`. #838 replaced the two-character rule."""
+    assert parse(PROPFIND) == "pf11nn010000_{}_{}_{}".format(HOST_HASH, NO_COOKIE, NO_COOKIE)
 
 
 def test_the_processor_reads_a_method_the_nine_named_methods_omit():
     entry = _from_processor(PROPFIND)
     assert entry is not None
-    assert entry["fingerprint"].startswith("pr11")
+    assert entry["fingerprint"].startswith("pf11")
 
 
 @pytest.mark.parametrize(
     "method,code",
     [
-        (b"PROPFIND", "pr"),
-        (b"MKCOL", "mk"),
+        (b"PROPFIND", "pf"),
+        (b"MKCOL", "ml"),
         (b"LOCK", "lo"),
         (b"SEARCH", "se"),
-        (b"M-SEARCH", "m-"),
-        (b"BREW", "br"),
+        (b"M-SEARCH", "ms"),
+        (b"BREW", "00"),
     ],
 )
-def test_the_method_code_is_the_first_two_characters_lowercased(method, code):
-    """R3. The code is `method.lower()[:2]`, and the method list is open."""
+def test_the_method_code_is_the_dissector_table_code(method, code):
+    """The code is the dissector table code, and `00` for a method outside the table."""
     value = _from_stream(method + b" / HTTP/1.1\r\nHost: a\r\n\r\n")
     assert value is not None
     assert value[:2] == code
@@ -251,10 +251,9 @@ def test_the_reassembly_gate_admits_a_method_the_nine_named_methods_omit():
     ],
 )
 def test_the_reassembly_gate_refuses_a_payload_that_holds_no_request_line(payload):
-    """The open method list must not admit another protocol, or JA4L moves with it.
+    """The open method list must not admit another protocol, or JA4H reads it as a request.
 
-    `ja4l.py:365` reads this gate to decide whether a packet holds a whole HTTP request,
-    and a payload it admits by mistake moves a JA4L measurement point.
+    A payload the gate admits by mistake starts a JA4H request.
     """
     assert not is_http_request(payload)
 
@@ -262,7 +261,7 @@ def test_the_reassembly_gate_refuses_a_payload_that_holds_no_request_line(payloa
 def test_the_reassembly_gate_reads_no_more_than_the_request_line_limit():
     """The gate reads 8192 leading bytes, so a long stream costs one bounded read.
 
-    `ja4l.py:365` calls the gate for every TCP payload, and a stream buffer grows to
+    `ja4h.py:143` calls the gate for every stream buffer, and a stream buffer grows to
     1048576 bytes. Without the bound, 200 calls on a buffer of 1000003 bytes cost 9.2 ms.
     With it they cost 0.3 ms.
     """
@@ -285,6 +284,6 @@ def test_a_request_split_across_two_segments_reads_a_method_the_nine_omit():
     fingerprinter.process_packet(second)
     entries = fingerprinter.get_fingerprints()
     assert len(entries) == 1
-    assert entries[0]["fingerprint"] == "pr11nn010000_{}_{}_{}".format(
+    assert entries[0]["fingerprint"] == "pf11nn010000_{}_{}_{}".format(
         HOST_HASH, NO_COOKIE, NO_COOKIE
     )

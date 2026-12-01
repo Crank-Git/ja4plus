@@ -58,11 +58,18 @@ from pathlib import Path
 import pytest
 
 from tests.conformance_index import index_expected
-from tests.foxio_deviations import REGISTER_PATH, load_register
+from tests.foxio_deviations import load_register
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 VECTORS = REPO_ROOT / "tests" / "foxio_vectors"
+
+# The register at the pin `16b96d95`, copied without change from commit `4feb601`. #814
+# moved the reference to the dissector, and the order of authority of 2026-12-01 replaces
+# the precedence rule this module measures. The FoxIO Python file decides no method other
+# than JA4 now. This module therefore reads the register the rule was measured against,
+# as a record, and never the live register.
+RECORD_PATH = REPO_ROOT / "tests" / "foxio_deviations_16b96d95.json"
 
 RULE_PAGE = REPO_ROOT / ".claude" / "rules" / "external-apis.md"
 
@@ -551,15 +558,15 @@ class TestTheReachOfTheException:
     """The exception reaches the rows the rule names, and no other row."""
 
     def test_the_exception_reaches_six_register_keys(self):
-        assert exception_reach(load_register()) == REACHED_KEYS
+        assert exception_reach(load_register(RECORD_PATH)) == REACHED_KEYS
 
     def test_the_rule_names_every_row_the_exception_reaches(self):
         page = RULE_PAGE.read_text()
-        for key in sorted(exception_reach(load_register())):
+        for key in sorted(exception_reach(load_register(RECORD_PATH))):
             assert key in page, "{} names no row for {}".format(RULE_PAGE, key)
 
     def test_every_measured_row_names_a_decided_register_key(self):
-        register = load_register()
+        register = load_register(RECORD_PATH)
         for key in SOURCE_VALUES:
             assert key in register, "{} names no register entry".format(key)
             assert register[key].decided, "{} names an undecided entry".format(key)
@@ -573,7 +580,7 @@ class TestTheReachOfTheException:
         names another issue reaches a bar no measurement has read. This case fails on
         such a row, and a reader then decides whether the bar still holds.
         """
-        register = load_register()
+        register = load_register(RECORD_PATH)
         barred = {key for key in SOURCE_VALUES if register[key].capability}
         assert len(barred) == CAPABILITY_ROWS_MEASURED
         for key in barred:
@@ -586,13 +593,13 @@ class TestTheBarsOnTheException:
     """Each bar holds out the rows the ruling names."""
 
     def test_the_exception_passes_over_a_capability_decline(self):
-        register = load_register()
+        register = load_register(RECORD_PATH)
         capability = {key for key, entry in register.items() if entry.capability}
         assert capability, "the register records no capability decline"
         assert not capability & exception_reach(register)
 
     def test_the_capability_bar_holds_out_thirty_seven_value_form_keys(self):
-        register = load_register()
+        register = load_register(RECORD_PATH)
         held = {
             key
             for key, entry in register.items()
@@ -609,7 +616,7 @@ class TestTheBarsOnTheException:
         that the field carries the bar.
         """
         key = "ssh-r.pcap/2:46396/JA4SSH.1"
-        with open(REGISTER_PATH) as handle:
+        with open(RECORD_PATH) as handle:
             entry = json.load(handle)[key]
         path = tmp_path / "register.json"
         path.write_text(json.dumps({key: dict(entry, capability=False)}))
@@ -625,9 +632,9 @@ class TestTheBarsOnTheException:
         #347 put them in the table, and this case flips the field on every #129 entry
         and reads the reach again. The rise proves the field carries the bar alone.
         """
-        with open(REGISTER_PATH) as handle:
+        with open(RECORD_PATH) as handle:
             register = json.load(handle)
-        assert exception_reach(load_register()) == REACHED_KEYS
+        assert exception_reach(load_register(RECORD_PATH)) == REACHED_KEYS
         flipped = {
             key: dict(entry, capability=False) if entry.get("issue") == CAPABILITY_ISSUE else entry
             for key, entry in register.items()
@@ -639,7 +646,7 @@ class TestTheBarsOnTheException:
         )
 
     def test_the_exception_passes_over_a_row_whose_sources_disagree(self):
-        register = load_register()
+        register = load_register(RECORD_PATH)
         reach = exception_reach(register)
         for key, held in SOURCE_VALUES.items():
             sources = remaining_sources(key, split_key(key)[3])
@@ -683,7 +690,7 @@ class TestTheBarsOnTheException:
         assert exception_reach(load_register(path)) == set()
 
     def test_the_exception_passes_over_the_occurrence_form(self):
-        register = load_register()
+        register = load_register(RECORD_PATH)
         for key in exception_reach(register):
             assert split_key(key) is not None
 
@@ -701,7 +708,7 @@ class TestTheThirdPartFinding:
             assert value.count("_") == 2, "{} holds {} with no third part".format(key, value)
 
     def test_a_bar_that_reached_the_dissector_would_remove_two_rows(self):
-        reach = exception_reach(load_register())
+        reach = exception_reach(load_register(RECORD_PATH))
         assert DISSECTOR_ONLY_JA4L_KEYS <= reach
         for key in DISSECTOR_ONLY_JA4L_KEYS:
             assert set(remaining_sources(key, split_key(key)[3])) == {WIRESHARK}
@@ -751,7 +758,7 @@ class TestTheExceptionReachCounts:
         return stated_exception_reach_counts(flatten(RULE_PAGE))
 
     def _measured(self):
-        return measured_exception_reach_counts(load_register())
+        return measured_exception_reach_counts(load_register(RECORD_PATH))
 
     def test_the_rule_states_the_reach_the_register_holds(self):
         assert self._stated()[0] == self._measured()[0]
@@ -760,11 +767,11 @@ class TestTheExceptionReachCounts:
         assert self._stated()[1] == self._measured()[1]
 
     def test_the_measurement_counts_every_register_key(self):
-        register = load_register()
+        register = load_register(RECORD_PATH)
         assert measured_exception_reach_counts(register)[1] == len(register)
 
     def test_the_measurement_counts_the_rows_the_reach_holds(self):
-        register = load_register()
+        register = load_register(RECORD_PATH)
         assert measured_exception_reach_counts(register)[0] == len(REACHED_KEYS)
 
     def test_the_reader_reads_the_two_counts_the_sentence_states(self):

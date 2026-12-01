@@ -16,16 +16,17 @@ from ja4plus.fingerprinters.ja4h import JA4HFingerprinter
 
 VECTORS_DIR = Path(__file__).parent / "foxio_vectors"
 
-# The values `tests/foxio_vectors/CVE-2018-6794.pcap.json` holds, keyed by client port.
+# The values `tests/foxio_vectors/CVE-2018-6794.pcap.json` holds, keyed by client port. The file
+# ends the raw value in one underscore, and #823 adopts the two underscores of the dissector.
 EXPECTED = {
     53649: (
         "ge11nn07ruru_6cd0fb54989b_000000000000_000000000000",
         "ge11nn07ruru_Host,Connection,User-Agent,Upgrade-Insecure-Requests,Accept,"
-        "Accept-Encoding,Accept-Language_",
+        "Accept-Encoding,Accept-Language__",
     ),
     53656: (
         "ge11nr06ruru_cc6ec9a91856_000000000000_000000000000",
-        "ge11nr06ruru_Host,Connection,User-Agent,Accept,Accept-Encoding,Accept-Language_",
+        "ge11nr06ruru_Host,Connection,User-Agent,Accept,Accept-Encoding,Accept-Language__",
     ),
 }
 

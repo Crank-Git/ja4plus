@@ -61,6 +61,7 @@ class JA4SFingerprinter(BaseFingerprinter):
         # Section 12.2 lets a server split the ServerHello across two Initial packets,
         # and neither packet then holds the whole message.
         self._quic_server_crypto = quic_fragment_table()
+        self._dtls_fragments = dtls_fragment_table()
         self.last_raw: str | None = None
         self.last_raw_original_order: str | None = None
         self.last_fingerprint_original_order: str | None = None
@@ -93,7 +94,9 @@ class JA4SFingerprinter(BaseFingerprinter):
             # TCP/TLS path
             from ja4plus.utils.tls_utils import extract_tls_info as _extract
 
-            tls_info = _extract(packet)
+            tls_info = _extract(packet) or collect_dtls_hello(
+                self._dtls_fragments, packet, DTLS_SERVER_HELLO
+            )
             if not tls_info or tls_info.get("handshake_type") != "server_hello":
                 return None
             fingerprint = _generate_ja4s_from_tls_info(tls_info)
@@ -208,6 +211,7 @@ class JA4SFingerprinter(BaseFingerprinter):
             self._quic_dcids.pop(rev, None)
             self._drop_quic_server_crypto(fwd)
             self._drop_quic_server_crypto(rev)
+            drop_dtls_fragments(self._dtls_fragments, fwd, rev)
 
     def reset(self) -> None:
         """Reset all state."""
@@ -215,6 +219,7 @@ class JA4SFingerprinter(BaseFingerprinter):
             super().reset()
             self._quic_dcids = BoundedStateTable()
             self._quic_server_crypto = quic_fragment_table()
+            self._dtls_fragments = dtls_fragment_table()
             self.last_raw = None
             self.last_raw_original_order = None
             self.last_fingerprint_original_order = None
@@ -413,3 +418,14 @@ def _get_alpn_value(alpn_protocols: list[str], alpn_raw: list[bytes] | None = No
     if alpn_protocols and alpn_protocols[0]:
         return compute_alpn_value(alpn_protocols[0].encode("latin-1", errors="replace"))
     return "00"
+
+
+# The DTLS imports stand at the end of the module, so every line that a document cites
+# above keeps its number. No module they import reads this one, so the late import binds
+# no cycle.
+from ja4plus.utils.tls_utils import (  # noqa: E402
+    DTLS_SERVER_HELLO,
+    drop_dtls_fragments,
+    collect_dtls_hello,
+    dtls_fragment_table,
+)

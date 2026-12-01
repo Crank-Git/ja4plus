@@ -80,8 +80,13 @@ with the path to a `FoxIO-LLC/ja4` checkout at the pinned commit.
 python tests/compare_zeek_baselines.py <path-to-FoxIO-ja4-checkout>
 ```
 
-**The current reading is 98 rows, of which 63 match and 35 differ.** #327 ran the script
-on 2026-08-08 against a checkout at the pinned commit, and it read those counts.
+**The current reading is 98 rows, of which 69 match and 29 differ.** #825 and #826 moved the
+counts on 2026-12-01. #327 ran the script on 2026-08-08 against a checkout at the pinned commit,
+and it read 63 matches and 35 differences. The third part of a TCP JA4L value and a TCP
+JA4LS value now agrees with the Zeek package on a TLS connection, and that agreement
+turned three differing rows into matching rows. #826 moved point `C` of a TCP value to the
+first bare ACK, as the Zeek package does, and that turned three more differing rows into
+matching rows.
 
 **Every count this page states for this comparison rests on the run of #327.** The table
 below names the round that records each run, so a reader can tell a current count from a
@@ -92,6 +97,7 @@ stale one. A count of this comparison that names no round is a stale count.
 | The first run, on #198 | 98 | 62 | 36 | 52 |
 | The re-run of #324 | 98 | 63 | 35 | `TBD`, the row of #324 |
 | The re-run of #327 | 98 | 63 | 35 | `TBD`, the row of #327 |
+| The re-run of #825 | 98 | 66 | 32 | The round of batch #832 |
 
 **#324 repaired the script on 2026-08-08, and the repair is why the two later runs could
 run.** #49 removed the composite `source` field the reader read, so the script raised
@@ -195,7 +201,7 @@ The remaining eight JA4T rows and nine JA4TS rows match byte for byte.
 ### JA4L and JA4LS: Zeek rounds the halved latency and `ja4plus` truncates it
 
 Eight values differ by one microsecond. `zeek/ja4l/main.zeek:158` converts the halved
-interval with `double_to_count`, and `ja4plus/fingerprinters/ja4l.py:422` truncates it
+interval with `double_to_count`, and `ja4plus/fingerprinters/ja4l.py:418` truncates it
 toward zero.
 
 The eight values sit on five connections. `ipv6.pcapng` holds one, on `ja4ls`.
@@ -222,8 +228,8 @@ script is the outlier.** `tests/foxio_vectors/ipv6.pcapng.json` holds `JA4L-S` a
 `JA4L-S` as `5749_56`, and the Zeek baseline holds `5750_56_15994`. The exact
 half-interval is 5749.583.
 
-The authority rule decides it. `python/test/testdata/` decides the exact bytes, so
-`ja4plus` needs no change. **No fingerprint moves for this difference.**
+The authority rule decided it at the pin `16b96d95`. `python/test/testdata/` decided the
+exact bytes, so `ja4plus` needed no change. **No fingerprint moves for this difference.**
 
 **Read that sentence for the rounding rule alone. It does not hold for the part count**,
 and the section below states the correction #200 measured.
@@ -424,7 +430,10 @@ python tests/compare_zeek_baselines.py <path-to-FoxIO-ja4-checkout>
 counts of the whole comparison, so a count that moves fails a case that names the method
 and the connection. **The run of #515 against the committed baselines reads 98 rows, 63
 matches and 35 differences, which are the three counts the run of #327 measured against a
-checkout.** The two runs therefore agree, and the committed copy reproduces the reference.
+checkout.** The two runs therefore agreed, and the committed copy reproduced the reference.
+The run of #825 reads 66 matches and 32 differences, because the third part of a TCP value
+changed three rows. The run of #826 reads 69 matches and 29 differences, because point `C` of a
+TCP value changed three more rows.
 
 **A JA4L or JA4LS value of any Zeek baseline is not usable as a vector.** The Zeek
 rounding rule and the Zeek third part both diverge from the Python reference.

@@ -24,6 +24,7 @@ from ja4plus.utils.http_utils import (
     extract_http_info,
     header_block_end,
     is_http_request,
+    method_code,
     split_http_lines,
 )
 from ja4plus.utils.tcp_stream import SEQUENCE_MASK, TCPStreamReassembler, sequence_before
@@ -409,7 +410,7 @@ def _ja4h_part_a(http_info: dict[str, Any]) -> str:
         The 12-character section that names the method, the version, the cookie flag,
         the referer flag, the header count and the language.
     """
-    method = http_info.get("method", "").lower()
+    method_field = method_code(http_info.get("method", ""))
     version_str = _http_version_to_str(http_info.get("version", ""))
 
     # Field a3 and field a4 read the header, and neither reads the header value. A
@@ -428,14 +429,32 @@ def _ja4h_part_a(http_info: dict[str, Any]) -> str:
     header_count = min(len(_ja4h_header_names(http_info)), 99)
     header_count_str = f"{header_count:02d}"
 
-    language = http_info.get("language", "")
-    lang_code = "0000"
-    if language:
-        lang_clean = language.replace("-", "").replace(";", ",").lower().split(",")[0]
-        lang_clean = lang_clean[:4]
-        lang_code = f"{lang_clean}{'0' * (4 - len(lang_clean))}" if lang_clean else "0000"
+    lang_code = _ja4h_language_code(http_info.get("language", ""))
 
-    return f"{method[:2]}{version_str}{has_cookie}{has_referer}{header_count_str}{lang_code}"
+    return f"{method_field}{version_str}{has_cookie}{has_referer}{header_count_str}{lang_code}"
+
+
+def _ja4h_language_code(language: str) -> str:
+    """Return the four-character language code of JA4H part a.
+
+    The loop follows `decode_http_lang` of the FoxIO dissector at commit aaf21130. It
+    reads the first language tag byte by byte. It skips ASCII whitespace and `-`, writes
+    a letter in lower case, and writes every other byte as two hex digits. It stops at
+    `,`, at `;`, or once four characters stand. The result is padded with `0` and cut
+    to four characters. The C code reads bytes, so a non-ASCII character writes the hex
+    of its UTF-8 bytes.
+    """
+    out: list[str] = []
+    for byte in language.encode("utf-8"):
+        if byte in (0x2C, 0x3B) or len(out) >= 4:
+            break
+        if byte in b" \t\n\v\f\r-":
+            continue
+        if 0x41 <= byte <= 0x5A or 0x61 <= byte <= 0x7A:
+            out.append(chr(byte | 0x20))
+        else:
+            out.extend(f"{byte:02x}")
+    return "".join(out[:4]).ljust(4, "0")
 
 
 def _ja4h_header_names(http_info: dict[str, Any]) -> list[str]:
@@ -559,8 +578,8 @@ def _generate_ja4h_raw_from_info(http_info: dict[str, Any] | None) -> str | None
 
     The form is `<part a>_<header names>_<cookie names>_<cookie pairs>`. Each list holds
     the wire order, which is what makes the value the original-order form. A request that
-    carries no cookie ends after the header names and one underscore, as the FoxIO
-    reference writes it.
+    carries no cookie ends after the header names and two underscores, as the Wireshark
+    dissector writes it (`packet-ja4.c:626-647` of FoxIO `aaf2113`).
 
     Args:
         http_info: A parsed HTTP request.
@@ -575,12 +594,9 @@ def _generate_ja4h_raw_from_info(http_info: dict[str, Any] | None) -> str | None
         raw = _ja4h_raw_prefix(http_info)
 
         cookie_pairs = _ja4h_cookie_pairs(http_info)
-        if cookie_pairs:
-            names_str = ",".join(name for name, _ in cookie_pairs)
-            pairs_str = ",".join(f"{k}={v}" for k, v in cookie_pairs)
-            raw += f"{names_str}_{pairs_str}"
-
-        return raw
+        names_str = ",".join(name for name, _ in cookie_pairs)
+        pairs_str = ",".join(f"{k}={v}" for k, v in cookie_pairs)
+        return f"{raw}{names_str}_{pairs_str}"
 
     except (ValueError, TypeError, IndexError, KeyError, AttributeError) as e:
         logger.debug(f"Packet does not contain JA4H data: {e}")
@@ -597,12 +613,9 @@ def _generate_ja4h_raw_sorted_from_info(http_info: dict[str, Any] | None) -> str
     The base value hashes the same two cookie strings, so this form is the pre-image of
     part c and of part d.
 
-    A request that carries no cookie ends after the header names and one underscore, which
-    is the shape `_generate_ja4h_raw_from_info` carries. The FoxIO Python reference appends
-    the two cookie fields only when the request holds a cookie, and the Wireshark dissector
-    writes two trailing underscores. `Crank-Git/ja4plus-go#285` holds that reference split,
-    and the maintainer rules it. This function follows the wire-order form, so one ruling
-    moves both.
+    A request that carries no cookie ends after the header names and two underscores, which
+    is the shape `_generate_ja4h_raw_from_info` carries. The Wireshark dissector writes the
+    cookie part on every request (`packet-ja4.c:626-647` of FoxIO `aaf2113`).
 
     Args:
         http_info: A parsed HTTP request.
@@ -616,14 +629,8 @@ def _generate_ja4h_raw_sorted_from_info(http_info: dict[str, Any] | None) -> str
     try:
         raw = _ja4h_raw_prefix(http_info)
 
-        # The condition reads the pair list, and it reads neither string. A cookie whose
-        # name is empty builds an empty name string, and the two raw forms must still end
-        # the same way.
-        if _ja4h_cookie_pairs(http_info):
-            names_str, pairs_str = _ja4h_sorted_cookie_strings(http_info)
-            raw += f"{names_str}_{pairs_str}"
-
-        return raw
+        names_str, pairs_str = _ja4h_sorted_cookie_strings(http_info)
+        return f"{raw}{names_str}_{pairs_str}"
 
     except (ValueError, TypeError, IndexError, KeyError, AttributeError) as e:
         logger.debug(f"Packet does not contain JA4H data: {e}")

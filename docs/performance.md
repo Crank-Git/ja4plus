@@ -109,6 +109,7 @@ must show.
 |---|---|---|---|---|---|---|---|
 | `CVE-2018-6794.pcap` | bigboy | 3.12.7 | `be91cc4` | 33 | 14 | 0.0137 | 2413 |
 | `CVE-2018-6794.pcap` | this laptop | 3.14.3 | `be91cc4` | 33 | 14 | 0.0095 | 3465 |
+| `accecn_handshake.pcap` | this laptop | 3.15.2 | `21d2288` | 6 | 5 | 0.0024 | 2465 |
 | `alpn-condition.pcap` | bigboy | 3.12.7 | `be91cc4` | 7 | 7 | 0.0046 | 1513 |
 | `alpn-condition.pcap` | this laptop | 3.14.3 | `be91cc4` | 7 | 7 | 0.0029 | 2414 |
 | `badcurveball.pcap` | bigboy | 3.12.7 | `be91cc4` | 12 | 8 | 0.0055 | 2196 |
@@ -121,10 +122,13 @@ must show.
 | `dhcp.pcapng` | this laptop | 3.14.3 | `be91cc4` | 4 | 4 | 0.0027 | 1507 |
 | `dhcpv6.pcap` | bigboy | 3.12.7 | `be91cc4` | 12 | 6 | 0.0049 | 2440 |
 | `dhcpv6.pcap` | this laptop | 3.14.3 | `be91cc4` | 12 | 6 | 0.0026 | 4560 |
+| `dtls-udp.pcap` | this laptop | 3.15.2 | `21d2288` | 7 | 0 | 0.0011 | 6280 |
+| `geneve.pcap` | this laptop | 3.15.2 | `21d2288` | 16 | 20 | 0.0034 | 4714 |
 | `gre-erspan-vxlan.pcap` | bigboy | 3.12.7 | `be91cc4` | 7 | 4 | 0.0058 | 1200 |
 | `gre-erspan-vxlan.pcap` | this laptop | 3.14.3 | `be91cc4` | 7 | 4 | 0.0034 | 2076 |
 | `gre-sample.pcap` | bigboy | 3.12.7 | `be91cc4` | 40 | 6 | 0.0178 | 2247 |
 | `gre-sample.pcap` | this laptop | 3.14.3 | `be91cc4` | 40 | 6 | 0.0134 | 2992 |
+| `http-accept-language.pcap` | this laptop | 3.15.2 | `21d2288` | 8 | 8 | 0.0024 | 3328 |
 | `http-empty-useragent.pcap` | bigboy | 3.12.7 | `be91cc4` | 16 | 7 | 0.0059 | 2721 |
 | `http-empty-useragent.pcap` | this laptop | 3.14.3 | `be91cc4` | 16 | 7 | 0.0038 | 4205 |
 | `http1-with-cookies.pcapng` | bigboy | 3.12.7 | `be91cc4` | 12 | 6 | 0.0051 | 2331 |
@@ -139,6 +143,7 @@ must show.
 | `https3-301-get.pcap` | this laptop | 3.14.3 | `be91cc4` | 23 | 8 | 0.0056 | 4139 |
 | `ipv6.pcapng` | bigboy | 3.12.7 | `be91cc4` | 9 | 8 | 0.0036 | 2508 |
 | `ipv6.pcapng` | this laptop | 3.14.3 | `be91cc4` | 9 | 8 | 0.0030 | 3021 |
+| `ja4s-alpn.pcap` | this laptop | 3.15.2 | `21d2288` | 18 | 17 | 0.0043 | 4213 |
 | `latest.pcapng` | bigboy | 3.12.7 | `be91cc4` | 209 | 44 | 0.0691 | 3025 |
 | `latest.pcapng` | this laptop | 3.14.3 | `be91cc4` | 209 | 44 | 0.0666 | 3140 |
 | `macos_tcp_flags.pcap` | bigboy | 3.12.7 | `be91cc4` | 43 | 7 | 0.0187 | 2302 |
@@ -188,6 +193,9 @@ must show.
 **#772 added `sigalg-grease.pcapng`, and its row stands on one host.** The laptop measured it
 with `python tests/throughput_run.py --captures sigalg-grease.pcapng`, at a load average of
 12.29. The two host rows of the table above cover the other 38 captures alone.
+
+**#814 added five captures of the FoxIO pin `aaf2113`, and their rows stand on one host.** The laptop measured `accecn_handshake.pcap`, `dtls-udp.pcap`, `geneve.pcap`,
+`http-accept-language.pcap` and `ja4s-alpn.pcap` with one run of `python tests/throughput_run.py --captures`, at a load average of 9.28.
 
 ## What this page does not state
 

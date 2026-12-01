@@ -33,7 +33,9 @@ of the specification material and the transcription procedure.
 1. Run `pytest tests/ -m spec_validation` and record the result.
 2. Find the FoxIO material for the method under
    `https://github.com/FoxIO-LLC/ja4/tree/main/technical_details`.
-3. Find the expected value in `tests/foxio_vectors/<capture>.json`.
+3. Find the expected value in `tests/foxio_vectors/wireshark_expected/<capture>.json`. A
+   JA4 value sits in `tests/foxio_vectors/zeek_baseline/` or in the frozen file
+   `tests/foxio_vectors/<capture>.json`.
 4. Write the failing test first. The test names the vector and the expected value.
 5. Change the code.
 6. Run the conformance suite again. No vector that passed before may fail now.
@@ -102,14 +104,23 @@ comparison is possible only where a source states the frame, and #736 read all f
 names one of them. **The dissector frames every value it writes**, and #736 measured 724
 framed values and none unframed across 26 files.
 
+**#814 moved the reference to the dissector on 2026-12-01, and the next two paragraphs are
+a record of the pin `16b96d95`.** The suite now builds 1120 value cases from the
+dissector and 672 from the frozen FoxIO Python file. `tests/wireshark_reference.py` maps
+each frame to its stream and numbers the values of the stream in frame order, so the
+suite still compares one value set for each stream. **A value that moves to another frame
+of the same stream, in the same order, still passes the suite.**
+
 **The conformance suite builds all 1211 of its value cases from the first source.** No case
 of the suite can read a frame, because the source it reads states none.
 
 ### Why the suite compares no frame
 
-**The suite compares the FoxIO Python reference, and the dissector holds a different value
-set.** A per-frame comparison reads a new source. It therefore adds no discrimination to
-any case the suite runs today.
+**At the pin `16b96d95`, the suite compared the FoxIO Python reference, and the dissector
+held a different value set.** A per-frame comparison read a new source, so it added no
+discrimination to any case the suite ran then. **#814 made the dissector the reference at
+the pin `aaf2113`.** The suite still compares one value set for each stream, so the reading
+below about the frame still holds.
 
 **#736 measured what that comparison would report on 2026-08-16.** The measurement ran the
 `Processor` over each of the 26 captures this project holds, it numbered each packet, and
@@ -159,6 +170,24 @@ workflow for the present count, and never a record of a past measurement.
 counts.** `tests/test_conformance_frame_discrimination.py` holds this whole reading. A
 source that starts to state a frame therefore fails a case there, and it leaves no reader
 with a stale rule.
+
+## When the dissector and the Zeek package disagree
+
+**The FoxIO reference follows an order of authority, and `docs/specs/foxio/README.md`
+states it.** The specification text decides first, the Wireshark dissector second, and the
+Zeek package third. If the dissector and the Zeek package disagree, record both readings.
+
+**The maintainer set a standing rule on 2026-12-01, and #814 records it.**
+
+- Where the dissector and the Zeek package disagree, and the Zeek package agrees with the
+  value `ja4plus` writes, `ja4plus` keeps its value. The register records the dissector
+  value as a decline that cites the Zeek package.
+- Every other disagreement goes to the maintainer. That covers a Zeek reading that agrees
+  with the dissector, and a Zeek reading that agrees with neither.
+
+**A ruling under this rule moves no fingerprint.** The ruling of #214 and the ruling of
+#622 are the first two. Each one keeps the value `ja4plus` writes, and each one cites the
+Zeek package.
 
 ## When the FoxIO reference holds a defect
 

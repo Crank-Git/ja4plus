@@ -148,7 +148,7 @@ SCANNER_VALUE_WRITER = "ja4tscan_value"
 # A line that returns a value. `emitter_lines` reads these lines alone.
 #
 # **Warning: a search of the whole module source passes on a module that emits nothing.**
-# The docstring of `ja4plus/fingerprinters/ja4l.py:6` states the format `JA4L-S=` in prose,
+# The docstring of `ja4plus/fingerprinters/ja4l.py:7` states the format `JA4L-S=` in prose,
 # so a substring search over the module reports the prefix even where every emitter is
 # gone. The first form of this reader did that, and it would have read eleven methods out
 # of a package that writes ten.
@@ -645,7 +645,7 @@ def test_the_shared_generator_carries_the_second_method_of_its_module() -> None:
 def test_the_emitter_reader_reads_no_prefix_that_a_docstring_alone_states() -> None:
     """The emitter reader reads a return line and not the prose of the module.
 
-    `ja4plus/fingerprinters/ja4l.py:6` states the format `JA4L-S=` in its docstring, so a
+    `ja4plus/fingerprinters/ja4l.py:7` states the format `JA4L-S=` in its docstring, so a
     search of the whole source reports the prefix on a module whose emitters are all gone.
     """
     for name, methods in SHARED_METHODS.items():

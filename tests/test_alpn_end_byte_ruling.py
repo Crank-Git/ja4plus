@@ -1,23 +1,20 @@
-"""The ALPN characters of JA4 part a and of JA4S part a, under the ruling of #789.
+"""The ALPN characters of JA4 part a and of JA4S part a, under the ruling of #811.
 
-**The maintainer ruled on 2026-10-01 UTC, and the ruling binds both repositories.**
-`Crank-Git/ja4plus-go#801` holds the Go half, and the Go library ships it in `v1.3.0`.
+**The maintainer ruled on 2026-11-30 to follow the FoxIO rule, and the ruling reverses
+#789.** The module keeps the name of #789, and each case states the value of #811. The
+first ruling of #789 wrote `9` for each end byte of `0x80` or higher, and it wrote `99` for
+a control byte at either end. `Crank-Git/ja4plus-go#801` held the Go half of that ruling.
 
-- Q1: each end byte of `0x80` or higher writes `9`, one per end. `68 ff` writes `h9`, and
-  `ff 68` writes `9h`.
-- Q2: a one-byte value that is printable ASCII writes that byte twice. `2d` writes `--`.
-- A control byte below `0x20`, or the byte `0x7F`, at either end still writes `99`. The
-  second comment of #789 states that rule.
+- A first byte and a last byte that are each ASCII alphanumeric write both bytes.
+- Any other value writes the high hex digit of the first byte and the low hex digit of the
+  last byte. A one-byte value is both the first byte and the last byte, so `2d` writes `2d`.
 
-The ruling follows `python/ja4.py:156-157` and `rust/ja4/src/tls.rs:635-647` at the FoxIO
-commit `16b96d95c220762cf658f67d678cda2aac95c81e`. It reverses #127, #141 and #162 for
-the inputs that the two rules name. `tls-non-ascii-alpn.pcapng` holds the first ALPN value
-`ba ad`, and that value still writes `99`, because both ends are `0x80` or higher.
+`technical_details/JA4.md:95-101` states the rule, and FoxIO commit `aaf21130` applies it in
+`set_ja4s_alpn` of `wireshark/source/packet-ja4.c`. `tls-non-ascii-alpn.pcapng` holds the
+first ALPN value `ba ad`, and that value now writes `bd`.
 
 Each case below builds the packet that separates the old rule from the new rule, once for
-JA4 and once for JA4S. The Go table of `ja4_alpn_ruling_test.go` holds the same inputs at
-`v1.3.0`, so the two libraries write one value for each input. The cases name the port issue
-`Crank-Git/ja4plus-go#801` for the reversal path of the Go half.
+JA4 and once for JA4S. `Crank-Git/ja4plus-go#871` holds the Go half of #811.
 """
 
 import pytest
@@ -30,30 +27,27 @@ from tests.build_alpn_condition_capture import _alpn_extension, hello_packet
 # One row for each input of the ruling. Each row holds the first ALPN value and the two
 # characters that JA4 and JA4S write for it.
 RULING_CASES = (
-    # A one-byte alphanumeric value writes the byte twice, as before the ruling.
+    # A one-byte alphanumeric value writes the byte twice.
     pytest.param(b"\x68", "hh", id="68-alphanumeric-one-byte"),
-    # Q2: a one-byte printable value that is not alphanumeric writes the byte twice.
-    pytest.param(b"\x2d", "--", id="2d-printable-one-byte"),
-    pytest.param(b"\x20", "  ", id="20-space-one-byte"),
-    # A one-byte control value writes `99`, as before the ruling.
-    pytest.param(b"\x01", "99", id="01-control-one-byte"),
-    # A one-byte value of `0x80` or higher writes `9` at each end.
-    pytest.param(b"\xff", "99", id="ff-high-one-byte"),
-    # Q1: each end byte of `0x80` or higher writes `9`, one per end.
-    pytest.param(b"\x68\xff", "h9", id="68ff-high-last"),
-    pytest.param(b"\xff\x68", "9h", id="ff68-high-first"),
-    # `tls-non-ascii-alpn.pcapng` holds this value, and it still writes `99`.
-    pytest.param(b"\xba\xad", "99", id="baad-the-foxio-vector"),
-    # An empty first ALPN value writes `00`, as before the ruling.
+    # A one-byte value that is not alphanumeric writes its two hex digits.
+    pytest.param(b"\x2d", "2d", id="2d-printable-one-byte"),
+    pytest.param(b"\x20", "20", id="20-space-one-byte"),
+    pytest.param(b"\x01", "01", id="01-control-one-byte"),
+    pytest.param(b"\xff", "ff", id="ff-high-one-byte"),
+    # An end byte that is not alphanumeric writes a hex digit of its own.
+    pytest.param(b"\x68\xff", "6f", id="68ff-high-last"),
+    pytest.param(b"\xff\x68", "f8", id="ff68-high-first"),
+    # `tls-non-ascii-alpn.pcapng` holds this value.
+    pytest.param(b"\xba\xad", "bd", id="baad-the-foxio-vector"),
+    # An empty first ALPN value writes `00`.
     pytest.param(b"", "00", id="empty"),
-    # A two-byte alphanumeric value writes both bytes, as before the ruling.
+    # A two-byte alphanumeric value writes both bytes.
     pytest.param(b"\x68\x32", "h2", id="6832-alphanumeric"),
-    # A control byte at one end writes `99`, as `Crank-Git/ja4plus#162` states.
-    pytest.param(b"\x68\x1f", "99", id="681f-control-last"),
-    pytest.param(b"\x01\x68", "99", id="0168-control-first"),
-    pytest.param(b"\x68\x7f", "99", id="687f-delete-last"),
-    # A control byte at one end and a high byte at the other end writes `99`.
-    pytest.param(b"\xff\x01", "99", id="ff01-high-and-control"),
+    # A control byte at one end writes its hex digit, and never the `99` of #162.
+    pytest.param(b"\x68\x1f", "6f", id="681f-control-last"),
+    pytest.param(b"\x01\x68", "08", id="0168-control-first"),
+    pytest.param(b"\x68\x7f", "6f", id="687f-delete-last"),
+    pytest.param(b"\xff\x01", "f1", id="ff01-high-and-control"),
 )
 
 CLIENT_PORT = 44501

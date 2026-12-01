@@ -23,7 +23,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scapy.all import IP, TCP, Ether, rdpcap
+from scapy.all import IP, TCP, Ether, Raw, rdpcap
 
 from ja4plus.watch import (
     STATISTICS_THREAD_NAME,
@@ -166,19 +166,31 @@ def monitor_that_read(packets, fingerprints, max_connections):
 
 
 def one_handshake():
-    """Return the two packets of one TCP handshake, in one connection.
+    """Return the six packets of one TCP connection, in one connection.
 
-    The pair produces three fingerprints, so the packet count, the fingerprint count
-    and the connection count of the case are 2, 3 and 1.
+    The packets hold a handshake and one application exchange. They produce four
+    fingerprints, so the packet count, the fingerprint count and the connection count of
+    the case are 6, 4 and 1.
 
     Returns:
-        A list of two `scapy` packets, a SYN and a SYN-ACK.
+        A list of six `scapy` packets: a SYN, a SYN-ACK, an ACK and three data packets.
     """
-    syn = Ether() / IP(src="10.0.0.1", dst="10.0.0.2") / TCP(sport=1024, dport=443, flags="S")
-    syn.time = 0.0
-    syn_ack = Ether() / IP(src="10.0.0.2", dst="10.0.0.1") / TCP(sport=443, dport=1024, flags="SA")
-    syn_ack.time = 0.1
-    return [syn, syn_ack]
+    client = Ether() / IP(src="10.0.0.1", dst="10.0.0.2")
+    server = Ether() / IP(src="10.0.0.2", dst="10.0.0.1")
+    steps = [
+        (client, TCP(sport=1024, dport=443, flags="S", seq=0)),
+        (server, TCP(sport=443, dport=1024, flags="SA", seq=0, ack=1)),
+        (client, TCP(sport=1024, dport=443, flags="A", seq=1, ack=1)),
+        (client, TCP(sport=1024, dport=443, flags="PA", seq=1, ack=1) / Raw(b"ab")),
+        (server, TCP(sport=443, dport=1024, flags="PA", seq=1, ack=3) / Raw(b"cd")),
+        (client, TCP(sport=1024, dport=443, flags="PA", seq=3, ack=3) / Raw(b"ef")),
+    ]
+    packets = []
+    for index, (envelope, transport) in enumerate(steps):
+        packet = envelope / transport
+        packet.time = index * 0.1
+        packets.append(packet)
+    return packets
 
 
 def seven_packets_across_five_connections():
@@ -670,15 +682,15 @@ class TheStatisticsGoToStandardError(unittest.TestCase):
     def test_the_final_line_counts_every_fingerprint_the_command_wrote(self):
         """The three counts differ, so a field that reads another counter fails here.
 
-        One handshake produces two packets, three fingerprints and one connection.
+        One connection produces six packets, four fingerprints and one connection.
         """
         out, err, status = run_watch("--format", "json", "watch", "eth0", source=one_handshake())
         self.assertEqual(status, 0, err)
         written = len([line for line in out.splitlines() if line.strip()])
         line = statistics_lines(err)[0]
-        self.assertEqual(written, 3)
+        self.assertEqual(written, 4)
         self.assertIn(f"fingerprints={written}", line)
-        self.assertIn("packets=2", line)
+        self.assertIn("packets=6", line)
         self.assertIn("connections=1", line)
 
     def test_the_final_line_counts_the_trailing_window(self):

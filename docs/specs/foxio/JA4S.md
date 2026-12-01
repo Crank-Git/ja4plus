@@ -100,7 +100,10 @@ characters and two ALPN characters.
 - Corroboration 2: `zeek/ja4s/main.zeek:129-132` sets `proto` to `t`, then to `q` when the
   service holds `QUIC`.
 
-**This rule is uncertain for DTLS. Keep the vector fallback.** The image names two values
+**The maintainer ruled on 2026-12-01, under #828, that a DTLS ServerHello writes `d`.** The
+dissector test `wireshark/test/test_tshark_output.py:214` expects `dd201ad_002f_0b08e3dcc50f`,
+and the Zeek baseline writes `t` for the same kind of message, at `zeek/src/ja4s.cc:26-30`.
+The text below records the readings that led to the ruling. The image names two values
 and the four implementations name three between them. `wireshark/source/packet-ja4.c:729`
 sets the character to `t` or `q`. `packet-ja4.c:732` overwrites it with `d` for DTLS.
 `packet-ja4.c:979` passes that same record to `ja4s()`, so the dissector writes a `d` JA4S
@@ -163,11 +166,22 @@ ruled it on 2026-10-01 UTC.** The image states the absent case and no other case
 implementations disagree on the bytes it covers. #162 measured that disagreement on JA4 and
 no FoxIO source measures it on JA4S. See "What the register holds".
 
-**The ruling of #789 reaches JA4S too**, because `_get_alpn_value` reads
-`compute_alpn_value`. Each end byte of `0x80` or higher writes `9`, a one-byte printable
-value writes the byte twice, and a control byte at either end writes `99`. R9 of
+**The ruling of #789 reached JA4S too, and the ruling of #811 reverses it.**
+`_get_alpn_value` reads `compute_alpn_value`. #789 wrote `9` for each end byte of `0x80` or
+higher and `99` for a control byte. The maintainer ruled on 2026-11-30, under #811, to follow
+the FoxIO rule instead. If an end byte is not ASCII alphanumeric, the value writes the high
+hex digit of the first byte and the low hex digit of the last byte. FoxIO commit `aaf21130`
+applies that rule to JA4S in `set_ja4s_alpn` of `wireshark/source/packet-ja4.c`.
+
+**A FoxIO measurement of JA4S now exists.**
+`wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states 17 expected values,
+and `tests/test_alpn_foxio_hex_form.py` reads each one from
+`tests/foxio_vectors/ja4s-alpn.pcap`. The capture also holds one DTLS 1.2 ServerHello,
+and `ja4plus` writes `dd201ad_002f_0b08e3dcc50f` for it since #828. #811 left that gap open. R9 of
 `docs/specs/foxio/JA4.md` states the ruling, and `tests/test_alpn_end_byte_ruling.py` builds
 a ServerHello for each input.
+
+Verified against: https://github.com/FoxIO-LLC/ja4/blob/aaf2113031b76e98642355b69bf83799c3e6b9af/wireshark/test/test_tshark_output.py (retrieved 2026-11-30, commit `aaf2113031b76e98642355b69bf83799c3e6b9af`)
 
 ### R8 — Part b is the one cipher the server chose, as four lowercase hex digits
 
@@ -267,7 +281,7 @@ table does not name is a field nobody read.**
 | GREASE in the extension list | R13 | `tls_utils.py:256` | Agrees with the Python and the Rust references, which R13 marks uncertain. Disagrees with the dissector and the Zeek script. |
 | ALPN, the absent case | R7 | `ja4s.py:413` | Agrees. `_get_alpn_value` returns `00`. |
 | ALPN, the first and the last character | R7 | `ja4s.py:297`, `ja4.py:105-109` | Agrees. 12 of the 126 measured values carry an ALPN. |
-| ALPN, a byte that is not alphanumeric | R7 | `ja4.py:57-109` | Ruled under #789 on 2026-10-01 UTC. No FoxIO JA4S value measures it. |
+| ALPN, a byte that is not alphanumeric | R7 | `ja4.py:57-109` | Ruled under #789 on 2026-10-01 UTC, and reversed under #811 on 2026-11-30. `tests/foxio_vectors/ja4s-alpn.pcap` measures it. |
 | Cipher, four lowercase hex digits | R8 | `ja4s.py:303` | Agrees. `f"{cipher:04x}"`. |
 | Cipher, one value | R8 | `tls_utils.py:229-230` | Agrees. The reader takes the two bytes the ServerHello holds. |
 | Extension hash | R9 | `ja4s.py:305-307` | Agrees. `hashlib.sha256(ext_str.encode()).hexdigest()[:12]` over `",".join(f"{e:04x}")`. |
@@ -395,8 +409,8 @@ ja4plus JA4S on alpn-condition.pcap            : 0 values
 **The capture carries client traffic alone**, so no implementation writes a JA4S value for
 it and the ALPN disagreement of #162 never reaches this method. R7 marked the
 non-alphanumeric ALPN byte uncertain for JA4S, and the ruling of #789 settled it on
-2026-10-01 UTC. The image states only the absent case, and no FoxIO JA4S value measures any
-other case.
+2026-10-01 UTC. The ruling of #811 on 2026-11-30 replaced it, and `ja4s-alpn.pcap` of FoxIO
+commit `aaf21130` measures the replacement. The image states only the absent case.
 
 ## The search for a reference value
 
@@ -466,7 +480,7 @@ or it records that a rule no vector measures. **This page changes no fingerprint
 
 1. **D1.** Does JA4S carry a `d` protocol character for DTLS? The image and two FoxIO
    implementations say no, and the Wireshark dissector and `technical_details/JA4.md` say
-   yes. `ja4s.py:276` writes it and no vector measures it.
+   yes. `ja4s.py:275` writes it, and `tests/foxio_vectors/ja4s-alpn.pcap` measures it since #828.
 2. **R13.** Does the extension count of JA4S include a GREASE extension? The Python and the
    Rust references include it, the dissector and the Zeek script drop it, and the image
    settles nothing. `ja4plus` includes it and no vector measures it.

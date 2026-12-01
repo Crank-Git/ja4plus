@@ -199,8 +199,9 @@ This feature set has no screen. Its output is the test report.
   JA4S produces a fingerprint on nine QUIC streams that it holds no value for, in
   `chrome-cloudflare-quic-with-secrets.pcapng`, `ssh2.pcapng` and `tls3.pcapng`. JA4
   produces a fingerprint on the same nine streams, and #138 owns both.
-- The FoxIO Rust snapshot decides a stream that the FoxIO Python expected-output
-  file omits. The unit is the stream, not the file. The FoxIO Python implementation
+- At the pin `16b96d95`, the FoxIO Rust snapshot decided a stream that the FoxIO
+  Python expected-output file omits. #814 made the dissector the reference at the pin
+  `aaf2113`, and this item is a record of the earlier pin. The unit is the stream, not the file. The FoxIO Python implementation
   reads no QUIC handshake, and it reads no TLS on a port it does not know. The FoxIO
   Rust implementation reads both. Where both hold a value for one method on one
   stream, `python/test/testdata/` decides.
@@ -418,7 +419,7 @@ https://www.rfc-editor.org/rfc/rfc9001.html (retrieved 2026-08-07).
 | A capture starts after the client Initial packet. | The connection carries no `JA4L-S` value, because the server keys derive from the client connection ID. |
 | A server repeats a fragment that completes no ServerHello. | The fragment buffer of the connection stops at 16384 bytes. |
 | A CRYPTO frame names an offset of 2**40. | The reader drops the fragment and allocates no buffer. |
-| The FoxIO Python expected-output file omits a stream that the FoxIO Rust snapshot holds. | The Rust snapshot decides the value, and the register records the divergence. |
+| The FoxIO Python expected-output file omits a stream that the FoxIO Rust snapshot holds. | At the pin `16b96d95`, the Rust snapshot decided the value, and the register records the divergence. At the pin `aaf2113`, the dissector decides it. |
 | No FoxIO implementation holds a value for a stream that `ja4plus` produces one for. | The rule above does not reach the stream, and a person decides the case. |
 
 ## Acceptance criteria

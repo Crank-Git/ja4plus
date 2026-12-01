@@ -218,7 +218,7 @@ HTTP_METHOD_TOKENS = (
 )
 
 # The count of leading bytes that hold a request line. The request-line test below reads
-# no more, because `ja4l.py:365` calls it for every TCP payload and a stream buffer grows
+# no more, because `ja4h.py:142` calls it for every stream buffer and a stream buffer grows
 # to 1048576 bytes. A decode of the whole buffer would cost that much work for each
 # packet of every stream that carries no HTTP. The bound is the request-line limit that
 # common servers apply.
@@ -245,8 +245,7 @@ def is_http_request(data: bytes | str) -> bool:
     # A method the nine tokens omit reaches this line, and the buffer must then hold a
     # whole request line. The nine-token test admits `GET ` on its own, and a wider test
     # of the same shape would admit an SSH banner, which starts with method characters
-    # and one space. `ja4l.py:365` reads this function, so a payload it admits by mistake
-    # moves a JA4L measurement point. #219 records the ruling.
+    # and one space. A payload it admits by mistake starts a JA4H request. #219 records the ruling.
     text = data[:REQUEST_LINE_LIMIT].decode("utf-8", errors="ignore")
     return re.match(REQUEST_LINE_PATTERN, text) is not None
 
@@ -349,3 +348,75 @@ def extract_http_info(packet: Packet) -> dict[str, Any] | None:
     except (ValueError, TypeError, UnicodeDecodeError) as e:
         logger.debug(f"Packet does not contain HTTP data: {e}")
         return None
+
+
+# The method code of JA4H field a1 for each method the dissector names. The maintainer
+# ruled on 2026-12-01, on Crank-Git/ja4plus-go#906 for both repositories, that ja4plus
+# follows this table. It is a verbatim copy of `wireshark/source/packet-ja4.c:1106-1151`
+# at FoxIO `aaf2113`. Two methods share a code: `PRI` and `PURGE` both write `pr`. Keys are
+# upper case, because the dissector matches without regard to case (`:1157-1164`).
+METHOD_CODES: dict[str, str] = {
+    "ACL": "ac",
+    "BASELINE-CONTROL": "ba",
+    "BIND": "bi",
+    "CHECKIN": "cn",
+    "CHECKOUT": "ct",
+    "CONNECT": "co",
+    "COPY": "cy",
+    "DELETE": "de",
+    "GET": "ge",
+    "HEAD": "he",
+    "LABEL": "la",
+    "LINK": "li",
+    "LOCK": "lo",
+    "MERGE": "me",
+    "MKACTIVITY": "ma",
+    "MKCALENDAR": "mc",
+    "MKCOL": "ml",
+    "MKREDIRECTREF": "mr",
+    "MKWORKSPACE": "mw",
+    "MOVE": "mo",
+    "M-SEARCH": "ms",
+    "NOTIFY": "no",
+    "OPTIONS": "op",
+    "PATCH": "pa",
+    "POST": "po",
+    "PRI": "pr",
+    "PROPFIND": "pf",
+    "PROPPATCH": "pp",
+    "PURGE": "pr",
+    "PUT": "pu",
+    "REBIND": "rb",
+    "REPORT": "rp",
+    "SEARCH": "se",
+    "SUBSCRIBE": "su",
+    "TRACE": "tr",
+    "UNBIND": "ub",
+    "UNCHECKOUT": "uc",
+    "UNLINK": "ui",
+    "UNLOCK": "uo",
+    "UNSUBSCRIBE": "un",
+    "UPDATE": "up",
+    "UPDATEREDIRECTREF": "ur",
+    "VERSION-CONTROL": "ve",
+}
+
+# The code of a method outside the table, as `wireshark/source/packet-ja4.c:1160` writes it.
+UNKNOWN_METHOD_CODE = "00"
+
+
+def method_code(method: str) -> str:
+    """Return the two-character JA4H code of a request method.
+
+    Args:
+        method: The request method as the request line holds it.
+
+    Returns:
+        The code of the dissector table, matched without regard to case, or `00` for a
+        method outside the table.
+    """
+    # `str.upper` folds a non-ASCII letter such as `ſ` to `S`, and `g_ascii_strcasecmp`
+    # folds ASCII letters alone.
+    if not method.isascii():
+        return UNKNOWN_METHOD_CODE
+    return METHOD_CODES.get(method.upper(), UNKNOWN_METHOD_CODE)

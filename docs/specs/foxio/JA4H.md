@@ -147,10 +147,19 @@ Field a4 is `r` when the request carries a Referer header, whatever the header v
 - Corroboration 2: `wireshark/source/packet-ja4.c:1208` appends the name and line 1209
   increments the count, inside one branch, so no name reaches one and not the other.
 
-### R10 — Field a6 is the first four characters of the primary Accept-Language value
+### R10 — Field a6 holds four characters built from the primary Accept-Language value
 
-Field a6 takes the value up to the first `,`. It removes each `-`, it lowercases the
-result, it keeps four characters, and it pads the result with `0`.
+Field a6 reads the value one character at a time. It stops at the end of the value, at
+`,`, at `;`, or once four output characters stand. It skips a whitespace character and
+`-`. It writes a letter in lower case as one character. It writes every other character
+as two lower-case hex digits of its byte, so `*` gives `2a`, and `x1` gives `x310`. It
+pads the result with `0` and keeps four characters.
+
+FoxIO commit `58ea0c18` made this change in `wireshark/source/packet-ja4.c`
+(`decode_http_lang`). The older loop read five input characters at most, and it skipped
+no whitespace and encoded no symbol. The vector is `pcap/http-accept-language.pcap` at
+`aaf2113031b76e98642355b69bf83799c3e6b9af`: `  en - US` gives `enus` and `*` gives
+`2a00`. `ja4plus/fingerprinters/ja4h.py` (`_ja4h_language_code`) follows that loop.
 
 - Corroboration 1: `python/ja4h.py:12` to `python/ja4h.py:15`. Measured at the pinned
   commit: `http_language('en-US,en;q=0.9')` returns `'enus'`, and
@@ -349,8 +358,9 @@ The two references therefore write a different field a5 and a different part b f
 request. The image settles nothing here, because its example is an HTTP/2 request and it
 states no pseudo-header rule.
 
-`python/test/testdata/` decides, under the rule `.claude/rules/external-apis.md` states.
-This project follows the Python reference.
+At the pin `16b96d95`, `python/test/testdata/` decided, under the precedence rule
+`.claude/rules/external-apis.md` stated, and this project followed the Python reference.
+#814 made the dissector the reference at the pin `aaf2113`, so this paragraph is a record.
 
 ## The comparison against this project
 
@@ -370,7 +380,7 @@ This page raises no bound question.
 
 | Field | Rule | `ja4h.py` | Reading |
 |---|---|---|---|
-| a1, method code | R3 | `ja4h.py:285` and `ja4h.py:305` | Agrees. `method[:2].lower()` writes the same two characters as the reference for each of the nine methods the parser reads. |
+| a1, method code | R3 | `ja4h.py:285` and `ja4h.py:305` | Superseded on 2026-12-01 by `### The method ruling of 2026-12-01`. The earlier reading agreed with `python/ja4h.py:9` for the nine methods the parser read. |
 | a2, version code | R4 | `ja4h.py:29` to `ja4h.py:50`, used at `ja4h.py:286` | Agrees. `HTTP/1.0` writes `10`, `HTTP/1.1` writes `11`, `HTTP/2` writes `20`, `HTTP/3` writes `30`. |
 | a2, version token | R4 | `http_utils.py:18` | Agrees. The pattern reads `HTTP/<major>.<minor>`, `HTTP/2` and `HTTP/3`, and it reads no other token. |
 | a5, the two omitted names | R7 | `ja4h.py:293` | Agrees. The count drops `cookie` and `referer`, and it ignores the case of the name. |
@@ -433,9 +443,47 @@ foxio  JA4H_ro : ge11cr04da00_Host,User-Agent,Accept,Accept-Language_yummy_cooki
 ja4plus        : ge11cr04da00_Host,User-Agent,Accept,Accept-Language_yummy_cookie,tasty_cookie_yummy_cookie=choco,tasty_cookie=strawberry
 ```
 
+### The method ruling of 2026-12-01
+
+**The method code follows the 43-method table of the Wireshark dissector.** The maintainer
+ruled on 2026-12-01, on `Crank-Git/ja4plus-go#906` for both repositories, and #838 holds
+this half. The table is a verbatim copy of `wireshark/source/packet-ja4.c:1106-1151` at
+FoxIO `aaf2113`. The match ignores the case of the method, as `packet-ja4.c:1157-1164`
+does. **A method outside the table writes `00`.** `PRI` and `PURGE` both write `pr`, and the
+table keeps that overlap.
+
+| Method | Code | Method | Code | Method | Code |
+|---|---|---|---|---|---|
+| `ACL` | `ac` | `BASELINE-CONTROL` | `ba` | `BIND` | `bi` |
+| `CHECKIN` | `cn` | `CHECKOUT` | `ct` | `CONNECT` | `co` |
+| `COPY` | `cy` | `DELETE` | `de` | `GET` | `ge` |
+| `HEAD` | `he` | `LABEL` | `la` | `LINK` | `li` |
+| `LOCK` | `lo` | `MERGE` | `me` | `MKACTIVITY` | `ma` |
+| `MKCALENDAR` | `mc` | `MKCOL` | `ml` | `MKREDIRECTREF` | `mr` |
+| `MKWORKSPACE` | `mw` | `MOVE` | `mo` | `M-SEARCH` | `ms` |
+| `NOTIFY` | `no` | `OPTIONS` | `op` | `PATCH` | `pa` |
+| `POST` | `po` | `PRI` | `pr` | `PROPFIND` | `pf` |
+| `PROPPATCH` | `pp` | `PURGE` | `pr` | `PUT` | `pu` |
+| `REBIND` | `rb` | `REPORT` | `rp` | `SEARCH` | `se` |
+| `SUBSCRIBE` | `su` | `TRACE` | `tr` | `UNBIND` | `ub` |
+| `UNCHECKOUT` | `uc` | `UNLINK` | `ui` | `UNLOCK` | `uo` |
+| `UNSUBSCRIBE` | `un` | `UPDATE` | `up` | `UPDATEREDIRECTREF` | `ur` |
+| `VERSION-CONTROL` | `ve` |  |  |  |  |
+
+Rule R3 and disagreement D1 state the first-two-characters reading. The ruling superseded it.
+
+### The emission frame ruling of 2026-12-01
+
+**JA4H stays at the end of the request headers.** The maintainer ruled on 2026-12-01 that the
+body adds nothing to the value, because JA4H reads the request line and the headers alone. The
+dissector agrees. It sets `http_req` from the field `http.request.method` at
+`wireshark/source/packet-ja4.c:1168`, and it writes the value under `if (http_req != -100)` at
+`wireshark/source/packet-ja4.c:1663`. The Zeek package differs: `zeek/scripts/fingerprints/ja4h/main.zeek:145-157`
+computes the value in `http_message_done`, at the end of the body. #607 and #830 hold the record.
+
 ### The disagreements
 
-**D1 — `http_utils.py:17` names nine request methods, and the reference reads any method.**
+**D1 — Superseded on 2026-12-01 by `### The method ruling of 2026-12-01`. `http_utils.py:17` names nine request methods, and the reference reads any method.**
 
 `REQUEST_LINE_PATTERN` lists `GET`, `POST`, `PUT`, `DELETE`, `HEAD`, `OPTIONS`, `CONNECT`,
 `TRACE` and `PATCH`. A request that carries any other method produces no JA4H value. R3
@@ -553,11 +601,12 @@ therefore the pre-image of the base value, and it needs no arithmetic of its own
 `tests/test_ja4h_raw_sorted.py` holds the comparison. **The repair moved no fingerprint and
 no `JA4H_ro` value.**
 
-**A request that carries no cookie ends after the header names and one underscore.** The
-Wireshark dissector writes two trailing underscores for that request, and
-`python/ja4h.py:82` appends the two cookie fields only when the request holds a cookie.
-`Crank-Git/ja4plus-go#285` holds that reference split, and the maintainer rules it. This
-project follows the wire-order form, so one ruling moves both raw forms.
+**A request that carries no cookie ended after the header names and one underscore, until
+#823.** The Wireshark dissector writes two trailing underscores for that request
+(`wireshark/source/packet-ja4.c:626-647` at `aaf2113`), and the Zeek package does the same
+(`zeek/src/ja4h.cc:70-71`). `python/ja4h.py:82` appended the two cookie fields only when the
+request held a cookie. The maintainer decided on 2026-12-01 that the dissector is the
+reference, so both raw forms now end in `__` for such a request.
 
 ### One more finding that changes no fingerprint
 
@@ -730,5 +779,4 @@ base commit. Each repair is also proven by reverting it alone.
 | **D1.** Field a1 reads the first two characters of any method, as `python/ja4h.py:9` does. The three references disagree, so the `Divergence register` of `docs/specs/spec.md` holds a row. | `http_utils.py:REQUEST_LINE_PATTERN` reads a method token and names no method. The three parse paths read that one pattern. | 15 |
 
 The reassembly gate keeps a narrow test. `is_http_request` admits a method the nine tokens
-omit only when the buffer holds a whole request line. `ja4l.py:365` reads the same gate, and
-a wider test would admit an SSH banner, which starts with method characters and one space.
+omit only when the buffer holds a whole request line. a wider test would admit an SSH banner, which starts with method characters and one space.

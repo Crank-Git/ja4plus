@@ -98,10 +98,10 @@ a FoxIO vector holds the value, and because a fingerprint exists so that one too
 can be compared against another tool output. The register holds no entry for this vector,
 and `tests/test_ja4_alpn.py` compares the produced value against the reference value.
 
-`compute_alpn_value` writes `9` for each end byte of `0x80` or higher, and it writes `99`
-when a control byte sits at either end. The ruling of #789 set that rule on 2026-10-01 UTC,
-and the section `### The ruling of #789 writes 9 for each high end byte` below states it.
-`ja4s.py` reads the same function, so JA4 and JA4S carry one rule.
+`compute_alpn_value` writes `bd` for this value. The ruling of #811 set that rule on
+2026-11-30, and it reversed the ruling of #789 of 2026-10-01 UTC. The section
+`### The ruling of #811 writes the FoxIO hex form` below states it. `ja4s.py` reads the same
+function, so JA4 and JA4S carry one rule.
 
 #127 settled the value that this vector produces. It settled no condition, because
 every rule fires on `0xba 0xad`. #141 measured the condition against a capture it built.
@@ -261,7 +261,44 @@ vector moves**, because `tls-non-ascii-alpn.pcapng` holds `ba ad` and it still w
 `tests/test_alpn_end_byte_ruling.py` builds a ClientHello and a ServerHello for each input,
 so it holds the ruling for JA4 and for JA4S.
 
-**Location:** `ja4plus/fingerprinters/ja4.py:57`, in `_alpn_end_character`.
+**Location:** `ja4plus/fingerprinters/ja4.py:57`, in `compute_alpn_value`. #789 held the
+rule in `_alpn_end_character`, and #811 removed that function.
+
+### The ruling of #811 writes the FoxIO hex form
+
+**The maintainer ruled on 2026-11-30 to follow the FoxIO rule, and the ruling reverses
+#789.** `technical_details/JA4.md:95-101` states the rule. FoxIO commit `aaf21130` applies
+it in `set_ja4s_alpn` of `wireshark/source/packet-ja4.c`, and the dissector calls that
+function for JA4 and for JA4S. FoxIO commit `a9fcfd21` deleted the two implementations that
+#789 followed.
+
+- Both end bytes ASCII alphanumeric: write the two bytes.
+- Otherwise: write the high hex digit of the first byte and the low hex digit of the last
+  byte. A one-byte value is both end bytes.
+
+| The first ALPN value | Since #789 | Since #811 |
+|---|---|---|
+| `68` | `hh` | `hh` |
+| `2d` | `--` | `2d` |
+| `20` | two spaces | `20` |
+| `68 ff` | `h9` | `6f` |
+| `ff 68` | `9h` | `f8` |
+| `ba ad` | `99` | `bd` |
+| `68 1f` | `99` | `6f` |
+| `01 68` | `99` | `08` |
+
+**One FoxIO vector moves.** `tls-non-ascii-alpn.pcapng` now writes `bd`, and its
+expected-output file holds `99`, so the register holds four entries of it under #811. Streams
+0 to 5 of `alpn-condition.pcap` also differ from their expected-output file now, and the
+register holds 24 entries for them under #811.
+
+`tests/foxio_vectors/ja4s-alpn.pcap` is the FoxIO capture of the rule.
+`tests/test_alpn_foxio_hex_form.py` reads the 17 TLS values that
+`wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states at `aaf21130`. The
+capture holds one DTLS 1.2 ServerHello, and `ja4plus` writes `dd201ad_002f_0b08e3dcc50f` for
+it since #828. #811 left that gap open.
+
+**Location:** `ja4plus/fingerprinters/ja4.py:57`, in `compute_alpn_value`.
 
 ### The QUIC reference value comes from the FoxIO Rust implementation
 
@@ -854,35 +891,40 @@ microsecond.
 
 ### The client measurement point
 
-FoxIO publishes JA4L as an image, so the expected-output files decide the
-measurement point. `python/ja4.py` in the FoxIO repository records the client
-point on every TCP packet that carries the relative sequence number `1` and the
-relative acknowledgement number `1`. It keeps the last one. That is the bare ACK
-of the handshake first, and then the first packet of the application handshake.
+FoxIO publishes JA4L as an image, so the implementations decide the measurement point.
+The Wireshark dissector sets point `C` once, on the first packet that carries only the ACK
+flag, holds no payload, and carries the relative sequence number 1 and the relative
+acknowledgement number 1 (`wireshark/source/packet-ja4.c:1322-1336` at FoxIO `aaf2113`).
+The Zeek package reads the second client packet, which is that ACK
+(`zeek/scripts/fingerprints/ja4l/main.zeek:116-138`). `ja4plus` follows both, and #826
+records the ruling of 2026-12-01.
 
-`browsers-x509.pcapng` stream 0 proves it. The SYN-ACK is at `+0.003815s`, the
-bare ACK at `+0.003927s` and the Client Hello at `+0.004371s`. The reference
-`JA4L-C` is `278_128`, and `(4371 - 3815) / 2 = 278`.
+`browsers-x509.pcapng` stream 0 proves it. The SYN-ACK is at `+0.003815s` and the bare ACK
+at `+0.003927s`. The dissector value is `56_128_3758`, and `(3927 - 3815) / 2 = 56`.
 
-The point moves in either direction. `http1-with-cookies.pcapng` stream 0 puts it
-on the bare ACK the server sends.
+The point does not move after the first bare ACK. The older reading moved it to every later
+packet with the same two relative numbers, which put it on the ClientHello or on the SSH
+banner and gave `278_128` where the dissector gives `56_128`. #826 removed that reading,
+and with it the rule that a complete HTTP request does not move the point. The request is
+a payload packet, and a payload packet sets no point `C`.
 
-### A complete HTTP request does not move the client point
+### A QUIC datagram can carry several packets
 
-The FoxIO program keeps the timestamps of a packet under the protocol the tshark
-dissector reports. It holds a separate state table for `http` and for `http2`. A
-packet that carries a whole HTTP request therefore never moves the client point. A
-packet that carries the first part of a request does move it.
+RFC 9000 Section 12.2 lets a sender coalesce several QUIC packets in one datagram. The
+dissector matches each `quic.long.packet_type` field of a frame
+(`wireshark/source/packet-ja4.c:1408`), and `ja4plus` now reads every long-header packet of
+a datagram in order, through `long_header_packets` of `ja4plus/utils/quic_utils.py`.
+`tls3.pcapng` frame 295 coalesces the server Initial packet that completes the ServerHello
+with the first server Handshake packet, so that frame fills point `B` and point `C`. The
+client Handshake packet of frame 297 then fills point `D`, and the value is `271_128_quic`.
+`ssh2.pcapng` frame 1042 and frame 1046 give `279_128_quic` the same way.
 
-Two vectors prove both halves:
-
-- `latest.pcapng` stream 6 sends one complete `GET` request. The reference
-  `JA4L-C` is `32_128`, which is the bare ACK.
-- `http-empty-useragent.pcap` sends the request line, the header and the blank
-  line in three packets. The reference `JA4L-C` is `177863_64`, which is the
-  request line.
-
-`ja4plus` reads the request line and the blank line that ends the header block.
+The QUIC point `C` follows the Zeek package, which keeps the last server Handshake packet
+before point `D` (`zeek/scripts/fingerprints/ja4l/main.zeek:238-256`). The dissector keeps
+the first one, and its own comment reads "keep updating" at `packet-ja4.c:1452-1456`.
+`tls3.pcapng` stream 21 separates the two readings: the dissector writes `90_128_quic`, and
+the last-packet reading gives 119 microseconds, which `ja4plus` truncates to `59_128_quic`
+and the Zeek package rounds to `60_128_q`.
 
 ### The address layer of a tunneled capture
 
@@ -1317,6 +1359,24 @@ Verified against: https://github.com/FoxIO-LLC/ja4/blob/main/technical_details/J
 
 ---
 
+### The dissector repeats a JA4SSH value on each FIN+ACK packet
+
+#827 read the 12 per-packet entries that the dissector at `aaf2113` holds on `ssh-r.pcap`,
+`gre-sample.pcap`, `sshv1.pcap` and `v6.pcap`. The dissector writes a value on every FIN+ACK
+packet of a port 22 connection (`wireshark/source/packet-ja4.c:1426-1430`) and resets no
+counter. The Zeek package writes once, at `connection_state_remove`
+(`zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105`). `ja4plus` writes once.
+
+Under the standing rule of 2026-12-01, the register records all 16 #827 entries as declines
+that cite the Zeek package. The maintainer ruled option (a) for the two `JA4SSH.1` entries of
+`sshv1.pcap` and `v6.pcap`: Zeek counts all 25 server segments
+(`main.zeek:75-91`), and the dissector counts the 21 that tshark labels. The register key
+count holds at 454, equal to the 454 xfailed cases. No fingerprint moves.
+
+Measurement: a scapy replay of the Zeek counting rule (every payload segment, and every bare
+ACK, per direction) gives `c20s20_c18s25` and the ACK fields `c11s2` for both SSH 1 captures. It is a replay and not a
+Zeek run, because this project holds no Zeek build.
+
 ## JA4X - X.509 Certificates
 
 ### The raw form is the preimage of the fingerprint
@@ -1569,16 +1629,15 @@ and of part d. `tests/foxio_vectors/wireshark_expected/http1-with-cookies.pcapng
 holds `ja4.ja4h_r` and `ja4.ja4h`, and the three fields of the first hash to the last three
 parts of the second.
 
-**A request that carries no cookie ends after the header names and one underscore, in both
-forms.** The Wireshark dissector writes two trailing underscores for that request.
-`Crank-Git/ja4plus-go#285` holds that reference split, and the maintainer rules it.
+**A request that carries no cookie ends after the header names and two underscores, in
+both forms.** The Wireshark dissector writes them, and #823 adopted that form.
 
 The form is `<part a>_<header names>_<cookie names>_<cookie pairs>`. A request that
-carries no cookie ends after the header names and one underscore, as
-`http1.pcapng.json` writes it:
+carries no cookie ends after the header names and two underscores. `http1.pcapng.json`
+writes one underscore, and the register records that difference:
 
 ```
-po11nn050000_Host,Accept,User-Agent,Content-Type,Content-Length_
+po11nn050000_Host,Accept,User-Agent,Content-Type,Content-Length__
 ge11cr04da00_Host,User-Agent,Accept,Accept-Language_yummy_cookie,tasty_cookie_yummy_cookie=choco,tasty_cookie=strawberry
 ```
 
@@ -1675,8 +1734,7 @@ spaces plus `HTTPX` cost 3017.9 milliseconds under a path group of `[^ \t\r\n][^
 and it costs 0.630 milliseconds under rule 4. A read of 2026-08-15 measured both.
 
 **`is_http_request` reads 8192 bytes of every TCP payload**, so one packet paid about 200
-milliseconds of processor time under the form that rule 4 replaces. `ja4l.py:406` and
-`ja4h.py:142` each call that reader.
+milliseconds of processor time under the form that rule 4 replaces. `ja4h.py:143` calls that reader. #826 removed the call of `ja4l.py`, because point `C` reads no payload.
 
 **A path that ends with a character other than a space admits one split for each such
 character.** Each split reads the run of spaces after it once, so the cost is the line

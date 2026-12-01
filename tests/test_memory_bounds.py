@@ -59,14 +59,15 @@ from ja4plus.utils.tcp_stream import TCPStreamReassembler
 # thirteen, #41 read fifteen, and #43 re-measured fifteen. #285 re-measured it after the
 # merge of #246 and reads sixteen, because `SynAckTracker.prefixes` is now a
 # `BoundedStateTable`. #215 reads seventeen, because JA4T holds a connection table of
-# its own. #772 reads eighteen, because JA4 holds the partial hellos of TCP streams. The number is a literal, so a table that a later change adds fails this file
+# its own. #772 reads eighteen, because JA4 holds the partial hellos of TCP streams. #828 reads
+# twenty, because JA4 and JA4S each hold the partial DTLS hellos. The number is a literal, so a table that a later change adds fails this file
 # rather than passing it unread.
-STATE_TABLE_COUNT = 18
+STATE_TABLE_COUNT = 20
 
-# The count of those eighteen that are a `BoundedStateTable`. The other three are the
+# The count of those twenty that are a `BoundedStateTable`. The other three are the
 # `TCPStreamReassembler` of JA4H, of JA4X and of JA4. #41 made `TCPStreamReassembler` inherit
 # `StateTable`, and each one keeps the two bounds it already held.
-BOUNDED_TABLE_COUNT = 15
+BOUNDED_TABLE_COUNT = 17
 STREAM_TABLE_COUNT = 3
 
 # The entry count each table holds while a case floods the processor. A small bound
@@ -218,8 +219,7 @@ def connection_traffic(index, second):
     Returns:
         A list of six packets: a SYN, a SYN-ACK, one SSH record, one HTTP request, one
         TLS record and one QUIC Initial packet. The list carries no final ACK, because
-        the case seeds a state table rather than completing a handshake. Call
-        `handshake` for the three packets JA4L reads as one connection.
+        the case seeds a state table rather than completing a handshake.
     """
     client = f"10.{(index >> 16) & 0xFF}.{(index >> 8) & 0xFF}.{index & 0xFF}"
     port = 20000 + (index % 40000)
@@ -465,7 +465,7 @@ def shipped_flood():
 class TestTheProcessorHoldsNoUnboundedStateTable:
     """Every mapping that survives across packets states both bounds."""
 
-    def test_a_walk_of_the_processor_finds_fifteen_bounded_state_tables(self):
+    def test_a_walk_of_the_processor_finds_seventeen_bounded_state_tables(self):
         tables = walk_tables(Processor())
         assert len(tables) == BOUNDED_TABLE_COUNT, sorted(tables)
 
@@ -981,13 +981,41 @@ class TestTheStructuresThatHoldNoBound:
     bound". Goal 3 owns the list, and this case records the reading until then.
     """
 
+    @staticmethod
+    def ja4l_flood(processor, connections):
+        """Feed one processor `connections` TCP connections that each reach point `F`.
+
+        JA4L writes a value on the client packet that fills point `F`, so each connection
+        sends a handshake and one application exchange.
+        """
+        for index in range(connections):
+            client = f"10.1.{(index >> 8) & 0xFF}.{index & 0xFF}"
+            port = 20000 + index
+            start = 1000.0 + index * 0.1
+            steps = (
+                (client, port, "10.9.9.9", 8443, "S", 100, 0, None, 0.000),
+                ("10.9.9.9", 8443, client, port, "SA", 500, 101, None, 0.001),
+                (client, port, "10.9.9.9", 8443, "A", 101, 501, None, 0.002),
+                (client, port, "10.9.9.9", 8443, "PA", 101, 501, b"ab", 0.003),
+                ("10.9.9.9", 8443, client, port, "PA", 501, 103, b"cd", 0.004),
+                (client, port, "10.9.9.9", 8443, "PA", 103, 503, b"ef", 0.005),
+            )
+            for src, sport, dst, dport, flags, seq, ack, payload, offset in steps:
+                packet = IP(src=src, dst=dst, ttl=64) / TCP(
+                    sport=sport, dport=dport, flags=flags, seq=seq, ack=ack
+                )
+                if payload is not None:
+                    packet = packet / Raw(load=payload)
+                packet.time = start + offset
+                processor.process_packet(packet)
+
     def test_the_value_list_of_a_fingerprinter_grows_without_a_limit(self):
         processor = Processor()
-        flood(processor, first_index=0, connections=60)
+        self.ja4l_flood(processor, connections=60)
         short = len(processor.fingerprinters["ja4l"].fingerprints)
 
         processor = Processor()
-        flood(processor, first_index=0, connections=120)
+        self.ja4l_flood(processor, connections=120)
         long = len(processor.fingerprinters["ja4l"].fingerprints)
 
         assert short > 0, "the flood produced no value, so the case measures nothing"

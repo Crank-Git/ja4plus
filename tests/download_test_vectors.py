@@ -12,12 +12,18 @@ import json
 import urllib.request
 from pathlib import Path
 
-# The upstream commit that supplies every vector except the Zeek baselines. A vector set
-# that mixes commits cannot be reproduced, so every source that exists at this commit
-# moves with it.
-FOXIO_COMMIT = "16b96d95c220762cf658f67d678cda2aac95c81e"
+# The upstream commit that supplies the captures, the dissector files and the Zeek JA4
+# baselines. A vector set that mixes commits cannot be reproduced, so every source that
+# exists at this commit moves with it. #814 moved the pin to `aaf2113`.
+FOXIO_COMMIT = "aaf2113031b76e98642355b69bf83799c3e6b9af"
 FOXIO_REPO = "https://github.com/FoxIO-LLC/ja4"
 FOXIO_RAW = f"https://raw.githubusercontent.com/FoxIO-LLC/ja4/{FOXIO_COMMIT}"
+
+# The upstream commit that supplies the FoxIO Python files and the FoxIO Rust snapshots.
+# FoxIO commit `a9fcfd21` deleted `python/` and `rust/` on 2026-11-17, so `FOXIO_COMMIT`
+# holds neither directory. The two stay as a record of this pin.
+RECORD_COMMIT = "16b96d95c220762cf658f67d678cda2aac95c81e"
+RECORD_RAW = f"https://raw.githubusercontent.com/FoxIO-LLC/ja4/{RECORD_COMMIT}"
 
 # The upstream commit that supplies the Zeek baselines. FoxIO commit `4e91886c` replaced
 # the Zeek scripts with a plugin and removed `zeek/tests/Traces/`, so `FOXIO_COMMIT` holds
@@ -32,15 +38,17 @@ EXPECTED_DIR = "python/test/testdata"
 WIRESHARK_EXPECTED_DIR = "wireshark/test/testdata"
 RUST_EXPECTED_DIR = "rust/ja4/src/snapshots"
 ZEEK_EXPECTED_DIR = "zeek/tests/Traces"
+ZEEK_BASELINE_DIR = "zeek/testing/Baseline"
+ZEEK_TRACE_DIR = "zeek/testing/traces"
 
 VECTORS_DIR = Path(__file__).parent / "foxio_vectors"
 WIRESHARK_DIR = VECTORS_DIR / "wireshark_expected"
 RUST_DIR = VECTORS_DIR / "rust_expected"
 ZEEK_DIR = VECTORS_DIR / "zeek_expected"
+ZEEK_JA4_DIR = VECTORS_DIR / "zeek_baseline"
 
-# Every capture in the upstream `pcap/` directory that has an expected-output file.
-# `dtls-udp.notest.cap` carries a `notest` marker upstream and has no expected
-# output, so it is not a vector.
+# Every capture in the upstream `pcap/` directory at `RECORD_COMMIT` that has a FoxIO
+# Python expected-output file. Each one is a capture of `FOXIO_COMMIT` too.
 CAPTURES = [
     "CVE-2018-6794.pcap",
     "badcurveball.pcap",
@@ -82,41 +90,79 @@ CAPTURES = [
     "v6.pcap",
 ]
 
-# The FoxIO Python implementation emits no JA4D and no JA4D6, so the expected-output
-# file of each DHCP capture holds an empty array. The Wireshark dissector is the only
-# FoxIO implementation that writes a reference value for the two methods.
-#
-# The 24 files after the two DHCP captures hold the 58 JA4TS values the dissector writes.
-# The FoxIO Python implementation writes no JA4TS value for any capture, so these files
-# and the Zeek baselines are the whole FoxIO reference the method reaches. #515 measured
-# the directory and committed them.
+# The captures of `pcap/` at `FOXIO_COMMIT` that no FoxIO Python file covers. #814 added
+# them.
+NEW_CAPTURES = [
+    "accecn_handshake.pcap",
+    "geneve.pcap",
+    "http-accept-language.pcap",
+]
+
+# The capture that `wireshark/test/testdata/` holds beside the dissector files, and the
+# capture that `zeek/testing/traces/` holds for the DTLS baseline. Neither one sits under
+# `pcap/` by that name: `pcap/dtls-udp.notest.cap` holds the same bytes as the second.
+DISSECTOR_CAPTURE = "ja4s-alpn.pcap"
+ZEEK_TRACE = "dtls-udp.pcap"
+
+# Every dissector file of `wireshark/test/testdata/` at `FOXIO_COMMIT`. The conformance
+# suite reads each one through `tests/wireshark_reference.py`.
 WIRESHARK_CAPTURES = [
-    "dhcp.pcapng",
-    "dhcpv6.pcap",
     "CVE-2018-6794.pcap",
+    "accecn_handshake.pcap",
     "badcurveball.pcap",
     "browsers-x509.pcapng",
     "chrome-cloudflare-quic-with-secrets.pcapng",
+    "dhcp.pcapng",
+    "dhcpv6.pcap",
+    "geneve.pcap",
     "gre-erspan-vxlan.pcap",
+    "gre-sample.pcap",
+    "http-accept-language.pcap",
     "http-empty-useragent.pcap",
     "http1-with-cookies.pcapng",
+    "http1.pcapng",
     "http2-with-cookies.pcapng",
     "https-connect.pcap",
     "https3-301-get.pcap",
     "ipv6.pcapng",
     "latest.pcapng",
+    "macos_tcp_flags.pcap",
+    "quic-tls-handshake.pcapng",
+    "quic-with-several-tls-frames.pcapng",
+    "sigalg-grease.pcapng",
+    "single-packets.pcap",
     "socks-https-example.pcap",
     "socks4-https.pcap",
     "ssh-r.pcap",
     "ssh-scp-1050.pcap",
+    "ssh.pcapng",
     "ssh2-malformed.pcap",
     "ssh2-moloch-crash.pcap",
     "ssh2.pcapng",
     "sshv1.pcap",
     "tcpdump-geneve.pcap",
     "tls-alpn-h2.pcap",
+    "tls-handshake.pcapng",
+    "tls-non-ascii-alpn.pcapng",
+    "tls-sni.pcapng",
+    "tls12.pcap",
     "tls3.pcapng",
     "v6.pcap",
+]
+
+# The dissector files that must hold a value. The dissector is the only FoxIO
+# implementation that writes a JA4D6 value, and an empty file would compare nothing. A
+# different file may hold an empty array, because the dissector writes no value for
+# `tls12.pcap`, for example.
+NON_EMPTY_WIRESHARK_CAPTURES = ("dhcp.pcapng", "dhcpv6.pcap")
+
+# The three Zeek baselines that hold a JA4 value, each with the capture it reads. The
+# maintainer ruled on 2026-12-01 that they decide the JA4 value, and
+# `tests/zeek_ja4_reference.py` reads them.
+ZEEK_JA4_BASELINES = [
+    ("tests.ja4-dtls", "dtls-udp.pcap"),
+    ("tests.ja4-tls", "tls-handshake.pcapng"),
+    ("tests.ja4-tls-grease", "sigalg-grease.pcapng"),
 ]
 
 # The FoxIO Python implementation reads no QUIC handshake, it reads no TLS on a port it
@@ -193,19 +239,29 @@ access. The section `Captures the ja4plus authors built` names the exception.
 
 Upstream repository: {repo}
 Upstream commit:     {commit}
+Record commit:       {record_commit}
+
+The upstream commit supplies every capture, every dissector file and the Zeek JA4
+baselines. FoxIO commit `a9fcfd21` deleted `python/` and `rust/` on 2026-11-17, so the
+FoxIO Python files and the FoxIO Rust snapshots come from the record commit. They stay
+as a record of that pin, and the conformance suite reads the Python files for the four
+JA4 methods alone. `docs/specs/foxio/README.md` states the order of authority.
 
 Source paths in that repository:
 
     {pcap_dir}/<capture>                  ->  tests/foxio_vectors/<capture>
-    {expected_dir}/<capture>.json  ->  tests/foxio_vectors/<capture>.json
+    {expected_dir}/<capture>.json  ->  tests/foxio_vectors/<capture>.json   (record commit)
 
-This directory holds {count} captures and {count} expected-output files.
+This directory holds {capture_count} FoxIO captures. {count} of them carry a FoxIO
+Python expected-output file. These {new_count} captures of `{pcap_dir}/` carry none:
 
-`dtls-udp.notest.cap` is present upstream but is not copied here. It carries a
-`notest` marker and has no expected-output file, so it is not a vector.
+{new_captures}
 
-The subdirectory `wireshark_expected/` holds {wireshark_count} more expected-output
-files:
+`{wireshark_dir}/{dissector_capture}` supplies `{dissector_capture}`, and
+`{zeek_trace_dir}/{zeek_trace}` supplies `{zeek_trace}`. `{pcap_dir}/dtls-udp.notest.cap`
+holds the same bytes as the second.
+
+The subdirectory `wireshark_expected/` holds {wireshark_count} dissector files:
 
     {wireshark_dir}/<capture>.json
         ->  tests/foxio_vectors/wireshark_expected/<capture>.json
@@ -214,18 +270,24 @@ for each of these captures:
 
 {wireshark_captures}
 
-The FoxIO Python implementation emits no JA4D and no JA4D6, so the two DHCP files
-under `{expected_dir}` hold an empty array. The Wireshark dissector is the only FoxIO
-implementation that writes a reference value for the two methods.
-`docs/implementation_notes.md` records the reading.
+The dissector is the reference of JA4H, JA4S, JA4X, JA4L, JA4SSH, JA4T, JA4TS and
+JA4D. `tests/wireshark_reference.py` maps each frame of a file to its stream.
 
-The 24 files after the two DHCP captures hold the 58 JA4TS values the dissector
-writes. The FoxIO Python implementation writes no JA4TS value for any capture, so
-these files and the Zeek baselines below are the whole FoxIO reference the method
-reaches. `tests/test_foxio_wireshark_ja4ts.py` compares all 58, and issue #515
-measured the directory and committed them.
+The subdirectory `zeek_baseline/` holds {zeek_ja4_count} Zeek baselines of the upstream
+commit:
 
-The subdirectory `rust_expected/` holds {rust_count} more expected-output files:
+    {zeek_baseline_dir}/<test>/output
+        ->  tests/foxio_vectors/zeek_baseline/<test>/output
+
+for each of these tests, beside the capture each one reads:
+
+{zeek_ja4_baselines}
+
+The maintainer ruled on 2026-12-01 that these baselines decide the JA4 value.
+`tests/zeek_ja4_reference.py` reads them.
+
+The subdirectory `rust_expected/` holds {rust_count} FoxIO Rust snapshots of the record
+commit:
 
     {rust_dir}/ja4__insta@<capture>.snap
         ->  tests/foxio_vectors/rust_expected/ja4__insta@<capture>.snap
@@ -234,23 +296,11 @@ for each of these captures:
 
 {rust_captures}
 
-The FoxIO Python implementation reads no QUIC handshake, it reads no TLS on a port
-it does not know, and it reads no ServerHello whose handshake record spans several
-TCP segments. The FoxIO Rust implementation reads all three, so each snapshot above
-holds a stream that `{expected_dir}/<capture>.json` omits. Issue #138 settles the
-first two gaps, issue #151 settles the third, and `tests/test_foxio_rust_parity.py`
-holds the measurement.
-
-`gre-erspan-vxlan.pcap` is here for a fourth reason. The FoxIO Python implementation
-writes no JA4T value for any capture, so its snapshot holds the one local JA4T value
-that reaches D1 of `docs/specs/foxio/JA4T.md`. The two references name that stream by
-different addresses, and issue #242 records the pair.
-
-`sigalg-grease.pcapng` is here for the same reason. Its snapshot holds the JA4T value
-of the capture, and the FoxIO Python implementation writes none. Issue #772 added it.
+`tests/test_foxio_rust_parity.py` compares them as a record of the deleted code. Issue
+#138 and issue #151 record why each snapshot was copied.
 
 The subdirectory `zeek_expected/` holds {zeek_count} btest baselines. They come from
-the commit below, because the commit above holds no `{zeek_dir}`:
+the commit below, because neither commit above holds `{zeek_dir}`:
 
     {zeek_commit}
 
@@ -261,15 +311,9 @@ for each of these baselines:
 
 {zeek_baselines}
 
-The FoxIO Zeek package is the one FoxIO implementation that publishes a JA4TS
-value, so these baselines hold the only FoxIO reference the method reaches.
-`tests/test_foxio_zeek_ja4ts.py` compares the nine values this project adopts, and
-`tests/compare_zeek_baselines.py` reads all seven files with no external checkout.
-`docs/specs/foxio/zeek.md` records which baseline is usable as a vector, and issue
-#515 committed the copies.
-
-The conformance suite reads only the top level of this directory, so no
-subdirectory adds a case to it.
+`tests/test_foxio_zeek_ja4ts.py` compares the nine JA4TS values this project adopts,
+and `tests/compare_zeek_baselines.py` reads all seven files with no external checkout.
+`docs/specs/foxio/zeek.md` records which baseline is usable as a vector.
 
 Captures the ja4plus authors built
 ----------------------------------
@@ -283,9 +327,9 @@ Python implementation writes for the capture at the commit below, which was the 
 this directory when #141 measured it:
 
     {zeek_commit}
- The FoxIO Rust
-implementation writes the same two JA4 values. `docs/implementation_notes.md` holds
-both commands and their output.
+
+The FoxIO Rust implementation writes the same two JA4 values.
+`docs/implementation_notes.md` holds both commands and their output.
 
 This script does not write these two files, and it does not delete them.
 
@@ -347,32 +391,75 @@ def keeps_rust_snapshot(snapshot: bytes) -> bool:
     return any(line.strip().startswith(RUST_COMPARED_FIELDS) for line in snapshot.splitlines())
 
 
+def notice_text() -> str:
+    """Return the NOTICE file that describes the vector set this script writes."""
+    return NOTICE_TEMPLATE.format(
+        repo=FOXIO_REPO,
+        commit=FOXIO_COMMIT,
+        record_commit=RECORD_COMMIT,
+        pcap_dir=PCAP_DIR,
+        expected_dir=EXPECTED_DIR,
+        capture_count=len(CAPTURES) + len(NEW_CAPTURES) + 2,
+        count=len(CAPTURES),
+        new_count=len(NEW_CAPTURES),
+        new_captures="\n".join("    {}".format(name) for name in NEW_CAPTURES),
+        dissector_capture=DISSECTOR_CAPTURE,
+        zeek_trace_dir=ZEEK_TRACE_DIR,
+        zeek_trace=ZEEK_TRACE,
+        wireshark_dir=WIRESHARK_EXPECTED_DIR,
+        wireshark_count=len(WIRESHARK_CAPTURES),
+        wireshark_captures="\n".join("    {}".format(name) for name in WIRESHARK_CAPTURES),
+        zeek_ja4_count=len(ZEEK_JA4_BASELINES),
+        zeek_baseline_dir=ZEEK_BASELINE_DIR,
+        zeek_ja4_baselines="\n".join(
+            "    {}  ({})".format(name, capture) for name, capture in ZEEK_JA4_BASELINES
+        ),
+        rust_dir=RUST_EXPECTED_DIR,
+        rust_count=len(RUST_CAPTURES),
+        rust_captures="\n".join("    {}".format(name) for name in RUST_CAPTURES),
+        zeek_dir=ZEEK_EXPECTED_DIR,
+        zeek_commit=ZEEK_COMMIT,
+        zeek_count=len(ZEEK_BASELINES),
+        zeek_baselines="\n".join(
+            "    {}/{}".format(directory, log_name) for directory, log_name in ZEEK_BASELINES
+        ),
+    )
+
+
 def download() -> None:
     """Write every vector and the NOTICE file into tests/foxio_vectors.
 
     The function overwrites the files that are already present, so that the
-    directory always matches FOXIO_COMMIT exactly.
+    directory always matches FOXIO_COMMIT and RECORD_COMMIT exactly.
 
     Raises:
         urllib.error.URLError: A download failed.
         ValueError: An expected-output file is not a JSON array, or holds no value.
     """
-    VECTORS_DIR.mkdir(parents=True, exist_ok=True)
-    WIRESHARK_DIR.mkdir(parents=True, exist_ok=True)
-    RUST_DIR.mkdir(parents=True, exist_ok=True)
-    ZEEK_DIR.mkdir(parents=True, exist_ok=True)
+    for directory in (VECTORS_DIR, WIRESHARK_DIR, RUST_DIR, ZEEK_DIR, ZEEK_JA4_DIR):
+        directory.mkdir(parents=True, exist_ok=True)
 
     for capture in CAPTURES:
         print(f"{capture}")
         (VECTORS_DIR / capture).write_bytes(_fetch(f"{FOXIO_RAW}/{PCAP_DIR}/{capture}"))
 
         expected_name = f"{capture}.json"
-        expected = _fetch(f"{FOXIO_RAW}/{EXPECTED_DIR}/{expected_name}")
+        expected = _fetch(f"{RECORD_RAW}/{EXPECTED_DIR}/{expected_name}")
         # A truncated download still writes a file. Parsing it here fails the
         # refresh instead of leaving a broken vector for the conformance suite.
         if not isinstance(json.loads(expected), list):
             raise ValueError(f"{expected_name} is not a JSON array")
         (VECTORS_DIR / expected_name).write_bytes(expected)
+
+    for capture in NEW_CAPTURES:
+        print(f"{capture}")
+        (VECTORS_DIR / capture).write_bytes(_fetch(f"{FOXIO_RAW}/{PCAP_DIR}/{capture}"))
+    print(f"{DISSECTOR_CAPTURE}")
+    (VECTORS_DIR / DISSECTOR_CAPTURE).write_bytes(
+        _fetch(f"{FOXIO_RAW}/{WIRESHARK_EXPECTED_DIR}/{DISSECTOR_CAPTURE}")
+    )
+    print(f"{ZEEK_TRACE}")
+    (VECTORS_DIR / ZEEK_TRACE).write_bytes(_fetch(f"{FOXIO_RAW}/{ZEEK_TRACE_DIR}/{ZEEK_TRACE}"))
 
     for capture in WIRESHARK_CAPTURES:
         expected_name = f"{capture}.json"
@@ -381,16 +468,25 @@ def download() -> None:
         entries = json.loads(expected)
         if not isinstance(entries, list):
             raise ValueError(f"{expected_name} is not a JSON array")
-        # An empty file compares no value, and the JA4D reference test would then
+        # An empty DHCP file compares no value, and the JA4D reference test would then
         # report a pass on nothing. That is the defect #109 closes.
-        if not entries:
+        if not entries and capture in NON_EMPTY_WIRESHARK_CAPTURES:
             raise ValueError(f"wireshark_expected/{expected_name} is an empty array")
         (WIRESHARK_DIR / expected_name).write_bytes(expected)
+
+    for name, _ in ZEEK_JA4_BASELINES:
+        print(f"zeek_baseline/{name}/output")
+        baseline = _fetch(f"{FOXIO_RAW}/{ZEEK_BASELINE_DIR}/{name}/output")
+        # A baseline that holds the btest header alone compares no value.
+        if not any(line and not line.startswith(b"#") for line in baseline.splitlines()):
+            raise ValueError(f"zeek_baseline/{name}/output holds no value")
+        (ZEEK_JA4_DIR / name).mkdir(parents=True, exist_ok=True)
+        (ZEEK_JA4_DIR / name / "output").write_bytes(baseline)
 
     for capture in RUST_CAPTURES:
         snapshot_name = RUST_SNAPSHOT_NAME.format(capture=capture)
         print(f"rust_expected/{snapshot_name}")
-        snapshot = _fetch(f"{FOXIO_RAW}/{RUST_EXPECTED_DIR}/{snapshot_name}")
+        snapshot = _fetch(f"{RECORD_RAW}/{RUST_EXPECTED_DIR}/{snapshot_name}")
         if not keeps_rust_snapshot(snapshot):
             raise ValueError(f"rust_expected/{snapshot_name} holds no fingerprint value")
         (RUST_DIR / snapshot_name).write_bytes(snapshot)
@@ -409,29 +505,10 @@ def download() -> None:
         (ZEEK_DIR / directory).mkdir(parents=True, exist_ok=True)
         (ZEEK_DIR / directory / log_name).write_bytes(baseline)
 
-    (VECTORS_DIR / "NOTICE").write_text(
-        NOTICE_TEMPLATE.format(
-            repo=FOXIO_REPO,
-            commit=FOXIO_COMMIT,
-            pcap_dir=PCAP_DIR,
-            expected_dir=EXPECTED_DIR,
-            wireshark_dir=WIRESHARK_EXPECTED_DIR,
-            wireshark_count=len(WIRESHARK_CAPTURES),
-            wireshark_captures="\n".join("    {}".format(name) for name in WIRESHARK_CAPTURES),
-            rust_dir=RUST_EXPECTED_DIR,
-            count=len(CAPTURES),
-            rust_count=len(RUST_CAPTURES),
-            rust_captures="\n".join("    {}".format(name) for name in RUST_CAPTURES),
-            zeek_dir=ZEEK_EXPECTED_DIR,
-            zeek_commit=ZEEK_COMMIT,
-            zeek_count=len(ZEEK_BASELINES),
-            zeek_baselines="\n".join(
-                "    {}/{}".format(directory, log_name) for directory, log_name in ZEEK_BASELINES
-            ),
-        )
-    )
-    print(f"{len(CAPTURES)} vectors written to {VECTORS_DIR}")
-    print(f"{len(WIRESHARK_CAPTURES)} expected-output files written to {WIRESHARK_DIR}")
+    (VECTORS_DIR / "NOTICE").write_text(notice_text())
+    print(f"{len(CAPTURES) + len(NEW_CAPTURES) + 2} captures written to {VECTORS_DIR}")
+    print(f"{len(WIRESHARK_CAPTURES)} dissector files written to {WIRESHARK_DIR}")
+    print(f"{len(ZEEK_JA4_BASELINES)} Zeek JA4 baselines written to {ZEEK_JA4_DIR}")
     print(f"{len(RUST_CAPTURES)} expected-output files written to {RUST_DIR}")
     print(f"{len(ZEEK_BASELINES)} baselines written to {ZEEK_DIR}")
 
