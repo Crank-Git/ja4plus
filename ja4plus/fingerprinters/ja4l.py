@@ -712,13 +712,14 @@ def _ja4l_values(packet: Packet, conn: dict[str, Any] | None = None) -> list[str
     if not conn:
         return []
 
-    from ja4plus.utils.packet_utils import get_ip_layer, get_ttl
+    from ja4plus.utils.packet_utils import get_ip_layer
     from ja4plus.utils.tunnels import innermost_layer
 
     # The measurement points belong to the two inner endpoints. A mirror carries both
     # directions of one session under one outer address pair, so the outer address
-    # names no endpoint there. The TTL still comes from the outer layer, because the
-    # reference reports that value.
+    # names no endpoint there. The TTL comes from the same inner layer. FoxIO commit
+    # b59250b8 moved the Zeek reference to the inner header, because the outer header
+    # carries the TTL of the tunnel and not the TTL of the endpoint (#813).
     ip_layer = innermost_layer(packet, (IP, IPv6)) or get_ip_layer(packet)
     if ip_layer is None:
         return []
@@ -728,9 +729,7 @@ def _ja4l_values(packet: Packet, conn: dict[str, Any] | None = None) -> list[str
         conn.setdefault("ttls", {})
         conn.setdefault("isns", {})
 
-        ttl = get_ttl(packet)
-        if ttl is None:
-            return []
+        ttl = ip_layer.hlim if isinstance(ip_layer, IPv6) else ip_layer.ttl
 
         now = _packet_microseconds(packet)
 

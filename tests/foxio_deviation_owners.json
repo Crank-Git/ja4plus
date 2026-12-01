@@ -90,6 +90,11 @@
       "state": "open",
       "title": "Write the FoxIO hex form of a non-alphanumeric ALPN end"
     },
+    "813": {
+      "epic": false,
+      "state": "open",
+      "title": "Read the JA4L TTL from the inner header of a tunnel"
+    },
     "96": {
       "epic": false,
       "state": "closed",
