@@ -6,6 +6,24 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **The conformance suite reads the FoxIO Wireshark dissector at the pin `aaf2113`** (#814,
+  #824, #829). Round
+  273. **The maintainer ruled on 2026-11-30 that the FoxIO specification text decides first,
+  the Wireshark dissector second and the Zeek package third**, because FoxIO commit
+  `a9fcfd21` deleted the Python and Rust implementations. The dissector expected files state
+  one value for each frame, so `tests/wireshark_reference.py` maps each frame to its stream.
+  The dissector files hold no JA4 value, so the Zeek baselines decide JA4, and the frozen
+  value of the pin `16b96d95` stays as a record where no baseline holds one. **The maintainer
+  ruled five questions on 2026-12-01.** JA4H reads HTTP over TCP alone (#824). JA4T reads the
+  first SYN of a connection (#829). #214 and #622 stand and cite the Zeek package. Where the
+  dissector and the Zeek package disagree and the Zeek package agrees with `ja4plus`,
+  `ja4plus` keeps its value and the register records a decline. **No file under `ja4plus/`
+  changed and no fingerprint value moved.** The register holds 608 keys where it held 155.
+  #823, #825, #826, #827 and #828 own 294 entries that a later repair moves, and #830 reads
+  six rulings the audit did not measure. The conformance suite reports 1684 passed, 145
+  skipped and 155 xfailed before this round, and 1877 passed, 279 skipped and 608 xfailed
+  after it.
+
 - **JA4, JA4S, JA4H and JA4L follow the FoxIO changes between `16b96d95` and `aaf21130`**
   (#811, #812, #813). Round
   272. **The maintainer ruled on 2026-11-30 that JA4 and JA4S write the hex form of the
