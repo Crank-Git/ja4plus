@@ -13,7 +13,15 @@ from typing import Any
 
 from scapy.all import UDP, Packet
 
-from ja4plus.utils.tls_utils import extract_tls_info, is_grease_value
+from ja4plus.utils.tls_utils import (
+    DTLS_CLIENT_HELLO,
+    add_dtls_fragment,
+    drop_dtls_fragments,
+    dtls_fragment_table,
+    dtls_hello_fragments,
+    extract_tls_info,
+    is_grease_value,
+)
 from ja4plus.utils.packet_utils import packet_endpoints
 from ja4plus.utils.state_table import BoundedStateTable
 from ja4plus.utils.tunnels import innermost_layer
@@ -359,6 +367,8 @@ class JA4Fingerprinter(BaseFingerprinter):
         self._quic_fragments = quic_fragment_table()
         self._quic_dcid_to_tuple = quic_fragment_table()
         self._tcp_hellos = tcp_hello_table()
+        # Incomplete DTLS ClientHello messages, keyed by connection and message number.
+        self._dtls_fragments = dtls_fragment_table()
 
     def process_packet(self, packet: Packet) -> str | None:
         """Process a packet and extract JA4 fingerprint if applicable.
@@ -370,7 +380,11 @@ class JA4Fingerprinter(BaseFingerprinter):
         with self._lock:
             tls_info = extract_tls_info(packet)
             if not tls_info:
-                tls_info = self._try_quic_multi_packet(packet) or self._try_tcp_segments(packet)
+                tls_info = (
+                    self._try_quic_multi_packet(packet)
+                    or self._try_dtls_fragments(packet)
+                    or self._try_tcp_segments(packet)
+                )
             if not tls_info:
                 return None
 
@@ -442,6 +456,39 @@ class JA4Fingerprinter(BaseFingerprinter):
             # ClientHello is complete — release the buffer.
             self._drop_quic_fragments(dcid_key)
         return tls_info
+
+    def _try_dtls_fragments(self, packet: Packet) -> dict[str, Any] | None:
+        """Collect DTLS ClientHello fragments, and return the hello the packet completes.
+
+        A hello that the sender splits across records or datagrams reaches no single
+        datagram whole. Each fragment waits in a bounded table until the message is
+        complete.
+
+        Args:
+            packet: The packet the caller processes.
+
+        Returns:
+            The parsed ClientHello fields on the fragment that completes the hello.
+            Returns None on every other packet.
+        """
+        udp = innermost_layer(packet, (UDP,))
+        if udp is None:
+            return None
+        fragments = [
+            f for f in dtls_hello_fragments(bytes(udp.payload)) if f.msg_type == DTLS_CLIENT_HELLO
+        ]
+        if not fragments:
+            return None
+
+        # The packet clock drives the age pass, as the QUIC path does.
+        self._dtls_fragments.on_packet(packet_seconds(packet))
+        endpoints = packet_endpoints(packet)
+        connection = f"{endpoints['src']}:{endpoints['srcport']}-{endpoints['dst']}:{endpoints['dstport']}"
+        for fragment in fragments:
+            tls_info = add_dtls_fragment(self._dtls_fragments, connection, fragment)
+            if tls_info is not None:
+                return tls_info
+        return None
 
     def _drop_quic_fragments(self, dcid_key: str) -> None:
         """Drop every table entry one connection holds."""
@@ -534,11 +581,12 @@ class JA4Fingerprinter(BaseFingerprinter):
             self._quic_fragments = quic_fragment_table()
             self._quic_dcid_to_tuple = quic_fragment_table()
             self._tcp_hellos = tcp_hello_table()
+            self._dtls_fragments = dtls_fragment_table()
 
     def cleanup_connection(
         self, src_ip: str, src_port: int, dst_ip: str, dst_port: int, proto: str
     ) -> None:
-        """Drop the QUIC CRYPTO fragments and the partial TCP ClientHello of the 5-tuple."""
+        """Drop the QUIC, TCP and DTLS partial ClientHello state of the 5-tuple."""
         with self._lock:
             tuple_key = f"{src_ip}:{src_port}-{dst_ip}:{dst_port}"
             rev_key = f"{dst_ip}:{dst_port}-{src_ip}:{src_port}"
@@ -547,6 +595,8 @@ class JA4Fingerprinter(BaseFingerprinter):
                     self._drop_quic_fragments(dcid_key)
             self._tcp_hellos.remove_stream(tuple_key)
             self._tcp_hellos.remove_stream(rev_key)
+            drop_dtls_fragments(self._dtls_fragments, tuple_key)
+            drop_dtls_fragments(self._dtls_fragments, rev_key)
 
     def get_raw_fingerprint(self, packet: Packet, original_order: bool = False) -> str | None:
         """

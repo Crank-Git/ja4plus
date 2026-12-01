@@ -177,7 +177,7 @@ def test_a_hello_ignores_a_grease_value_of_supported_versions():
 
 
 def test_a_server_hello_with_supported_versions_reads_the_selected_value():
-    body = hello_body(version=0xFEFD, extensions=supported_versions(0xFEFC), server=True)
+    body = hello_body(version=0xFEFD, extensions=extension(0x002B, b"\xfe\xfc"), server=True)
     assert ja4s_values(message(SERVER_HELLO, body))[0].startswith("dd3")
 
 
@@ -318,7 +318,7 @@ def test_the_fragment_table_holds_no_more_than_its_entry_bound():
             fragment(CLIENT_HELLO, body, 0, 10), sport=10000 + index, time=1.0 + index * 0.001
         )
         fingerprinter.process_packet(packet)
-    assert len(fingerprinter._dtls_fragments) <= 1000
+    assert len(fingerprinter._dtls_fragments) <= 256
 
 
 def test_the_fragment_table_drops_a_message_that_stays_incomplete():

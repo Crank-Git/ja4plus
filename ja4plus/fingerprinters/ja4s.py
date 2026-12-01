@@ -13,7 +13,17 @@ from typing import Any
 
 from scapy.all import IP, IPv6, UDP, Packet
 
-from ja4plus.utils.tls_utils import extract_tls_info, is_grease_value, parse_tls_handshake
+from ja4plus.utils.tls_utils import (
+    DTLS_SERVER_HELLO,
+    add_dtls_fragment,
+    drop_dtls_fragments,
+    dtls_fragment_table,
+    dtls_hello_fragments,
+    extract_tls_info,
+    is_grease_value,
+    parse_tls_handshake,
+)
+from ja4plus.utils.packet_utils import packet_seconds
 from ja4plus.utils.quic_utils import (
     QUIC_INITIAL,
     collect_crypto_fragments,
@@ -61,6 +71,8 @@ class JA4SFingerprinter(BaseFingerprinter):
         # Section 12.2 lets a server split the ServerHello across two Initial packets,
         # and neither packet then holds the whole message.
         self._quic_server_crypto = quic_fragment_table()
+        # Incomplete DTLS ServerHello messages, keyed by connection and message number.
+        self._dtls_fragments = dtls_fragment_table()
         self.last_raw: str | None = None
         self.last_raw_original_order: str | None = None
         self.last_fingerprint_original_order: str | None = None
@@ -93,7 +105,7 @@ class JA4SFingerprinter(BaseFingerprinter):
             # TCP/TLS path
             from ja4plus.utils.tls_utils import extract_tls_info as _extract
 
-            tls_info = _extract(packet)
+            tls_info = _extract(packet) or self._try_dtls_fragments(packet)
             if not tls_info or tls_info.get("handshake_type") != "server_hello":
                 return None
             fingerprint = _generate_ja4s_from_tls_info(tls_info)
@@ -172,6 +184,34 @@ class JA4SFingerprinter(BaseFingerprinter):
         self._record(fingerprint, tls_info, packet)
         return fingerprint
 
+    def _try_dtls_fragments(self, packet: Packet) -> dict[str, Any] | None:
+        """Collect DTLS ServerHello fragments, and return the hello the packet completes.
+
+        Args:
+            packet: The packet the caller processes.
+
+        Returns:
+            The parsed ServerHello fields on the fragment that completes the hello.
+            Returns None on every other packet.
+        """
+        udp = innermost_layer(packet, (UDP,))
+        if udp is None:
+            return None
+        fragments = [
+            f for f in dtls_hello_fragments(bytes(udp.payload)) if f.msg_type == DTLS_SERVER_HELLO
+        ]
+        if not fragments:
+            return None
+
+        self._dtls_fragments.on_packet(packet_seconds(packet))
+        endpoints = packet_endpoints(packet)
+        connection = f"{endpoints['src']}:{endpoints['srcport']}-{endpoints['dst']}:{endpoints['dstport']}"
+        for fragment in fragments:
+            tls_info = add_dtls_fragment(self._dtls_fragments, connection, fragment)
+            if tls_info is not None:
+                return tls_info
+        return None
+
     def _drop_quic_server_crypto(self, connection_key: str) -> None:
         """Drop the fragment table entry one connection holds."""
         self._quic_server_crypto.pop(connection_key, None)
@@ -208,6 +248,8 @@ class JA4SFingerprinter(BaseFingerprinter):
             self._quic_dcids.pop(rev, None)
             self._drop_quic_server_crypto(fwd)
             self._drop_quic_server_crypto(rev)
+            drop_dtls_fragments(self._dtls_fragments, fwd)
+            drop_dtls_fragments(self._dtls_fragments, rev)
 
     def reset(self) -> None:
         """Reset all state."""
@@ -215,6 +257,7 @@ class JA4SFingerprinter(BaseFingerprinter):
             super().reset()
             self._quic_dcids = BoundedStateTable()
             self._quic_server_crypto = quic_fragment_table()
+            self._dtls_fragments = dtls_fragment_table()
             self.last_raw = None
             self.last_raw_original_order = None
             self.last_fingerprint_original_order = None
