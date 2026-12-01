@@ -601,6 +601,19 @@ def test_the_produced_occurrence_keys_equal_the_reference(pcap_path, method):
         label_of,
     )
 
+    # A capture that only a Zeek baseline reads holds no stream key. The baseline names no
+    # connection, so the comparison reads the count of values and never the key. #828 adds
+    # the first such case, `dtls-udp.pcap`.
+    zeek_count = _zeek_value_count(pcap_path.name, method)
+    if not expected_keys and zeek_count:
+        if len(produced_keys) != zeek_count:
+            pytest.fail(
+                "{} {}: the Zeek baseline holds {} value(s), and ja4plus produces {}".format(
+                    pcap_path.name, method, zeek_count, len(produced_keys)
+                )
+            )
+        return
+
     if not expected_keys and not produced_keys:
         pytest.skip(
             "not applicable: {} holds no {} value and ja4plus produces none".format(
@@ -616,6 +629,17 @@ def test_the_produced_occurrence_keys_equal_the_reference(pcap_path, method):
                 pcap_path.name, method, len(extra), extra, len(missing), missing
             )
         )
+
+
+def _zeek_value_count(capture, method):
+    """Return how many values of one method the Zeek baselines of a capture hold."""
+    return sum(
+        1
+        for name, (baseline_capture, _) in ZEEK_BASELINES.items()
+        if baseline_capture == capture
+        for baseline_method, _ in baseline_values(name)
+        if baseline_method == method
+    )
 
 
 def _unlabelled(identity):

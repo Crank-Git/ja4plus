@@ -295,8 +295,8 @@ register holds 24 entries for them under #811.
 `tests/foxio_vectors/ja4s-alpn.pcap` is the FoxIO capture of the rule.
 `tests/test_alpn_foxio_hex_form.py` reads the 17 TLS values that
 `wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states at `aaf21130`. The
-capture holds one DTLS 1.2 ServerHello, and `ja4plus` writes no JA4S for it. #811 leaves that
-gap open.
+capture holds one DTLS 1.2 ServerHello, and `ja4plus` writes `dd201ad_002f_0b08e3dcc50f` for
+it since #828. #811 left that gap open.
 
 **Location:** `ja4plus/fingerprinters/ja4.py:57`, in `compute_alpn_value`.
 
@@ -1734,7 +1734,7 @@ spaces plus `HTTPX` cost 3017.9 milliseconds under a path group of `[^ \t\r\n][^
 and it costs 0.630 milliseconds under rule 4. A read of 2026-08-15 measured both.
 
 **`is_http_request` reads 8192 bytes of every TCP payload**, so one packet paid about 200
-milliseconds of processor time under the form that rule 4 replaces. `ja4h.py:142` calls that reader. #826 removed the call of `ja4l.py`, because point `C` reads no payload.
+milliseconds of processor time under the form that rule 4 replaces. `ja4h.py:143` calls that reader. #826 removed the call of `ja4l.py`, because point `C` reads no payload.
 
 **A path that ends with a character other than a space admits one split for each such
 character.** Each split reads the run of spaces after it once, so the cost is the line

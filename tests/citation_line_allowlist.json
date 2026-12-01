@@ -55,12 +55,6 @@
   },
   {
     "page": "JA4S.md",
-    "citation": "`ja4s.py:393`",
-    "reason": "The citation names a comment alone at the working tree. #668 measured it on 2026-08-15 and its condition read the line count alone.",
-    "issue": 709
-  },
-  {
-    "page": "JA4S.md",
     "citation": "`tests/test_foxio_rust_parity.py:72`",
     "reason": "The citation names a comment alone at the working tree. #668 measured it on 2026-08-15 and its condition read the line count alone.",
     "issue": 709
@@ -111,12 +105,6 @@
     "page": "deleted-text-specifications.md",
     "citation": "`ja4l.py:60`",
     "reason": "The citation names a comment alone at the working tree. #668 measured it on 2026-08-15 and its condition read the line count alone.",
-    "issue": 709
-  },
-  {
-    "page": "deleted-text-specifications.md",
-    "citation": "`ja4s.py:306`",
-    "reason": "The citation names a blank line at the working tree. #668 measured it on 2026-08-15 and its condition read the line count alone.",
     "issue": 709
   }
 ]

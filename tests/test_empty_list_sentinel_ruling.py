@@ -69,7 +69,7 @@ MEASURED_SENTINEL_FILES = {
 SENTINEL_LINES = (
     ("ja4plus/fingerprinters/ja4.py", 180, 'cipher_hash = "000000000000"'),
     ("ja4plus/fingerprinters/ja4.py", 209, 'ext_hash = "000000000000"'),
-    ("ja4plus/fingerprinters/ja4s.py", 303, 'extensions_hash = "000000000000"'),
+    ("ja4plus/fingerprinters/ja4s.py", 308, 'extensions_hash = "000000000000"'),
 )
 
 # Each line of `ja4plus` that hashes an empty list. The row states this contrast, so a
@@ -82,7 +82,7 @@ HASHING_LINES = (
     ),
     (
         "ja4plus/fingerprinters/ja4h.py",
-        552,
+        553,
         "part_b = hashlib.sha256(headers_str.encode()).hexdigest()[:12]",
     ),
 )
@@ -308,8 +308,8 @@ def test_the_register_states_the_two_citations_this_round_moved() -> None:
     for citation in (
         "`wireshark/source/packet-ja4.c:640`",
         "`wireshark/source/packet-ja4.c:629-630`",
-        "`ja4plus/fingerprinters/ja4h.py:483`",
-        "`ja4plus/fingerprinters/ja4h.py:534`",
+        "`ja4plus/fingerprinters/ja4h.py:484`",
+        "`ja4plus/fingerprinters/ja4h.py:535`",
     ):
         assert citation in row, f"the row names no {citation}"
 

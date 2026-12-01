@@ -37,6 +37,12 @@ Part a holds ten characters. `ja4plus/fingerprinters/ja4.py:318` builds it, and
 | Cipher hash | 12 | The hash of the sorted cipher list. |
 | Extension hash | 12 | The hash of the sorted extension list, with the signature algorithms appended. The reader drops every GREASE value from the signature algorithms and keeps their wire order. |
 
+**Known limitation of the DTLS version.** DTLS numbers its versions downward, so a client that
+offers DTLS 1.3 and 1.2 writes `d2`, and `d3` appears only where a client offers 1.3 alone.
+`ja4plus` keeps that reading so its value equals every FoxIO tool and the Go port. The
+maintainer ruled it on 2026-12-01:
+https://github.com/Crank-Git/ja4plus/issues/828#issuecomment-7323464679
+
 ## The hash rule
 
 The fingerprinter joins the list with a comma, writes each value as four lowercase
