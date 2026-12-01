@@ -1354,6 +1354,24 @@ Verified against: https://github.com/FoxIO-LLC/ja4/blob/main/technical_details/J
 
 ---
 
+### The dissector repeats a JA4SSH value on each FIN+ACK packet
+
+#827 read the 12 per-packet entries that the dissector at `aaf2113` holds on `ssh-r.pcap`,
+`gre-sample.pcap`, `sshv1.pcap` and `v6.pcap`. The dissector writes a value on every FIN+ACK
+packet of a port 22 connection (`wireshark/source/packet-ja4.c:1426-1430`) and resets no
+counter. The Zeek package writes once, at `connection_state_remove`
+(`zeek/scripts/fingerprints/ja4ssh/main.zeek:98-105`). `ja4plus` writes once.
+
+Under the standing rule of 2026-12-01, the register records all 16 #827 entries as declines
+that cite the Zeek package. The maintainer ruled option (a) for the two `JA4SSH.1` entries of
+`sshv1.pcap` and `v6.pcap`: Zeek counts all 25 server segments
+(`main.zeek:75-91`), and the dissector counts the 21 that tshark labels. The register key
+count holds at 454, equal to the 454 xfailed cases. No fingerprint moves.
+
+Measurement: a scapy replay of the Zeek counting rule (every payload segment, and every bare
+ACK, per direction) gives `c20s20_c18s25` and the ACK fields `c11s2` for both SSH 1 captures. It is a replay and not a
+Zeek run, because this project holds no Zeek build.
+
 ## JA4X - X.509 Certificates
 
 ### The raw form is the preimage of the fingerprint
