@@ -23,30 +23,6 @@
     "decided": true,
     "capability": false
   },
-  "CVE-2018-6794.pcap/JA4L-C": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #272 against the FoxIO Python file, and that reading no longer explains the failure. The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "CVE-2018-6794.pcap/JA4L-S": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #272 against the FoxIO Python file, and that reading no longer explains the failure. The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "accecn_handshake.pcap/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "accecn_handshake.pcap/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "accecn_handshake.pcap/w0:16433/JA4H_r.1": {
     "issue": 823,
     "cause": "The dissector ends the raw JA4H value in `__` where ja4plus writes `_`. `wireshark/source/packet-ja4.c` writes an empty cookie part as an empty string, so a request with no cookie ends in two separators. Crank-Git/ja4plus-go#887 measured the same difference in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #823 owns it.",
@@ -407,18 +383,6 @@
     "decided": true,
     "capability": false
   },
-  "geneve.pcap/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "geneve.pcap/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "gre-erspan-vxlan.pcap/0:65174/JA4H_r.1": {
     "issue": 823,
     "cause": "The dissector ends the raw JA4H value in `__` where ja4plus writes `_`. `wireshark/source/packet-ja4.c` writes an empty cookie part as an empty string, so a request with no cookie ends in two separators. Crank-Git/ja4plus-go#887 measured the same difference in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #823 owns it.",
@@ -428,18 +392,6 @@
   "gre-erspan-vxlan.pcap/0:65174/JA4H_ro.1": {
     "issue": 823,
     "cause": "The dissector ends the raw JA4H value in `__` where ja4plus writes `_`. `wireshark/source/packet-ja4.c` writes an empty cookie part as an empty string, so a request with no cookie ends in two separators. Crank-Git/ja4plus-go#887 measured the same difference in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #823 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "gre-erspan-vxlan.pcap/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "gre-erspan-vxlan.pcap/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -569,33 +521,9 @@
     "decided": true,
     "capability": false
   },
-  "http-empty-useragent.pcap/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "http-empty-useragent.pcap/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "http1-with-cookies.pcapng/0:61256/JA4H_ro.1": {
     "issue": 823,
     "cause": "The dissector writes `ge11cr04da00_Host,User-Agent,Accept,Accept-Language_yummy_cookie,tasty_cookie_yummy_cookie=choco,tasty_cookie=strawberry,` on frame 5, and ja4plus writes `ge11cr04da00_Host,User-Agent,Accept,Accept-Language_yummy_cookie,tasty_cookie_yummy_cookie=choco,tasty_cookie=strawberry` at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #823 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "http1-with-cookies.pcapng/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "http1-with-cookies.pcapng/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -1661,18 +1589,6 @@
     "decided": true,
     "capability": false
   },
-  "ipv6.pcapng/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ipv6.pcapng/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "latest.pcapng/10:52941/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `61_128_1680` on frame 199, and ja4plus writes `487_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
@@ -1892,18 +1808,6 @@
   "socks-https-example.pcap/4:53556/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `15_64_318` on frame 68, and ja4plus writes `26_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "socks4-https.pcap/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "socks4-https.pcap/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -3033,18 +2937,6 @@
     "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
     "issue": 214,
-    "capability": false
-  },
-  "tls-alpn-h2.pcap/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls-alpn-h2.pcap/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
     "capability": false
   },
   "tls-handshake.pcapng/JA4": {
