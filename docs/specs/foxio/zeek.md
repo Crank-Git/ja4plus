@@ -80,8 +80,11 @@ with the path to a `FoxIO-LLC/ja4` checkout at the pinned commit.
 python tests/compare_zeek_baselines.py <path-to-FoxIO-ja4-checkout>
 ```
 
-**The current reading is 98 rows, of which 63 match and 35 differ.** #327 ran the script
-on 2026-08-08 against a checkout at the pinned commit, and it read those counts.
+**The current reading is 98 rows, of which 66 match and 32 differ.** #825 moved the counts
+on 2026-12-01. #327 ran the script on 2026-08-08 against a checkout at the pinned commit,
+and it read 63 matches and 35 differences. The third part of a TCP JA4L value and a TCP
+JA4LS value now agrees with the Zeek package on a TLS connection, and that agreement
+turned three differing rows into matching rows.
 
 **Every count this page states for this comparison rests on the run of #327.** The table
 below names the round that records each run, so a reader can tell a current count from a
@@ -92,6 +95,7 @@ stale one. A count of this comparison that names no round is a stale count.
 | The first run, on #198 | 98 | 62 | 36 | 52 |
 | The re-run of #324 | 98 | 63 | 35 | `TBD`, the row of #324 |
 | The re-run of #327 | 98 | 63 | 35 | `TBD`, the row of #327 |
+| The re-run of #825 | 98 | 66 | 32 | The round of batch #832 |
 
 **#324 repaired the script on 2026-08-08, and the repair is why the two later runs could
 run.** #49 removed the composite `source` field the reader read, so the script raised
@@ -424,7 +428,9 @@ python tests/compare_zeek_baselines.py <path-to-FoxIO-ja4-checkout>
 counts of the whole comparison, so a count that moves fails a case that names the method
 and the connection. **The run of #515 against the committed baselines reads 98 rows, 63
 matches and 35 differences, which are the three counts the run of #327 measured against a
-checkout.** The two runs therefore agree, and the committed copy reproduces the reference.
+checkout.** The two runs therefore agreed, and the committed copy reproduced the reference.
+The run of #825 reads 66 matches and 32 differences, because the third part of a TCP value
+changed three rows.
 
 **A JA4L or JA4LS value of any Zeek baseline is not usable as a vector.** The Zeek
 rounding rule and the Zeek third part both diverge from the Python reference.

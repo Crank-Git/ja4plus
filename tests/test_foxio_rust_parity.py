@@ -404,6 +404,27 @@ def omitted_cases(capture):
     return cases
 
 
+def without_the_third_part(method, value):
+    """Return a JA4L value as the FoxIO Rust snapshot writes it.
+
+    The Rust snapshot is a record of the FoxIO pin `16b96d95`, and it writes two parts.
+    #825 gave a TCP value of ja4plus a third part, which the dissector at the pin
+    `aaf2113` writes. A TCP value therefore equals the snapshot value in its first two
+    parts. A QUIC value keeps its marker, and every other method keeps its value.
+
+    Args:
+        method: The method name, such as `JA4L-C`.
+        value: The value ja4plus produced.
+
+    Returns:
+        The value without the application latency of a TCP JA4L value.
+    """
+    parts = value.split("_")
+    if method.startswith("JA4L") and len(parts) == 3 and parts[2] != "quic":
+        return "_".join(parts[:2])
+    return value
+
+
 def handshake_cases(capture):
     """Return every omitted case of a handshake method, for one capture.
 
@@ -945,7 +966,7 @@ class TestTheRustImplementationHoldsWhatJa4plusProduces:
         contradictions = []
         for case in handshake_cases(capture):
             ours = produced.get(case.identity, {}).get(case.method, ())
-            if len(ours) == 1 and ours[0] == case.value:
+            if len(ours) == 1 and without_the_third_part(case.method, ours[0]) == case.value:
                 continue
             if not ours:
                 # ja4plus emits nothing here. That is the opposite direction, and issue
@@ -1224,8 +1245,14 @@ class TestTheJa4lValuesTheRustSnapshotHolds:
         """
         identity = stream_identity("10.11.12.13", "54723", "10.9.8.7", "8080")
         produced = index_produced(VECTORS_DIR / "https-connect.pcap").get(identity, {})
-        assert produced.get("JA4L-C") == ("45_64",)
-        assert produced.get("JA4L-S") == ("13532_57",)
+        # The Rust snapshot writes two parts, and the dissector at the pin `aaf2113`
+        # writes a third part of `66` and `31654`. The first two parts agree with Rust.
+        assert produced.get("JA4L-C") == ("45_64_66",)
+        assert produced.get("JA4L-S") == ("13532_57_31654",)
+        for case in handshake_cases("https-connect.pcap"):
+            if case.method.startswith("JA4L"):
+                [ours] = produced[case.method]
+                assert without_the_third_part(case.method, ours) == case.value
 
     def test_the_four_readings_of_the_ruled_value_hold_their_committed_forms(self):
         """The four JA4L-S readings #622 rules on each hold the value that issue records.

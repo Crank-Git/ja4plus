@@ -47,7 +47,7 @@ ZEEK_FIELDS = ["ts", "id.orig_h", "id.orig_p", "id.resp_h", "id.resp_p", "ja4d"]
 # and `docs/specs/foxio/zeek.md` records that run. A count that moves names the method and
 # the connection through the row cases below.
 COMPARED_ROWS = 98
-DIFFERING_ROWS = 35
+DIFFERING_ROWS = 32
 
 # The JA4TS reading, which #515 owns. Nine of the ten values match, and the tenth is the
 # proven `DLT_NULL` defect of the Zeek script.
