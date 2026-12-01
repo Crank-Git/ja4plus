@@ -15,8 +15,8 @@ dissector calls that function for every ALPN value of JA4 and of JA4S.
 the expected value of each ServerHello.
 
 The capture holds one DTLS 1.2 ServerHello on UDP port 4433, and FoxIO expects
-`dd201ad_002f_0b08e3dcc50f` for it. `ja4plus` writes no JA4S for a DTLS ServerHello, and
-#811 does not add that capability. The last case below records the gap.
+`dd201ad_002f_0b08e3dcc50f` for it. #811 left that value unwritten, and #828 added the DTLS
+reader. The last case below holds the value.
 """
 
 from pathlib import Path
@@ -90,8 +90,8 @@ def test_the_ja4s_values_of_the_foxio_capture_equal_the_foxio_expectation():
     assert produced[:-1] == list(CAPTURE_EXPECTED)
 
 
-def test_ja4plus_writes_no_ja4s_for_the_dtls_server_hello_of_the_capture():
-    """Out of scope for #811: FoxIO expects `dd201ad_002f_0b08e3dcc50f` for this frame."""
+def test_ja4plus_writes_the_foxio_ja4s_for_the_dtls_server_hello_of_the_capture():
+    """FoxIO expects `dd201ad_002f_0b08e3dcc50f` for the last frame, and #828 writes it."""
     fingerprinter = JA4SFingerprinter()
     produced = [fingerprinter.process_packet(packet) for packet in rdpcap(str(CAPTURE_PATH))]
-    assert produced[-1] is None
+    assert produced[-1] == "dd201ad_002f_0b08e3dcc50f"

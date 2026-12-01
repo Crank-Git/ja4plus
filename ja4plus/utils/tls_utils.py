@@ -9,7 +9,7 @@ from __future__ import annotations
 import struct
 import logging
 from collections.abc import Iterable
-from typing import Any
+from typing import Any, NamedTuple
 
 from scapy.all import Raw, UDP, Packet
 
@@ -22,8 +22,8 @@ def extract_tls_info(packet: Packet) -> dict[str, Any] | None:
     """
     Extract TLS information from a packet.
 
-    Checks for QUIC Initial packets on UDP before falling through
-    to standard TLS record parsing on TCP.
+    Checks for QUIC Initial packets on UDP, then for a DTLS hello on UDP, before falling
+    through to standard TLS record parsing on TCP.
 
     Args:
         packet: A network packet
@@ -48,7 +48,7 @@ def extract_tls_info(packet: Packet) -> dict[str, Any] | None:
             if quic_info:
                 return quic_info
 
-        return parse_tls_handshake(raw_data)
+        return parse_hello_bytes(raw_data, UDP in packet)
     except (ValueError, TypeError, AttributeError) as e:
         logger.debug(f"Packet does not contain TLS data: {e}")
         return None
@@ -492,3 +492,334 @@ def find_tls_extension(extensions: Iterable[Any], extension_type: Any) -> Any:
         if hasattr(ext, "type") and ext.type == extension_type:
             return ext
     return None
+
+
+# The DTLS reader stands at the end of the module, so every line that a document cites
+# above keeps its number. No module it imports reads this one, so the late import binds
+# no cycle.
+from ja4plus.utils.packet_utils import packet_endpoints, packet_seconds  # noqa: E402
+from ja4plus.utils.state_table import BoundedStateTable  # noqa: E402
+from ja4plus.utils.tunnels import innermost_layer  # noqa: E402
+
+# The longest DTLS hello message this reader accepts. RFC 8446 Section 5.1 limits the
+# plaintext of one TLS record to 2**14 bytes, and a hello that fits one TLS record fits
+# here too. The 24-bit length field of the packet allows 16 MiB, and a reader that
+# believed it would allocate that much for one forged fragment.
+MAX_DTLS_HELLO_BYTES = 2**14
+
+# The most fragments one hello message may take before the table drops it. A message at
+# the byte cap spans 14 fragments of 1200 bytes, so a message that needs more than 64
+# is not a hello that a sender built for a path.
+MAX_DTLS_FRAGMENTS_PER_MESSAGE = 64
+
+# The most hello messages one fingerprinter holds in pieces. One entry holds two buffers
+# of at most `MAX_DTLS_HELLO_BYTES` each, so the table holds at most 8 MiB. A sender
+# starts a new entry with one forged fragment, so the table needs this limit.
+MAX_DTLS_FRAGMENT_MESSAGES = 256
+
+# The longest an incomplete hello waits for its next fragment. The fragments of one hello
+# arrive inside one round trip, and the QUIC fragment table holds the same age.
+MAX_DTLS_FRAGMENT_AGE_SECONDS = 30
+
+DTLS_RECORD_HEADER_BYTES = 13
+DTLS_HANDSHAKE_HEADER_BYTES = 12
+DTLS_HANDSHAKE_RECORD = 0x16
+DTLS_CLIENT_HELLO = 1
+DTLS_SERVER_HELLO = 2
+
+
+class DtlsFragment(NamedTuple):
+    """One piece of a DTLS handshake message, as one record carries it.
+
+    Args:
+        msg_type: The handshake type of the message.
+        message_seq: The sequence number the sender gave the message.
+        length: The length of the whole message, as the header states it.
+        offset: The offset of this piece inside the message.
+        data: The bytes of this piece.
+    """
+
+    msg_type: int
+    message_seq: int
+    length: int
+    offset: int
+    data: bytes
+
+
+def is_dtls_datagram(raw_data: bytes) -> bool:
+    """Return True when the datagram opens with a DTLS handshake record.
+
+    The two bytes are the content type `0x16` and the high byte of a DTLS version. Every
+    DTLS version number, `0xFEFF`, `0xFEFD` and `0xFEFC`, opens with `0xFE`.
+    """
+    return len(raw_data) >= 2 and raw_data[0] == DTLS_HANDSHAKE_RECORD and raw_data[1] == 0xFE
+
+
+def dtls_hello_fragments(raw_data: bytes) -> list[DtlsFragment]:
+    """Return every ClientHello and ServerHello fragment one DTLS datagram carries.
+
+    The walk follows RFC 6347 Section 4.1 and Section 4.2.2. A datagram holds one or more
+    13-byte records, and a record holds one or more handshake fragments that each open
+    with a 12-byte header. RFC 9147 Section 4 and Section 5.2 keep both layouts for the
+    plaintext records of DTLS 1.3. A record of a later epoch holds ciphertext, and the
+    walk skips it.
+
+    Every length comes from the packet. The walk bounds each read on the buffer, and it
+    stops at the first record or fragment that the buffer cannot hold. A fragment that
+    ends past the length of its message, or a message past the cap, is not returned.
+
+    Args:
+        raw_data: The payload of one UDP datagram.
+
+    Returns:
+        The fragments in wire order. The list is empty when the datagram holds none.
+    """
+    fragments: list[DtlsFragment] = []
+    if not is_dtls_datagram(raw_data):
+        return fragments
+
+    offset = 0
+    while offset + DTLS_RECORD_HEADER_BYTES <= len(raw_data):
+        content_type = raw_data[offset]
+        version_high = raw_data[offset + 1]
+        epoch = (raw_data[offset + 3] << 8) | raw_data[offset + 4]
+        record_length = (raw_data[offset + 11] << 8) | raw_data[offset + 12]
+        body_start = offset + DTLS_RECORD_HEADER_BYTES
+        body_end = body_start + record_length
+        # A record the datagram cuts, or a record that opens no DTLS version, ends the walk.
+        if body_end > len(raw_data) or version_high != 0xFE:
+            break
+
+        if content_type == DTLS_HANDSHAKE_RECORD and epoch == 0:
+            position = body_start
+            while position + DTLS_HANDSHAKE_HEADER_BYTES <= body_end:
+                msg_type = raw_data[position]
+                length = int.from_bytes(raw_data[position + 1 : position + 4], "big")
+                message_seq = (raw_data[position + 4] << 8) | raw_data[position + 5]
+                fragment_offset = int.from_bytes(raw_data[position + 6 : position + 9], "big")
+                fragment_length = int.from_bytes(raw_data[position + 9 : position + 12], "big")
+                data_start = position + DTLS_HANDSHAKE_HEADER_BYTES
+                data_end = data_start + fragment_length
+                # A fragment that the record cuts leaves no later fragment to read.
+                if data_end > body_end:
+                    break
+                if (
+                    msg_type in (DTLS_CLIENT_HELLO, DTLS_SERVER_HELLO)
+                    and 0 < fragment_length
+                    and length <= MAX_DTLS_HELLO_BYTES
+                    and fragment_offset + fragment_length <= length
+                ):
+                    fragments.append(
+                        DtlsFragment(
+                            msg_type,
+                            message_seq,
+                            length,
+                            fragment_offset,
+                            raw_data[data_start:data_end],
+                        )
+                    )
+                position = data_end
+        offset = body_end
+
+    return fragments
+
+
+def dtls_hello_info(msg_type: int, message: bytes) -> dict[str, Any] | None:
+    """Return the fields of one whole DTLS ClientHello or ServerHello, or None.
+
+    The existing TLS readers parse the hello, so this function hands them a message in
+    the TLS layout. A DTLS ClientHello holds one field that TLS does not: the cookie, a
+    one-byte length and the bytes, after the session ID (RFC 6347 Section 4.2.1). The
+    function removes the cookie first. A cookie is a field of the hello and no
+    extension, so it changes no part of a JA4 value.
+
+    Args:
+        msg_type: The handshake type, 1 for a ClientHello and 2 for a ServerHello.
+        message: The bytes of the whole message, without the 12-byte header.
+
+    Returns:
+        The same dictionary `parse_tls_handshake` returns, with `is_dtls` true. Returns
+        None when the message is no hello or the cookie field overruns the message.
+    """
+    body = message
+    if msg_type == DTLS_CLIENT_HELLO:
+        # The hello opens with the version (2) and the random (32), then the session ID.
+        if len(body) < 35:
+            return None
+        cookie_length_position = 35 + body[34]
+        if cookie_length_position >= len(body):
+            return None
+        cookie_end = cookie_length_position + 1 + body[cookie_length_position]
+        if cookie_end > len(body):
+            return None
+        body = body[:cookie_length_position] + body[cookie_end:]
+    elif msg_type != DTLS_SERVER_HELLO:
+        return None
+
+    # The synthetic record and handshake headers carry the TLS layout. The readers use
+    # no length field of them, so the zero lengths state nothing the packet did not.
+    prefix = b"\x16\x03\x03\x00\x00" + bytes([msg_type]) + b"\x00\x00\x00"
+    if msg_type == DTLS_CLIENT_HELLO:
+        info = _parse_client_hello(prefix + body)
+    else:
+        info = _parse_server_hello(prefix + body)
+    if info is None:
+        return None
+    info["is_dtls"] = True
+    return info
+
+
+def parse_dtls_handshake(raw_data: bytes) -> dict[str, Any] | None:
+    """Parse the first whole ClientHello or ServerHello of one DTLS datagram.
+
+    A hello that the sender fragments across datagrams is not whole here. The
+    fingerprinters collect those fragments in a `dtls_fragment_table`.
+
+    Args:
+        raw_data: The payload of one UDP datagram.
+
+    Returns:
+        Dictionary with the handshake information, or None.
+    """
+    for fragment in dtls_hello_fragments(raw_data):
+        if fragment.offset == 0 and len(fragment.data) == fragment.length:
+            info = dtls_hello_info(fragment.msg_type, fragment.data)
+            if info is not None:
+                return info
+    return None
+
+
+def parse_hello_bytes(raw_data: bytes, is_udp: bool) -> dict[str, Any] | None:
+    """Parse the first hello of the payload of one packet.
+
+    A DTLS record header is 13 bytes and a TLS record header is 5, so the TLS walk reads
+    the length of a DTLS record from the wrong bytes. A UDP datagram that opens like DTLS
+    therefore never reaches that walk. A TCP segment never reaches the DTLS walk.
+
+    Args:
+        raw_data: The payload of one packet.
+        is_udp: True when a UDP layer carries the payload.
+
+    Returns:
+        Dictionary with the handshake information, or None.
+    """
+    if is_udp and is_dtls_datagram(raw_data):
+        return parse_dtls_handshake(raw_data)
+    return parse_tls_handshake(raw_data)
+
+
+def dtls_fragment_table() -> BoundedStateTable:
+    """Return one bounded table for the incomplete DTLS hello messages of one fingerprinter.
+
+    The age pass runs on each packet, because the maximum age is 30 seconds and the
+    default pass of `BoundedStateTable` waits for 1000 packets.
+
+    Returns:
+        A `BoundedStateTable` that holds the two DTLS fragment limits.
+    """
+    return BoundedStateTable(
+        max_connections=MAX_DTLS_FRAGMENT_MESSAGES,
+        max_connection_age=MAX_DTLS_FRAGMENT_AGE_SECONDS,
+        eviction_interval=1,
+    )
+
+
+def add_dtls_fragment(
+    table: BoundedStateTable, connection: str, fragment: DtlsFragment
+) -> dict[str, Any] | None:
+    """Add one fragment to the table, and return the hello when the fragment completes it.
+
+    The table key holds the connection, the handshake type and the message sequence
+    number, so two messages of one connection never share an entry. RFC 6347 Section 4.2.3
+    requires a reader to accept overlapping fragment ranges. The first fragment of a byte
+    wins where fragments overlap. A fragment that states another message
+    length than the first fragment drops the entry, and so does the sixty-fifth
+    fragment of one message.
+
+    Args:
+        table: The table `dtls_fragment_table` returned.
+        connection: The text key of the connection, in the direction of the fragment.
+        fragment: The fragment from `dtls_hello_fragments`, which bounded its fields.
+
+    Returns:
+        The parsed hello on the fragment that completes the message, and None otherwise.
+    """
+    key = f"{connection}/{fragment.msg_type}/{fragment.message_seq}"
+    entry = table.get(key)
+    if entry is None:
+        entry = {
+            "length": fragment.length,
+            "data": bytearray(fragment.length),
+            "have": bytearray(fragment.length),
+            "missing": fragment.length,
+            "fragments": 0,
+        }
+        table[key] = entry
+    elif entry["length"] != fragment.length or entry["fragments"] >= MAX_DTLS_FRAGMENTS_PER_MESSAGE:
+        table.pop(key, None)
+        return None
+
+    entry["fragments"] += 1
+    start = fragment.offset
+    end = start + len(fragment.data)
+    have = entry["have"]
+    if have[start:end].count(0) == end - start:
+        entry["data"][start:end] = fragment.data
+        have[start:end] = b"\x01" * (end - start)
+        entry["missing"] -= end - start
+    else:
+        for index in range(start, end):
+            if not have[index]:
+                entry["data"][index] = fragment.data[index - start]
+                have[index] = 1
+                entry["missing"] -= 1
+
+    if entry["missing"] > 0:
+        return None
+    table.pop(key, None)
+    return dtls_hello_info(fragment.msg_type, bytes(entry["data"]))
+
+
+def collect_dtls_hello(
+    table: BoundedStateTable, packet: Packet, msg_type: int
+) -> dict[str, Any] | None:
+    """Collect the DTLS hello fragments of one packet, and return the hello it completes.
+
+    A hello that the sender splits across records or datagrams reaches no single
+    datagram whole. Each fragment waits in the bounded table until the message is
+    complete. The packet clock drives the age pass, because a capture replays faster
+    than real time.
+
+    Args:
+        table: The table `dtls_fragment_table` returned.
+        packet: The packet the caller processes.
+        msg_type: The handshake type the caller reads, 1 or 2.
+
+    Returns:
+        The parsed hello on the fragment that completes the message. Returns None on
+        every other packet, and for a packet that carries no DTLS fragment.
+    """
+    udp = innermost_layer(packet, (UDP,))
+    if udp is None:
+        return None
+    fragments = [f for f in dtls_hello_fragments(bytes(udp.payload)) if f.msg_type == msg_type]
+    if not fragments:
+        return None
+
+    table.on_packet(packet_seconds(packet))
+    endpoints = packet_endpoints(packet)
+    connection = (
+        f"{endpoints['src']}:{endpoints['srcport']}-{endpoints['dst']}:{endpoints['dstport']}"
+    )
+    for fragment in fragments:
+        info = add_dtls_fragment(table, connection, fragment)
+        if info is not None:
+            return info
+    return None
+
+
+def drop_dtls_fragments(table: BoundedStateTable, *connections: str) -> None:
+    """Drop every incomplete message of the named connection directions from the table."""
+    prefixes = tuple(f"{connection}/" for connection in connections)
+    for key in [k for k in table.keys() if k.startswith(prefixes)]:
+        table.pop(key, None)

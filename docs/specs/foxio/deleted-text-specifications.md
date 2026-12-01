@@ -450,7 +450,7 @@ the deleted `JA4S.md`, 1584 bytes, so that #201 starts from it.
 
 **One statement is superseded.** The deleted text writes the first character as
 `(q or t)`. `technical_details/JA4.md` at the pinned commit adds `d` for DTLS, and
-`ja4plus/fingerprinters/ja4s.py:276` already writes `d`. **Read the deleted `(q or t)` as
+`ja4plus/fingerprinters/ja4s.py:275` already writes `d`. **Read the deleted `(q or t)` as
 a file that predates the DTLS addition, and not as a rule that excludes `d`.** The deleted
 `JA4S.md` is dated 2023-09-25 and the DTLS support arrived in `5903cd4`.
 

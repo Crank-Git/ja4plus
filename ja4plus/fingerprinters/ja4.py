@@ -359,6 +359,8 @@ class JA4Fingerprinter(BaseFingerprinter):
         self._quic_fragments = quic_fragment_table()
         self._quic_dcid_to_tuple = quic_fragment_table()
         self._tcp_hellos = tcp_hello_table()
+        # Incomplete DTLS ClientHello messages, keyed by connection and message number.
+        self._dtls_fragments = dtls_fragment_table()
 
     def process_packet(self, packet: Packet) -> str | None:
         """Process a packet and extract JA4 fingerprint if applicable.
@@ -370,7 +372,11 @@ class JA4Fingerprinter(BaseFingerprinter):
         with self._lock:
             tls_info = extract_tls_info(packet)
             if not tls_info:
-                tls_info = self._try_quic_multi_packet(packet) or self._try_tcp_segments(packet)
+                tls_info = (
+                    self._try_quic_multi_packet(packet)
+                    or collect_dtls_hello(self._dtls_fragments, packet, DTLS_CLIENT_HELLO)
+                    or self._try_tcp_segments(packet)
+                )
             if not tls_info:
                 return None
 
@@ -534,11 +540,12 @@ class JA4Fingerprinter(BaseFingerprinter):
             self._quic_fragments = quic_fragment_table()
             self._quic_dcid_to_tuple = quic_fragment_table()
             self._tcp_hellos = tcp_hello_table()
+            self._dtls_fragments = dtls_fragment_table()
 
     def cleanup_connection(
         self, src_ip: str, src_port: int, dst_ip: str, dst_port: int, proto: str
     ) -> None:
-        """Drop the QUIC CRYPTO fragments and the partial TCP ClientHello of the 5-tuple."""
+        """Drop the QUIC, TCP and DTLS partial ClientHello state of the 5-tuple."""
         with self._lock:
             tuple_key = f"{src_ip}:{src_port}-{dst_ip}:{dst_port}"
             rev_key = f"{dst_ip}:{dst_port}-{src_ip}:{src_port}"
@@ -547,6 +554,8 @@ class JA4Fingerprinter(BaseFingerprinter):
                     self._drop_quic_fragments(dcid_key)
             self._tcp_hellos.remove_stream(tuple_key)
             self._tcp_hellos.remove_stream(rev_key)
+            drop_dtls_fragments(self._dtls_fragments, tuple_key)
+            drop_dtls_fragments(self._dtls_fragments, rev_key)
 
     def get_raw_fingerprint(self, packet: Packet, original_order: bool = False) -> str | None:
         """
@@ -573,7 +582,14 @@ from scapy.all import TCP, Raw  # noqa: E402
 
 from ja4plus.utils.packet_utils import RST_FLAG, packet_seconds  # noqa: E402
 from ja4plus.utils.tcp_stream import TCPStreamReassembler, sequence_before  # noqa: E402
-from ja4plus.utils.tls_utils import client_hello_end, parse_tls_handshake  # noqa: E402
+from ja4plus.utils.tls_utils import (  # noqa: E402
+    DTLS_CLIENT_HELLO,
+    client_hello_end,
+    collect_dtls_hello,
+    drop_dtls_fragments,
+    dtls_fragment_table,
+    parse_tls_handshake,
+)
 
 # The highest number of TCP connections whose partial ClientHello one fingerprinter
 # holds. A sender opens a new connection at the cost of one segment, so the table needs

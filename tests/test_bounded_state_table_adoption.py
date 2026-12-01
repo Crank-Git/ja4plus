@@ -412,11 +412,11 @@ def test_no_state_table_passes_its_entry_count_under_a_flood_of_connections():
                     counted += 1
                     assert len(table) <= table.max_connections, f"{name}.{attribute}"
 
-    # The processor holds ten fingerprinters and fifteen bounded tables, so the loop
+    # The processor holds ten fingerprinters and seventeen bounded tables, so the loop
     # reads every table rather than nothing. #285 added the fourteenth,
     # `SynAckTracker.prefixes`, and #215 added the fifteenth, `JA4TFingerprinter
     # .connections`.
-    assert counted == 15
+    assert counted == 17
 
 
 def test_the_ja4t_connection_table_holds_its_entry_count():
