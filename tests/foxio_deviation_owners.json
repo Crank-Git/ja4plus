@@ -85,6 +85,11 @@
       "state": "open",
       "title": "Reread the FoxIO references at 16b96d95"
     },
+    "811": {
+      "epic": false,
+      "state": "open",
+      "title": "Write the FoxIO hex form of a non-alphanumeric ALPN end"
+    },
     "96": {
       "epic": false,
       "state": "closed",

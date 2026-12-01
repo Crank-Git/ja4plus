@@ -98,10 +98,10 @@ a FoxIO vector holds the value, and because a fingerprint exists so that one too
 can be compared against another tool output. The register holds no entry for this vector,
 and `tests/test_ja4_alpn.py` compares the produced value against the reference value.
 
-`compute_alpn_value` writes `9` for each end byte of `0x80` or higher, and it writes `99`
-when a control byte sits at either end. The ruling of #789 set that rule on 2026-10-01 UTC,
-and the section `### The ruling of #789 writes 9 for each high end byte` below states it.
-`ja4s.py` reads the same function, so JA4 and JA4S carry one rule.
+`compute_alpn_value` writes `bd` for this value. The ruling of #811 set that rule on
+2026-11-30, and it reversed the ruling of #789 of 2026-10-01 UTC. The section
+`### The ruling of #811 writes the FoxIO hex form` below states it. `ja4s.py` reads the same
+function, so JA4 and JA4S carry one rule.
 
 #127 settled the value that this vector produces. It settled no condition, because
 every rule fires on `0xba 0xad`. #141 measured the condition against a capture it built.
@@ -261,7 +261,44 @@ vector moves**, because `tls-non-ascii-alpn.pcapng` holds `ba ad` and it still w
 `tests/test_alpn_end_byte_ruling.py` builds a ClientHello and a ServerHello for each input,
 so it holds the ruling for JA4 and for JA4S.
 
-**Location:** `ja4plus/fingerprinters/ja4.py:57`, in `_alpn_end_character`.
+**Location:** `ja4plus/fingerprinters/ja4.py:57`, in `compute_alpn_value`. #789 held the
+rule in `_alpn_end_character`, and #811 removed that function.
+
+### The ruling of #811 writes the FoxIO hex form
+
+**The maintainer ruled on 2026-11-30 to follow the FoxIO rule, and the ruling reverses
+#789.** `technical_details/JA4.md:95-101` states the rule. FoxIO commit `aaf21130` applies
+it in `set_ja4s_alpn` of `wireshark/source/packet-ja4.c`, and the dissector calls that
+function for JA4 and for JA4S. FoxIO commit `a9fcfd21` deleted the two implementations that
+#789 followed.
+
+- Both end bytes ASCII alphanumeric: write the two bytes.
+- Otherwise: write the high hex digit of the first byte and the low hex digit of the last
+  byte. A one-byte value is both end bytes.
+
+| The first ALPN value | Since #789 | Since #811 |
+|---|---|---|
+| `68` | `hh` | `hh` |
+| `2d` | `--` | `2d` |
+| `20` | two spaces | `20` |
+| `68 ff` | `h9` | `6f` |
+| `ff 68` | `9h` | `f8` |
+| `ba ad` | `99` | `bd` |
+| `68 1f` | `99` | `6f` |
+| `01 68` | `99` | `08` |
+
+**One FoxIO vector moves.** `tls-non-ascii-alpn.pcapng` now writes `bd`, and its
+expected-output file holds `99`, so the register holds four entries of it under #811. Streams
+0 to 5 of `alpn-condition.pcap` also differ from their expected-output file now, and the
+register holds 24 entries for them under #811.
+
+`tests/data/foxio_aaf21130/ja4s-alpn.pcap` is the FoxIO capture of the rule.
+`tests/test_alpn_foxio_hex_form.py` reads the 17 TLS values that
+`wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states at `aaf21130`. The
+capture holds one DTLS 1.2 ServerHello, and `ja4plus` writes no JA4S for it. #811 leaves that
+gap open.
+
+**Location:** `ja4plus/fingerprinters/ja4.py:57`, in `compute_alpn_value`.
 
 ### The QUIC reference value comes from the FoxIO Rust implementation
 
