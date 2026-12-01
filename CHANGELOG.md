@@ -6,6 +6,20 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **JA4H, JA4L and JA4SSH match the FoxIO dissector where both FoxIO references agree**
+  (#823, #825, #826, #827). Round
+  274. The raw JA4H value writes the cookie part on every request, so a request with no
+  cookie ends in `__` (#823). **The maintainer reversed #225 on 2026-12-01**, so JA4L and
+  JA4LS write three parts, and part c is the one-way latency of the application handshake at
+  point F (#825). Point C is the first pure ACK of a connection, and JA4L reads every QUIC
+  packet of a datagram, which reverses #613 (#826). The JA4SSH differences of the dissector
+  are declines that cite the Zeek package, so no JA4SSH value moved (#827). **Fingerprint
+  values moved:** JA4H_r and JA4H_ro on every request with no cookie, and every JA4L and
+  JA4LS value on a TCP connection. `ssh-r.pcap` stream 0 now writes `JA4L-C=94_128_5421`.
+  The register holds 346 keys where it held 608. The conformance suite reports 1877 passed,
+  279 skipped and 608 xfailed before this round, and 2121 passed, 297 skipped and 346 xfailed
+  after it.
+
 - **The conformance suite reads the FoxIO Wireshark dissector at the pin `aaf2113`** (#814,
   #824, #829). Round
   273. **The maintainer ruled on 2026-11-30 that the FoxIO specification text decides first,

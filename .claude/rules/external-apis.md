@@ -145,6 +145,13 @@ reference.
 2. It appends a third part that the Python reference does not publish.
 3. It marks a QUIC connection with a `q` part.
 
+**The bar keeps every Zeek JA4L value out of the comparison, and it leaves the standing rule
+in force.** The standing rule of 2026-12-01 reads a Zeek JA4L value as the second reading
+where the dissector disagrees with `ja4plus`. #622 and #826 apply it: six JA4L declines
+under #622 and two under #826 cite a Zeek baseline. The maintainer also ruled that
+`tls3.pcapng` stream 21 reads the Zeek point B packet. The Zeek rounding and the `q` marker
+stay outside every comparison.
+
 **A declined FoxIO Python value forfeits its precedence.** The precedence above breaks a
 tie between two sources this project trusts. A value this project already ruled wrong is
 not a tie. Where `tests/foxio_deviations.json` declines the Python value for one method on
@@ -225,7 +232,8 @@ the application handshake to a TCP value, and the marker `quic` to a QUIC value.
 now writes both. The reversal of #225 leaves the bar on a Zeek value in place: the Zeek
 script still rounds the halved latency and still marks a QUIC connection with `q`, so no
 JA4L or JA4LS value of a Zeek baseline is a reference value. The Zeek third part agrees
-with the dissector on a TLS connection, and it is no reference.
+with the dissector on a TLS connection, and it is no reference. The standing rule still
+reads a Zeek JA4L value as the second reading, as the paragraph after the three rules states.
 
 **This exception adopts no source as a vector.** It states which source may hold a
 reference value, and adoption is its own ruling. "Which baselines are usable as
