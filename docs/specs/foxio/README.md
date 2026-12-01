@@ -49,6 +49,39 @@ decides every raw JA4 form.
 `tests/foxio_vectors/*.json` and `tests/foxio_vectors/rust_expected/` hold them, and no
 case reads either one as the reference of a method other than JA4.
 
+## The rulings that cite the deleted code
+
+**Read every citation of `python/` or `rust/` at the record pin `16b96d95`.** FoxIO
+commit `a9fcfd21` deleted both directories, so such a citation states a fact about the
+deleted code, and it stays true at that pin. A citation that corroborates a rule beside
+the image or the dissector needs no change.
+
+**A ruling that rests on the deleted code alone needs a new source or an open question.**
+#814 read the rows of `### Divergence register` in `docs/specs/spec.md` that cite either
+directory, and the rule `R9` of `docs/specs/foxio/JA4T.md`. The table states the result of
+that read on 2026-12-01.
+
+| Ruling | New source | Open question |
+|---|---|---|
+| `R9` of `JA4T.md`, the first SYN of a connection | `zeek/scripts/fingerprints/ja4t/main.zeek:87-88` | None. #829 ruled on 2026-12-01. |
+| `#789`, the ALPN end byte | `technical_details/JA4.md:95-101` and `set_ja4s_alpn` of the dissector | None. #811 reversed #789 on 2026-11-30. |
+| The JA4L protocol marker, #225 | The dissector writes `quic` as the third part, for example `264_64_quic` | None. |
+| The JA4L comparison on a file that holds no JA4L key, #272 | The dissector publishes a JA4L value on all three captures | None. The ruling no longer applies, and #826 owns the three entries. |
+| The zero sentinel of an empty list | The dissector writes `000000000000`, for example in `http1.pcapng.json` | None. |
+| The empty option list and the zero fields of JA4T | The dissector writes `00`, for example `8192_2-1-3-1-1-8_1440_00` in `sshv1.pcap.json` | None. |
+| The window a connection holds open at the end of a capture, #214 | None | The dissector writes no such window. The order of authority ranks it above the Zeek package. |
+| The flag test that selects the SYN of a JA4T value, `Crank-Git/ja4plus-go#126` and #543 | The dissector at `aaf2113` masks the flags, as `ja4plus` does | `Crank-Git/ja4plus-go#890` asks whether #126, #543 and `FR-parity-42` hold. |
+| The JA4L-S timing fork, #622 | None | The order of authority breaks the tie of two against two in favor of the dissector. |
+| The JA4H method code outside the nine Rust names | None | #814 read no dissector rule for this row. |
+| The JA4L points a QUIC connection holds at point D | None | #814 read no dissector rule for this row. |
+| The frame that emits a JA4H value, #607 | None | #814 read no dissector rule for this row. |
+| The QUIC packets of one datagram that JA4L reads, #613 | None | #814 read no dissector rule for this row. |
+| A QUIC JA4L server value without point D | None | #814 read no dissector rule for this row. |
+| The QUIC packet that fills JA4L point B | None | #814 read no dissector rule for this row. |
+
+**#814 changed no fingerprinter.** A row with an open question keeps the behavior it
+records until the maintainer rules on it.
+
 ## The inventory
 
 Each hash below comes from `shasum -a 256`, run on 2026-08-08 against a checkout at the

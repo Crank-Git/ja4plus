@@ -25,8 +25,8 @@ Code inside this repository is different. Read the code.
 
 | Interface | Version pinned | Documentation |
 |---|---|---|
-| FoxIO JA4+ specification | Upstream default branch, commit dated 2026-07-21 | https://github.com/FoxIO-LLC/ja4/tree/main/technical_details |
-| FoxIO test vectors | `pcap/`, `python/test/testdata/`, `wireshark/test/testdata/` and `rust/ja4/src/snapshots/` at the pinned commit | https://github.com/FoxIO-LLC/ja4/tree/main/python/test/testdata |
+| FoxIO JA4+ specification | Commit `aaf2113031b76e98642355b69bf83799c3e6b9af`, retrieved 2026-12-01 | https://github.com/FoxIO-LLC/ja4/tree/main/technical_details |
+| FoxIO test vectors | `pcap/`, `wireshark/test/testdata/` and `zeek/testing/Baseline/` at the pinned commit, and `python/test/testdata/` and `rust/ja4/src/snapshots/` at the record pin `16b96d95` | https://github.com/FoxIO-LLC/ja4/tree/main/python/test/testdata |
 | FoxIO mapping file | `ja4plus-mapping.csv` at the pinned commit | https://github.com/FoxIO-LLC/ja4/blob/main/ja4plus-mapping.csv |
 | FoxIO Zeek package | `zeek/` at the pinned commit | https://github.com/FoxIO-LLC/ja4/tree/main/zeek |
 | `FoxIO-LLC/ja4tscan` | Commit `d01bfec4e64366d37ae95982a5068a5b41ca43b0`, dated 2024-08-29 | https://github.com/FoxIO-LLC/ja4tscan |
@@ -41,6 +41,16 @@ Code inside this repository is different. Read the code.
 | `mkdocs-material` | 9.x | https://squidfunk.github.io/mkdocs-material/ |
 
 ## Rules specific to this project
+
+**#814 moved the pin to `aaf2113`, and the order of authority of 2026-11-30 replaces the
+precedence rules below.** `docs/specs/foxio/README.md` states the order: the specification
+text first, the Wireshark dissector second, and the Zeek package third. FoxIO commit
+`a9fcfd21` deleted `python/` and `rust/`, so the FoxIO Python files and the FoxIO Rust
+snapshots are a record of the pin `16b96d95`. **The FoxIO Python file decides the four JA4
+methods alone**, where no Zeek baseline holds the value, by the ruling of 2026-12-01. Every
+rule below that ranks `python/test/testdata/` above another source is a record of the
+earlier pin, and `tests/test_precedence_exception.py` reads it against
+`tests/foxio_deviations_16b96d95.json`.
 
 **FoxIO is the authority on behavior.** The specification decides intent and schema. The
 vectors decide the exact bytes where intent runs out. A provable reference defect is

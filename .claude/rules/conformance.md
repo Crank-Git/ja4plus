@@ -33,7 +33,9 @@ of the specification material and the transcription procedure.
 1. Run `pytest tests/ -m spec_validation` and record the result.
 2. Find the FoxIO material for the method under
    `https://github.com/FoxIO-LLC/ja4/tree/main/technical_details`.
-3. Find the expected value in `tests/foxio_vectors/<capture>.json`.
+3. Find the expected value in `tests/foxio_vectors/wireshark_expected/<capture>.json`. A
+   JA4 value sits in `tests/foxio_vectors/zeek_baseline/` or in the frozen file
+   `tests/foxio_vectors/<capture>.json`.
 4. Write the failing test first. The test names the vector and the expected value.
 5. Change the code.
 6. Run the conformance suite again. No vector that passed before may fail now.
@@ -101,6 +103,13 @@ comparison is possible only where a source states the frame, and #736 read all f
 `orig_pkts` and `resp_pkts`, and each one counts the packets of a connection rather than
 names one of them. **The dissector frames every value it writes**, and #736 measured 724
 framed values and none unframed across 26 files.
+
+**#814 moved the reference to the dissector on 2026-12-01, and the next two paragraphs are
+a record of the pin `16b96d95`.** The suite now builds 1120 value cases from the
+dissector and 672 from the frozen FoxIO Python file. `tests/wireshark_reference.py` maps
+each frame to its stream and numbers the values of the stream in frame order, so the
+suite still compares one value set for each stream. **A value that moves to another frame
+of the same stream, in the same order, still passes the suite.**
 
 **The conformance suite builds all 1211 of its value cases from the first source.** No case
 of the suite can read a frame, because the source it reads states none.
