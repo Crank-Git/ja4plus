@@ -563,11 +563,12 @@ therefore the pre-image of the base value, and it needs no arithmetic of its own
 `tests/test_ja4h_raw_sorted.py` holds the comparison. **The repair moved no fingerprint and
 no `JA4H_ro` value.**
 
-**A request that carries no cookie ends after the header names and one underscore.** The
-Wireshark dissector writes two trailing underscores for that request, and
-`python/ja4h.py:82` appends the two cookie fields only when the request holds a cookie.
-`Crank-Git/ja4plus-go#285` holds that reference split, and the maintainer rules it. This
-project follows the wire-order form, so one ruling moves both raw forms.
+**A request that carries no cookie ended after the header names and one underscore, until
+#823.** The Wireshark dissector writes two trailing underscores for that request
+(`wireshark/source/packet-ja4.c:626-647` at `aaf2113`), and the Zeek package does the same
+(`zeek/src/ja4h.cc:70-71`). `python/ja4h.py:82` appended the two cookie fields only when the
+request held a cookie. The maintainer decided on 2026-12-01 that the dissector is the
+reference, so both raw forms now end in `__` for such a request.
 
 ### One more finding that changes no fingerprint
 
@@ -740,5 +741,4 @@ base commit. Each repair is also proven by reverting it alone.
 | **D1.** Field a1 reads the first two characters of any method, as `python/ja4h.py:9` does. The three references disagree, so the `Divergence register` of `docs/specs/spec.md` holds a row. | `http_utils.py:REQUEST_LINE_PATTERN` reads a method token and names no method. The three parse paths read that one pattern. | 15 |
 
 The reassembly gate keeps a narrow test. `is_http_request` admits a method the nine tokens
-omit only when the buffer holds a whole request line. `ja4l.py:365` reads the same gate, and
-a wider test would admit an SSH banner, which starts with method characters and one space.
+omit only when the buffer holds a whole request line. a wider test would admit an SSH banner, which starts with method characters and one space.

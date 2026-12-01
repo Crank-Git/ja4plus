@@ -12,10 +12,8 @@ that separates the two. Both cookie lists sort by the cookie name.
 The base value hashes the sorted cookie name string and the sorted cookie pair string. The
 three fields of a `JA4H_r` value are therefore the pre-image of part b, part c and part d.
 
-A request that carries no cookie ends after the header names and one underscore, which is
-the shape `JA4H_ro` already carries. The Wireshark dissector writes two trailing
-underscores for that request. #285 of `Crank-Git/ja4plus-go` holds that reference split,
-and the maintainer rules it.
+A request that carries no cookie ends after the header names and two underscores, which is
+the shape `JA4H_ro` carries and the Wireshark dissector writes.
 
 Verified against:
 https://github.com/FoxIO-LLC/ja4/blob/main/wireshark/test/testdata/http1-with-cookies.pcapng.json
@@ -39,8 +37,8 @@ VECTORS_DIR = Path(__file__).parent / "foxio_vectors"
 WIRESHARK_DIR = VECTORS_DIR / "wireshark_expected"
 
 # `http1-with-cookies.pcapng` is the one cleartext vector whose Wireshark records hold a
-# `ja4.ja4h_r` value with a cookie. A record with no cookie carries the trailing underscore
-# of #285, so it separates no sort order and this file reads none.
+# `ja4.ja4h_r` value with a cookie. A record with no cookie carries the two trailing
+# underscores, so it separates no sort order and this file reads none.
 COOKIE_VECTOR = "http1-with-cookies.pcapng"
 MANY_REQUEST_VECTOR = "http1.pcapng"
 
@@ -109,7 +107,7 @@ def _produced(vector):
 def test_the_sorted_raw_form_holds_the_header_names_in_wire_order():
     """The sort reaches the cookie lists, and it reaches no header name."""
     raw = _generate_ja4h_raw_sorted_from_info(_info(headers=["Host", "User-Agent", "Accept"]))
-    assert raw == "ge11nn030000_Host,User-Agent,Accept_"
+    assert raw == "ge11nn030000_Host,User-Agent,Accept__"
 
 
 def test_the_sorted_raw_form_sorts_the_cookie_names():
@@ -154,20 +152,19 @@ def test_the_sorted_raw_form_drops_an_http2_pseudo_header():
     assert raw.split("_")[1] == "user-agent"
 
 
-def test_the_sorted_raw_form_ends_after_the_header_names_when_no_cookie_is_present():
-    """A request with no cookie carries no cookie section, and one trailing underscore.
+def test_the_sorted_raw_form_ends_in_two_underscores_when_no_cookie_is_present():
+    """A request with no cookie writes both cookie fields as empty strings.
 
-    The FoxIO Python reference appends the two cookie fields only when the request holds a
-    cookie. The Wireshark dissector writes two trailing underscores. #285 of
-    `Crank-Git/ja4plus-go` holds that reference split, and the maintainer rules it.
+    The Wireshark dissector at `packet-ja4.c:626-647` of FoxIO `aaf2113` writes the cookie
+    part on every request, so the value ends in `__`.
     """
     raw = _generate_ja4h_raw_sorted_from_info(_info(headers=["Host"]))
-    assert raw.endswith("_Host_")
-    assert raw.count("_") == 2
+    assert raw.endswith("_Host__")
+    assert raw.count("_") == 3
 
 
 def test_the_two_raw_forms_end_the_same_way_when_no_cookie_is_present():
-    """One ruling on #285 moves both raw forms, so the two agree on the request with none."""
+    """The two raw forms agree on the request with none."""
     info = _info(headers=["Host", "Accept"])
     assert _generate_ja4h_raw_sorted_from_info(info) == _generate_ja4h_raw_from_info(info)
 
@@ -250,6 +247,9 @@ def test_the_wire_order_raw_form_keeps_the_value_it_had(vector):
     """The sorted form adds a value, and it moves no `JA4H_ro` value."""
     with open(VECTORS_DIR / "{}.json".format(vector)) as handle:
         reference = [entry["JA4H_ro"] for entry in json.load(handle) if "JA4H_ro" in entry]
+    # The per-stream file ends a request with no cookie in one underscore. #823 adopts the
+    # two underscores of the dissector, so the comparison adds the second one.
+    reference = [value + "_" if value.count("_") == 2 else value for value in reference]
     assert [entry["raw_original_order"] for entry in _produced(vector)] == reference
 
 

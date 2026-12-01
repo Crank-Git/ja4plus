@@ -119,7 +119,7 @@ def test_the_ja4l_connection_table_evicts_an_entry_that_passes_the_maximum_age()
 def test_ja4l_reads_a_handshake_whose_span_passes_the_maximum_age():
     """A slow handshake produces both values, because no gap inside it reaches the age.
 
-    The three packets span 1000 seconds and the maximum age is 600 seconds. Each gap is
+    The six packets span 2500 seconds and the maximum age is 600 seconds. Each gap is
     500 seconds, so no entry ages out between two packets.
     """
     fingerprinter = JA4LFingerprinter()
@@ -127,15 +127,24 @@ def test_ja4l_reads_a_handshake_whose_span_passes_the_maximum_age():
     fingerprinter.grouping_keys.eviction_interval = 1
 
     fingerprinter.process_packet(_tcp("10.0.0.1", 50000, "10.0.0.2", 443, "S", 1000.0, seq=0))
-    server = fingerprinter.process_packet(
+    fingerprinter.process_packet(
         _tcp("10.0.0.2", 443, "10.0.0.1", 50000, "SA", 1500.0, seq=0, ack=1)
     )
-    client = fingerprinter.process_packet(
+    fingerprinter.process_packet(
         _tcp("10.0.0.1", 50000, "10.0.0.2", 443, "A", 2000.0, seq=1, ack=1)
+    )
+    fingerprinter.process_packet(
+        _tcp("10.0.0.1", 50000, "10.0.0.2", 443, "PA", 2500.0, seq=1, ack=1, payload=b"ab")
+    )
+    fingerprinter.process_packet(
+        _tcp("10.0.0.2", 443, "10.0.0.1", 50000, "PA", 3000.0, seq=1, ack=3, payload=b"cd")
+    )
+    server = fingerprinter.process_packet(
+        _tcp("10.0.0.1", 50000, "10.0.0.2", 443, "PA", 3500.0, seq=3, ack=3, payload=b"ef")
     )
 
     assert server is not None and server.startswith("JA4L-S=")
-    assert client is not None and client.startswith("JA4L-C=")
+    assert fingerprinter.last_extra_fingerprints[0].startswith("JA4L-C=")
 
 
 def _ssh_data(client_port, seconds, to_server=True, payload=b"\x00\x00\x00\x20\x0a" + b"z" * 27):

@@ -145,6 +145,13 @@ reference.
 2. It appends a third part that the Python reference does not publish.
 3. It marks a QUIC connection with a `q` part.
 
+**The bar keeps every Zeek JA4L value out of the comparison, and it leaves the standing rule
+in force.** The standing rule of 2026-12-01 reads a Zeek JA4L value as the second reading
+where the dissector disagrees with `ja4plus`. #622 and #826 apply it: six JA4L declines
+under #622 and two under #826 cite a Zeek baseline. The maintainer also ruled that
+`tls3.pcapng` stream 21 reads the Zeek point B packet. The Zeek rounding and the `q` marker
+stay outside every comparison.
+
 **A declined FoxIO Python value forfeits its precedence.** The precedence above breaks a
 tie between two sources this project trusts. A value this project already ruled wrong is
 not a tie. Where `tests/foxio_deviations.json` declines the Python value for one method on
@@ -219,13 +226,14 @@ three rules above part the Zeek script from the Python reference, so no such val
 reference value, whatever the register holds. The bar removes the Zeek value before fact
 5 reads the remaining sources.
 
-**Warning: the reasoning of that bar reaches the Wireshark dissector, and the bar does
-not name it.** The dissector appends a third part to every JA4L and JA4LS value it
-writes: a delta on a TCP connection, and the marker `quic` on a QUIC connection. That is
-the second of the three rules. #225 nevertheless records that this project adopted the
-`quic` marker from the dissector on purpose, so widening the bar would contradict a
-recorded ruling. #334 reports the finding and leaves the bar as it stands. The user
-decides what the bar covers.
+**The maintainer ruled on 2026-12-01, in #825, that the third part of a JA4L value and a
+JA4LS value follows the Wireshark dissector.** The dissector appends the one-way latency of
+the application handshake to a TCP value, and the marker `quic` to a QUIC value. `ja4plus`
+now writes both. The reversal of #225 leaves the bar on a Zeek value in place: the Zeek
+script still rounds the halved latency and still marks a QUIC connection with `q`, so no
+JA4L or JA4LS value of a Zeek baseline is a reference value. The Zeek third part agrees
+with the dissector on a TLS connection, and it is no reference. The standing rule still
+reads a Zeek JA4L value as the second reading, as the paragraph after the three rules states.
 
 **This exception adopts no source as a vector.** It states which source may hold a
 reference value, and adoption is its own ruling. "Which baselines are usable as
@@ -242,7 +250,7 @@ the search. A case reads this sentence, so a register move fails the gate here.
 | `ssh-scp-1050.pcap/0:49237/JA4SSH.4` | #96 | Rust and Wireshark, which agree |
 | `ssh2.pcapng/14:57377/JA4SSH.2` | #97 | Rust and Zeek, which agree |
 | `ssh2.pcapng/33:51810/JA4L-S.1` | #225 | Wireshark alone |
-| `tls3.pcapng/25:61884/JA4L-S.1` | #225 | Wireshark alone |
+| `tls3.pcapng/25:61884/JA4L-S.1` | #225 at the record pin, and #826 at the pin `aaf2113`, where it is a standing-rule decline that cites the Zeek package | Wireshark alone at the record pin |
 
 **`FoxIO-LLC/ja4tscan` holds source code and no baseline.** Its `README.md` gives eight
 JA4TScan example values against named operating systems, and one of them records TCP

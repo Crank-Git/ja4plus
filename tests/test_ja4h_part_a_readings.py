@@ -251,10 +251,9 @@ def test_the_reassembly_gate_admits_a_method_the_nine_named_methods_omit():
     ],
 )
 def test_the_reassembly_gate_refuses_a_payload_that_holds_no_request_line(payload):
-    """The open method list must not admit another protocol, or JA4L moves with it.
+    """The open method list must not admit another protocol, or JA4H reads it as a request.
 
-    `ja4l.py:365` reads this gate to decide whether a packet holds a whole HTTP request,
-    and a payload it admits by mistake moves a JA4L measurement point.
+    A payload the gate admits by mistake starts a JA4H request.
     """
     assert not is_http_request(payload)
 
@@ -262,7 +261,7 @@ def test_the_reassembly_gate_refuses_a_payload_that_holds_no_request_line(payloa
 def test_the_reassembly_gate_reads_no_more_than_the_request_line_limit():
     """The gate reads 8192 leading bytes, so a long stream costs one bounded read.
 
-    `ja4l.py:365` calls the gate for every TCP payload, and a stream buffer grows to
+    `ja4h.py:142` calls the gate for every stream buffer, and a stream buffer grows to
     1048576 bytes. Without the bound, 200 calls on a buffer of 1000003 bytes cost 9.2 ms.
     With it they cost 0.3 ms.
     """

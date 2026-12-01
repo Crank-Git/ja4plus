@@ -28,12 +28,12 @@ parity rule 2, and the Go port shipped it first.
 ## The output format
 
 ```
-JA4L-S=<latency>_<ttl>
+JA4L-S=<latency>_<ttl>_<application latency>
 JA4L-S=<latency>_<ttl>_quic
 ```
 
-`ja4plus/fingerprinters/ja4l.py:446` builds the TCP form, and
-`ja4plus/fingerprinters/ja4l.py:620` builds the QUIC form.
+`ja4plus/fingerprinters/ja4l.py:812` builds the TCP form, and
+`ja4plus/fingerprinters/ja4l.py:602` builds the QUIC form.
 
 ## The parts
 
@@ -42,13 +42,20 @@ JA4L-S=<latency>_<ttl>_quic
 | `JA4L-S=` | The literal prefix that names the server value. |
 | Latency | The one-way latency from the server to the client, in microseconds. |
 | TTL | The IP time-to-live value of the server packet, or the hop limit for IPv6. |
-| `quic` | The marker a QUIC connection appends. A TCP connection appends nothing. |
+| Application latency | The one-way latency of the application handshake of a TCP connection, in microseconds. |
+| `quic` | The marker a QUIC connection holds in place of the application latency. |
 
 ## The measurement points
 
 The fingerprinter reads the interval between the client SYN packet and the server
 SYN-ACK packet. It halves that interval and truncates the result, so the value reports a
 one-way latency.
+
+The application latency is half the time from point `D` to point `E`. Point `D` is the
+first client packet with payload after the handshake ACK. Point `E` is the first server
+packet with payload after point `D`. The fingerprinter writes the value on the packet that
+fills point `F`, which is the first client packet with payload after point `E`. #825
+records the ruling of 2026-12-01.
 
 ## The hash rule
 
@@ -62,13 +69,13 @@ JA4LS writes no raw form. Both raw fields of the output line are `null`.
 
 | Capture | Value |
 |---|---|
-| `tests/foxio_vectors/https-connect.pcap` | `JA4L-S=13532_57` |
+| `tests/foxio_vectors/https-connect.pcap` | `JA4L-S=13532_57_31654` |
 
 `tests/test_method_pages.py` reads this table, runs the capture and compares the value
 against what the processor emits.
 
 The value reports 13532 microseconds of one-way latency, from a server whose packet
-carries the TTL 57.
+carries the TTL 57. The application handshake adds 31654 microseconds of one-way latency.
 
 ## The FoxIO source
 

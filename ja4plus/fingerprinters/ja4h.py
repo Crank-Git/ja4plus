@@ -577,8 +577,8 @@ def _generate_ja4h_raw_from_info(http_info: dict[str, Any] | None) -> str | None
 
     The form is `<part a>_<header names>_<cookie names>_<cookie pairs>`. Each list holds
     the wire order, which is what makes the value the original-order form. A request that
-    carries no cookie ends after the header names and one underscore, as the FoxIO
-    reference writes it.
+    carries no cookie ends after the header names and two underscores, as the Wireshark
+    dissector writes it (`packet-ja4.c:626-647` of FoxIO `aaf2113`).
 
     Args:
         http_info: A parsed HTTP request.
@@ -593,12 +593,9 @@ def _generate_ja4h_raw_from_info(http_info: dict[str, Any] | None) -> str | None
         raw = _ja4h_raw_prefix(http_info)
 
         cookie_pairs = _ja4h_cookie_pairs(http_info)
-        if cookie_pairs:
-            names_str = ",".join(name for name, _ in cookie_pairs)
-            pairs_str = ",".join(f"{k}={v}" for k, v in cookie_pairs)
-            raw += f"{names_str}_{pairs_str}"
-
-        return raw
+        names_str = ",".join(name for name, _ in cookie_pairs)
+        pairs_str = ",".join(f"{k}={v}" for k, v in cookie_pairs)
+        return f"{raw}{names_str}_{pairs_str}"
 
     except (ValueError, TypeError, IndexError, KeyError, AttributeError) as e:
         logger.debug(f"Packet does not contain JA4H data: {e}")
@@ -615,12 +612,9 @@ def _generate_ja4h_raw_sorted_from_info(http_info: dict[str, Any] | None) -> str
     The base value hashes the same two cookie strings, so this form is the pre-image of
     part c and of part d.
 
-    A request that carries no cookie ends after the header names and one underscore, which
-    is the shape `_generate_ja4h_raw_from_info` carries. The FoxIO Python reference appends
-    the two cookie fields only when the request holds a cookie, and the Wireshark dissector
-    writes two trailing underscores. `Crank-Git/ja4plus-go#285` holds that reference split,
-    and the maintainer rules it. This function follows the wire-order form, so one ruling
-    moves both.
+    A request that carries no cookie ends after the header names and two underscores, which
+    is the shape `_generate_ja4h_raw_from_info` carries. The Wireshark dissector writes the
+    cookie part on every request (`packet-ja4.c:626-647` of FoxIO `aaf2113`).
 
     Args:
         http_info: A parsed HTTP request.
@@ -634,14 +628,8 @@ def _generate_ja4h_raw_sorted_from_info(http_info: dict[str, Any] | None) -> str
     try:
         raw = _ja4h_raw_prefix(http_info)
 
-        # The condition reads the pair list, and it reads neither string. A cookie whose
-        # name is empty builds an empty name string, and the two raw forms must still end
-        # the same way.
-        if _ja4h_cookie_pairs(http_info):
-            names_str, pairs_str = _ja4h_sorted_cookie_strings(http_info)
-            raw += f"{names_str}_{pairs_str}"
-
-        return raw
+        names_str, pairs_str = _ja4h_sorted_cookie_strings(http_info)
+        return f"{raw}{names_str}_{pairs_str}"
 
     except (ValueError, TypeError, IndexError, KeyError, AttributeError) as e:
         logger.debug(f"Packet does not contain JA4H data: {e}")

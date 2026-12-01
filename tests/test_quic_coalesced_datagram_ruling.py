@@ -1,12 +1,14 @@
-"""The coalesced QUIC datagram the divergence register records under #613.
+"""The coalesced QUIC datagram the divergence register records under #613 and #826.
 
-JA4L reads the first QUIC packet of a UDP datagram and no other packet of it. A server
-datagram that coalesces an Initial packet and a Handshake packet therefore fills point
-`B`, and it fills no point `C`. RFC 9000 Section 12.2 permits that datagram.
+JA4L reads every long-header QUIC packet of a UDP datagram, in order. A server datagram
+that coalesces an Initial packet and a Handshake packet therefore fills point `B` and
+point `C`. RFC 9000 Section 12.2 permits that datagram. #613 ruled on 2026-08-15 that the
+first packet alone counts, and #826 reversed that ruling on 2026-12-01, because the
+dissector and the Zeek package agree on the client value of the two captures it affects.
 
 **A ruling that lives only in a closed issue is a ruling the next reader reverses by
-accident.** These cases hold the register row against the code it describes. A read of
-the second packet of a datagram fails a case here, and so does a deletion of the row.
+accident.** These cases hold the register row against the code it describes. A return to
+the first-packet reading fails a case here, and so does a deletion of the row.
 """
 
 from pathlib import Path
@@ -16,7 +18,7 @@ import re
 from scapy.all import IP, UDP, Raw
 
 from ja4plus.fingerprinters.ja4l import JA4LFingerprinter
-from ja4plus.utils.quic_utils import QUIC_HANDSHAKE, QUIC_INITIAL, long_header_packet_type
+from ja4plus.utils.quic_utils import QUIC_HANDSHAKE, QUIC_INITIAL, long_header_packets
 
 from tests.quic_builder import (
     client_initial,
@@ -46,13 +48,13 @@ REGISTER_SEPARATOR = re.compile(r"^\|[\s\-|]+\|$")
 # The first cell of the row this issue writes.
 RULING_ITEM = "The QUIC packets of one datagram that JA4L reads"
 
-# The line of the parser that reads the first byte, and the text it holds.
-FIRST_BYTE_LINE = 65
-FIRST_BYTE_TEXT = "first_byte = udp_payload[0]"
+# The line of the parser that splits a datagram, and the text it holds.
+SPLIT_LINE = 686
+SPLIT_TEXT = "def long_header_packets(udp_payload: bytes) -> list[tuple[int, bytes]]:"
 
-# The line of the fingerprinter that reads the packet type, and the text it holds.
-PACKET_TYPE_LINE = 641
-PACKET_TYPE_TEXT = "packet_type = long_header_packet_type(udp_payload)"
+# The line of the fingerprinter that reads every packet of a datagram, and the text it holds.
+READ_LINE = 608
+READ_TEXT = "def _quic_ja4l(packet: Packet, conn: dict[str, Any], ttl: int, now: int) -> list[str]:"
 
 # The addresses and the ports of the one QUIC connection the synthetic cases read.
 CLIENT_IP = "192.168.1.50"
@@ -71,6 +73,10 @@ SERVER_VALUE = "JA4L-S=5000_64_quic"
 # The client value a connection gives where two datagrams carry the two server packets.
 CLIENT_VALUE = "JA4L-C=5000_64_quic"
 
+# The client value a connection gives where one datagram carries both server packets. Point
+# `C` then sits at the server datagram, 20 ms before the client Handshake packet.
+COALESCED_CLIENT_VALUE = "JA4L-C=10000_64_quic"
+
 # The capture time of each packet of the synthetic connection, in seconds.
 CLIENT_INITIAL_MOMENT = 0.0
 SERVER_MOMENT = 0.010
@@ -82,7 +88,8 @@ CLIENT_HANDSHAKE_MOMENT = 0.030
 COALESCED_FRAMES = {"ssh2.pcapng": ("1042", "1046"), "tls3.pcapng": ("295", "297")}
 
 # The per-packet value the Wireshark dissector writes on the frame that answers each
-# coalesced datagram. `wireshark/source/packet-ja4.c:1408` reads every QUIC packet.
+# coalesced datagram. `wireshark/source/packet-ja4.c:1408` reads every QUIC packet, and
+# `ja4plus` writes the same value there since #826.
 DISSECTOR_VALUES = {"ssh2.pcapng": "279_128_quic", "tls3.pcapng": "271_128_quic"}
 
 # The stream of each capture that carries the coalesced server datagram, and the JA4L-S
@@ -160,27 +167,6 @@ def _server_initial() -> bytes:
     return server_initial(CLIENT_DCID, crypto_frame(0, server_hello()))
 
 
-def _coalesced_connection() -> list[str | None]:
-    """Return the value each packet gives where one datagram carries two server packets.
-
-    The server datagram coalesces its Initial packet and its Handshake packet, which
-    RFC 9000 Section 12.2 permits.
-
-    Returns:
-        The three results, in packet order.
-    """
-    fingerprinter = JA4LFingerprinter()
-    return [
-        fingerprinter.process_packet(
-            _to_server(client_initial(CLIENT_DCID), CLIENT_INITIAL_MOMENT)
-        ),
-        fingerprinter.process_packet(
-            _from_server(_server_initial() + handshake_packet(), SERVER_MOMENT)
-        ),
-        fingerprinter.process_packet(_to_server(handshake_packet(), CLIENT_HANDSHAKE_MOMENT)),
-    ]
-
-
 def _separate_connection(fingerprinter: JA4LFingerprinter) -> list[str | None]:
     """Return the value each packet gives where two datagrams carry the server packets.
 
@@ -208,14 +194,14 @@ def test_the_register_holds_a_row_for_the_quic_packets_of_one_datagram() -> None
     assert RULING_ITEM in _register_row()
 
 
-def test_the_register_names_the_two_lines_that_read_the_first_packet() -> None:
+def test_the_register_names_the_two_lines_that_read_every_packet() -> None:
     """The row names the line of the parser and the line of the fingerprinter."""
     row = _register_row()
     absent = [
         citation
         for citation in (
-            "`ja4plus/utils/quic_utils.py:65`",
-            "`ja4plus/fingerprinters/ja4l.py:641`",
+            "`ja4plus/utils/quic_utils.py:686`",
+            "`ja4plus/fingerprinters/ja4l.py:608`",
         )
         if citation not in row
     ]
@@ -255,10 +241,12 @@ def test_the_register_names_the_two_frames_that_carry_a_coalesced_datagram() -> 
 
 
 def test_the_register_names_the_records_that_hold_the_ruling() -> None:
-    """The row names this issue and the issue of the port that holds the other half."""
+    """The row names both issues of the ruling and the two issues of the port."""
     row = _register_row()
     absent = [
-        citation for citation in ("#613", "`Crank-Git/ja4plus-go#449`") if citation not in row
+        citation
+        for citation in ("#613", "#826", "`Crank-Git/ja4plus-go#449`", "`Crank-Git/ja4plus-go#927`")
+        if citation not in row
     ]
     assert absent == [], f"the row names none of these records: {absent}"
 
@@ -268,62 +256,62 @@ def test_the_register_row_reads_parity_rule_one() -> None:
     assert _register_row().split("|")[4].strip() == "1"
 
 
-def test_the_register_row_states_that_the_two_libraries_agree() -> None:
-    """The row records a reference split and no divergence from the port."""
-    assert "this row records no divergence from the port" in _register_row()
+def test_the_register_row_states_that_the_port_must_follow() -> None:
+    """The row records a divergence from the port, and it states that the port follows."""
+    row = _register_row()
+    assert "this row records a divergence from the port, and the port must follow" in row
 
 
 def test_the_register_row_states_that_the_ruling_is_reversible() -> None:
-    """The row states that a reversal reads every QUIC packet of a datagram."""
+    """The row states that a return to the first-packet reading changes both repositories."""
     assert "The ruling is reversible" in _register_row()
 
 
-def test_the_parser_reads_the_first_byte_at_the_cited_line() -> None:
-    """The line the row names holds the read of the first byte of the datagram."""
+def test_the_parser_splits_a_datagram_at_the_cited_line() -> None:
+    """The line the row names holds the function that splits a datagram."""
     lines = PARSER.read_text(encoding="utf-8").splitlines()
-    assert lines[FIRST_BYTE_LINE - 1].strip() == FIRST_BYTE_TEXT
+    assert lines[SPLIT_LINE - 1].strip() == SPLIT_TEXT
 
 
-def test_the_fingerprinter_reads_the_packet_type_at_the_cited_line() -> None:
-    """The line the row names holds the one read of the packet type of a datagram."""
+def test_the_fingerprinter_reads_every_packet_at_the_cited_line() -> None:
+    """The line the row names holds the function that reads every packet of a datagram."""
     lines = FINGERPRINTER.read_text(encoding="utf-8").splitlines()
-    assert lines[PACKET_TYPE_LINE - 1].strip() == PACKET_TYPE_TEXT
+    assert lines[READ_LINE - 1].strip() == READ_TEXT
 
 
-def test_the_parser_reads_the_type_of_the_first_packet_of_a_coalesced_datagram() -> None:
-    """A datagram of an Initial packet and a Handshake packet reports the Initial type."""
+def test_the_parser_returns_both_packets_of_a_coalesced_datagram() -> None:
+    """A datagram of an Initial packet and a Handshake packet reports both types, in order."""
     initial = _server_initial()
     handshake = handshake_packet()
-    assert long_header_packet_type(initial) == QUIC_INITIAL
-    assert long_header_packet_type(handshake) == QUIC_HANDSHAKE
-    assert long_header_packet_type(initial + handshake) == QUIC_INITIAL
+    packets = long_header_packets(initial + handshake)
+    assert [packet_type for packet_type, _ in packets] == [QUIC_INITIAL, QUIC_HANDSHAKE]
+    assert [packet for _, packet in packets] == [initial, handshake]
 
 
-def test_a_coalesced_server_datagram_fills_point_b() -> None:
-    """The coalesced datagram fills point B, because its first packet is Initial.
+def test_the_parser_stops_at_a_datagram_that_starts_with_no_long_header() -> None:
+    """A short-header packet and a truncated header give an empty list."""
+    assert long_header_packets(b"\x40" + b"\x00" * 20) == []
+    assert long_header_packets(b"") == []
 
-    The reference publishes the server value on the packet that fills point `D`. A
-    later server Handshake packet and client Handshake packet, each in its own
-    datagram, complete the connection and prove the value the coalesced datagram gave
-    point `B`.
-    """
+
+def test_a_coalesced_server_datagram_fills_point_b_and_point_c() -> None:
+    """The coalesced datagram fills both points, so the client Handshake packet gives both values."""
     fingerprinter = JA4LFingerprinter()
-    fingerprinter.process_packet(_to_server(client_initial(CLIENT_DCID), CLIENT_INITIAL_MOMENT))
-    fingerprinter.process_packet(
-        _from_server(_server_initial() + handshake_packet(), SERVER_MOMENT)
-    )
-    fingerprinter.process_packet(_from_server(handshake_packet(), SERVER_HANDSHAKE_MOMENT))
-    result = fingerprinter.process_packet(_to_server(handshake_packet(), CLIENT_HANDSHAKE_MOMENT))
-    assert result == SERVER_VALUE
+    results = [
+        fingerprinter.process_packet(
+            _to_server(client_initial(CLIENT_DCID), CLIENT_INITIAL_MOMENT)
+        ),
+        fingerprinter.process_packet(
+            _from_server(_server_initial() + handshake_packet(), SERVER_MOMENT)
+        ),
+        fingerprinter.process_packet(_to_server(handshake_packet(), CLIENT_HANDSHAKE_MOMENT)),
+    ]
+    assert results == [None, None, SERVER_VALUE]
+    assert fingerprinter.last_extra_fingerprints == [COALESCED_CLIENT_VALUE]
 
 
-def test_a_coalesced_server_datagram_fills_no_point_c() -> None:
-    """The client Handshake packet gives no value after a coalesced datagram alone."""
-    assert _coalesced_connection()[2] is None
-
-
-def test_two_server_datagrams_fill_point_c() -> None:
-    """A server Handshake packet in a datagram of its own gives the client value."""
+def test_two_server_datagrams_fill_point_c_at_the_second_one() -> None:
+    """A server Handshake packet in a datagram of its own gives the same client value."""
     fingerprinter = JA4LFingerprinter()
     results = _separate_connection(fingerprinter)
     assert results[3] == SERVER_VALUE
@@ -345,7 +333,10 @@ def test_the_dissector_writes_a_value_on_the_frame_that_answers_each_datagram() 
 
 
 def test_the_foxio_python_file_holds_no_client_value_for_either_stream() -> None:
-    """The FoxIO Python implementation writes the server value alone on both streams."""
+    """The FoxIO Python implementation writes the server value alone on both streams.
+
+    That file is a record of the pin `16b96d95`, so it decides nothing since #814.
+    """
     for capture, (stream, server_value) in PYTHON_STREAMS.items():
         records = json.loads((VECTORS / f"{capture}.json").read_text(encoding="utf-8"))
         held = [record for record in records if record.get("stream") == stream]

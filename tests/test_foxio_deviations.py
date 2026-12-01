@@ -458,7 +458,7 @@ class TestTheQuicMarkerDeviations:
             assert register[key].issue == TIMING_FORK_OWNER, key
             assert "zeek/testing/Baseline/" in register[key].cause, key
         latency = [key for key in moved if key not in TIMING_FORK_KEYS]
-        assert [register[key].issue for key in latency] == [QUIC_LATENCY_OWNER]
+        assert [register[key].issue for key in latency] == [QUIC_LATENCY_OWNER] * len(latency)
         for key in latency:
             assert "The entry recorded a ruling of #225" in register[key].cause, key
 
@@ -477,12 +477,11 @@ class TestTheQuicMarkerDeviations:
             assert "the marker is the whole difference" in deviation.cause, key
 
 
-# The five entries whose expected-output file publishes no JA4L key. The FoxIO Python
+# The three entries whose expected-output file publishes no JA4L key. #825 removed the two
+# entries of `CVE-2018-6794.pcap`, because ja4plus now writes no value there either. The FoxIO Python
 # implementation deletes both JA4L keys when the run names another method, so the count
 # ja4plus produces has nothing to compare against.
 METHOD_FILTER_KEYS = (
-    "CVE-2018-6794.pcap/JA4L-C",
-    "CVE-2018-6794.pcap/JA4L-S",
     "https-connect.pcap/JA4L-C",
     "https-connect.pcap/JA4L-S",
     "tls-handshake.pcapng/JA4L-S",
@@ -511,7 +510,6 @@ TIMING_FORK_KEYS = (
     "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1",
     "tls3.pcapng/23:49791/JA4L-C.1",
     "tls3.pcapng/24:56684/JA4L-C.1",
-    "tls3.pcapng/25:61884/JA4L-S.1",
     "tls3.pcapng/28:58117/JA4L-C.1",
 )
 TIMING_FORK_OWNER = 622
@@ -788,14 +786,14 @@ class TestTheMarkerRuleCounts:
 CAPABILITY_ISSUE = 129
 
 # The issue that declines HTTP over UDP. The maintainer ruled on 2026-12-01 that JA4H reads
-# HTTP over TCP alone, so the 111 dissector values of an SSDP request record a capability
+# HTTP over TCP alone, so the 117 dissector values of an SSDP request record a capability
 # this project chose not to build.
 UDP_HTTP_ISSUE = 824
 
-# The count of entries that record a capability decline. 72 name #129 and 111 name #824.
+# The count of entries that record a capability decline. 72 name #129 and 117 name #824.
 # #814 added 29 of the #129 entries, because the dissector publishes the raw JA4H form and
 # the raw JA4X form of the decrypted traffic.
-CAPABILITY_ENTRIES = 183
+CAPABILITY_ENTRIES = 189
 
 
 class TestTheKindOfDecline:
