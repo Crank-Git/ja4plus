@@ -233,21 +233,9 @@
     "decided": true,
     "capability": false
   },
-  "badcurveball.pcap/0:55318/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `781_238_9042`, and ja4plus writes the two fields `781_238`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "browsers-x509.pcapng/0:54524/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `56_128_3758` on frame 10, and ja4plus writes `278_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "browsers-x509.pcapng/0:54524/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `1907_112_343076`, and ja4plus writes the two fields `1907_112`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -257,21 +245,9 @@
     "decided": true,
     "capability": false
   },
-  "browsers-x509.pcapng/1:54525/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `7166_41_384963`, and ja4plus writes the two fields `7166_41`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "browsers-x509.pcapng/2:54603/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `78_128_150466` on frame 128, and ja4plus writes `247_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "browsers-x509.pcapng/2:54603/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `2948_229_514055`, and ja4plus writes the two fields `2948_229`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -338,12 +314,6 @@
   "chrome-cloudflare-quic-with-secrets.pcapng/0:57098/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `30_64_830` on frame 10, and ja4plus writes `149_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "chrome-cloudflare-quic-with-secrets.pcapng/0:57098/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `5749_56_15994`, and ja4plus writes the two fields `5749_56`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -476,12 +446,6 @@
   "gre-sample.pcap/0:40264/JA4L-C.1": {
     "issue": 826,
     "cause": "The entry recorded a ruling of #813 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-C value `36_64_63648` on frame 22, and ja4plus writes `26150_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "gre-sample.pcap/0:40264/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The entry recorded a ruling of #813 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes a third field in the JA4L-S value, `22952_63_44015`, and ja4plus writes the two fields `22952_63`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -1583,12 +1547,6 @@
     "decided": true,
     "capability": false
   },
-  "http2-with-cookies.pcapng/0:58847/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `44840_117_48774`, and ja4plus writes the two fields `44840_117`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "http2-with-cookies.pcapng/0:58847/JA4X.1": {
     "cause": "The reference decrypts the TLS 1.3 handshake with the secrets the capture carries, and ja4plus reads no encrypted certificate. Changelog round 26 settled the decision on 2026-08-07, and it is reversible: a program that reads a key log file reads the plain text of the traffic the operator captured, and that capability is larger than fingerprint production.",
     "issue": 129,
@@ -1667,18 +1625,6 @@
     "decided": true,
     "capability": false
   },
-  "https-connect.pcap/0:54723/JA4L-C.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-C value, `45_64_66`, and ja4plus writes the two fields `45_64`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "https-connect.pcap/0:54723/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `13532_57_31654`, and ja4plus writes the two fields `13532_57`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "https-connect.pcap/JA4": {
     "cause": "The FoxIO Rust snapshot and the Wireshark dissector both hold the exact JA4 value ja4plus produces. The FoxIO Python implementation reads no TLS on port 8080, so its expected-output file omits the stream. tests/test_foxio_rust_parity.py measures the match.",
     "issue": 138,
@@ -1688,12 +1634,6 @@
   "https3-301-get.pcap/0:62599/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `33_64_20332` on frame 10, and ja4plus writes `206_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "https3-301-get.pcap/0:62599/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `17805_50_18217`, and ja4plus writes the two fields `17805_50`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -1739,21 +1679,9 @@
     "decided": true,
     "capability": false
   },
-  "latest.pcapng/10:52941/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `53595_109_42401`, and ja4plus writes the two fields `53595_109`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "latest.pcapng/1:52936/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `62_128_930` on frame 23, and ja4plus writes `513_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/1:52936/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `33804_227_35440`, and ja4plus writes the two fields `33804_227`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -1763,21 +1691,9 @@
     "decided": true,
     "capability": false
   },
-  "latest.pcapng/3:52937/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `7096_245_3800`, and ja4plus writes the two fields `7096_245`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "latest.pcapng/5:52938/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `47_128_34471` on frame 117, and ja4plus writes `188_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/5:52938/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `14207_43_18819`, and ja4plus writes the two fields `14207_43`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -1799,12 +1715,6 @@
     "decided": true,
     "capability": false
   },
-  "latest.pcapng/9:52940/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `42103_109_42502`, and ja4plus writes the two fields `42103_109`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "latest.pcapng/JA4H": {
     "issue": 824,
     "cause": "A declined reference value, decided on #824 on 2026-12-01. The dissector writes a JA4H value for an HTTP request in a UDP datagram, an SSDP `M-SEARCH` request here, and ja4plus reads HTTP on TCP alone. `technical_details/JA4H.md` at `aaf2113` names no transport. The Zeek package writes no such value, because `HTTP_Analyzer` of Zeek 8.0.0 derives from `analyzer::tcp::TCP_ApplicationAnalyzer`. The decline covers 111 entries, and ja4plus adds no parser for HTTP over UDP.",
@@ -1820,18 +1730,6 @@
   "latest.pcapng/JA4H_ro": {
     "issue": 823,
     "cause": "The raw JA4H values of the dissector on this capture differ from ja4plus. The value cases of the capture name each difference. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #823 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/JA4L-C": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "latest.pcapng/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -1895,12 +1793,6 @@
     "decided": true,
     "capability": false
   },
-  "macos_tcp_flags.pcap/0:61311/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `17255_63_25178`, and ja4plus writes the two fields `17255_63`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "quic-tls-handshake.pcapng/JA4": {
     "cause": "The FoxIO Rust snapshot holds the exact JA4 value ja4plus produces. The FoxIO Python implementation reads no QUIC handshake, so its expected-output file omits the stream. tests/test_foxio_rust_parity.py measures the match.",
     "issue": 138,
@@ -1916,12 +1808,6 @@
   "sigalg-grease.pcapng/0:56544/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `93_64_1780` on frame 17, and ja4plus writes `303_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "sigalg-grease.pcapng/0:56544/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `5403_120_40492`, and ja4plus writes the two fields `5403_120`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -1997,33 +1883,15 @@
     "decided": true,
     "capability": false
   },
-  "socks-https-example.pcap/0:53554/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `210_64_1594`, and ja4plus writes the two fields `210_64`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "socks-https-example.pcap/2:53555/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `22_64_274` on frame 38, and ja4plus writes `30_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
-  "socks-https-example.pcap/2:53555/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `280_64_18934`, and ja4plus writes the two fields `280_64`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "socks-https-example.pcap/4:53556/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `15_64_318` on frame 68, and ja4plus writes `26_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "socks-https-example.pcap/4:53556/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `233_64_298`, and ja4plus writes the two fields `233_64`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -2057,12 +1925,6 @@
     "decided": true,
     "capability": false
   },
-  "ssh-r.pcap/0:64980/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `32_64_9660`, and ja4plus writes the two fields `32_64`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh-r.pcap/0:64980/JA4SSH.3": {
     "issue": 827,
     "cause": "The dissector writes `c64s64_c33s48_c41s2` on frame 1851, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
@@ -2075,12 +1937,6 @@
     "decided": true,
     "capability": false
   },
-  "ssh-r.pcap/1:46394/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `4171_116_8099`, and ja4plus writes the two fields `4171_116`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh-r.pcap/1:46394/JA4SSH.2": {
     "issue": 827,
     "cause": "The dissector writes `c48s21_c6s5_c4s5` on frame 339, and ja4plus writes no value at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
@@ -2090,12 +1946,6 @@
   "ssh-r.pcap/2:46396/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `12_64_222` on frame 399, and ja4plus writes `184_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh-r.pcap/2:46396/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `3169_116_7225`, and ja4plus writes the two fields `3169_116`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -2117,12 +1967,6 @@
     "decided": true,
     "capability": false
   },
-  "ssh-scp-1050.pcap/0:49237/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `38_64_1921`, and ja4plus writes the two fields `38_64`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh-scp-1050.pcap/JA4SSH": {
     "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
@@ -2141,12 +1985,6 @@
     "decided": true,
     "capability": false
   },
-  "ssh2-malformed.pcap/0:61672/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `462_60_984`, and ja4plus writes the two fields `462_60`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh2-malformed.pcap/JA4SSH": {
     "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
@@ -2156,12 +1994,6 @@
   "ssh2-moloch-crash.pcap/0:61672/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `7_64_45` on frame 11, and ja4plus writes `6310_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2-moloch-crash.pcap/0:61672/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `462_60_984`, and ja4plus writes the two fields `462_60`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -2177,21 +2009,9 @@
     "decided": true,
     "capability": false
   },
-  "ssh2.pcapng/11:57374/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `49308_110_50750`, and ja4plus writes the two fields `49308_110`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh2.pcapng/12:57375/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `55_128_80306` on frame 288, and ja4plus writes `563_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/12:57375/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `3217_119_5882`, and ja4plus writes the two fields `3217_119`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -2201,21 +2021,9 @@
     "decided": true,
     "capability": false
   },
-  "ssh2.pcapng/13:57376/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `18693_241_16515`, and ja4plus writes the two fields `18693_241`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh2.pcapng/14:57377/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `77_128_1108` on frame 300, and ja4plus writes `2645_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/14:57377/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `12897_50_15471`, and ja4plus writes the two fields `12897_50`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -2255,21 +2063,9 @@
     "decided": true,
     "capability": false
   },
-  "ssh2.pcapng/5:57368/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `12517_53_15110`, and ja4plus writes the two fields `12517_53`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "ssh2.pcapng/8:57371/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `56_128_1303` on frame 170, and ja4plus writes `234_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/8:57371/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `55492_235_57471`, and ja4plus writes the two fields `55492_235`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -2300,12 +2096,6 @@
   "ssh2.pcapng/JA4L-C": {
     "issue": 826,
     "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "ssh2.pcapng/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -3203,12 +2993,6 @@
     "decided": true,
     "capability": false
   },
-  "sshv1.pcap/0:1022/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `28494_61_44083`, and ja4plus writes the two fields `28494_61`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "sshv1.pcap/0:1022/JA4SSH.1": {
     "issue": 827,
     "cause": "The dissector writes `c20s12_c18s21_c10s1` on frame 72, and ja4plus writes `c20s20_c18s25_c10s1` at this occurrence. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #827 owns it.",
@@ -3242,12 +3026,6 @@
   "tcpdump-geneve.pcap/0:51225/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `93_64_124` on frame 13, and ja4plus writes `3418_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tcpdump-geneve.pcap/0:51225/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `24_64_380`, and ja4plus writes the two fields `24_64`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -3353,21 +3131,9 @@
     "decided": true,
     "capability": false
   },
-  "tls3.pcapng/10:63251/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `34691_38_35096`, and ja4plus writes the two fields `34691_38`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "tls3.pcapng/11:63252/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `15_128_1312` on frame 214, and ja4plus writes `66_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/11:63252/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `2442_57_3520`, and ja4plus writes the two fields `2442_57`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -3377,33 +3143,15 @@
     "decided": true,
     "capability": false
   },
-  "tls3.pcapng/12:63253/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `36498_35_37058`, and ja4plus writes the two fields `36498_35`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "tls3.pcapng/13:63254/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `15_128_115` on frame 966, and ja4plus writes `71_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
-  "tls3.pcapng/13:63254/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `33515_32_35062`, and ja4plus writes the two fields `33515_32`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "tls3.pcapng/14:63255/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `11_128_453` on frame 973, and ja4plus writes `53_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/14:63255/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `33738_33_35118`, and ja4plus writes the two fields `33738_33`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -3449,12 +3197,6 @@
     "decided": true,
     "capability": false
   },
-  "tls3.pcapng/7:63248/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `34615_35_39381`, and ja4plus writes the two fields `34615_35`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
-    "decided": true,
-    "capability": false
-  },
   "tls3.pcapng/8:63249/JA4H_r.1": {
     "issue": 823,
     "cause": "The dissector ends the raw JA4H value in `__` where ja4plus writes `_`. `wireshark/source/packet-ja4.c` writes an empty cookie part as an empty string, so a request with no cookie ends in two separators. Crank-Git/ja4plus-go#887 measured the same difference in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #823 owns it.",
@@ -3470,12 +3212,6 @@
   "tls3.pcapng/9:63250/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `13_128_93` on frame 580, and ja4plus writes `64_128`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/9:63250/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `36549_35_36327`, and ja4plus writes the two fields `36549_35`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
@@ -3506,12 +3242,6 @@
   "tls3.pcapng/JA4L-C": {
     "issue": 826,
     "cause": "The dissector and ja4plus write JA4L-C on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "tls3.pcapng/JA4L-S": {
-    "issue": 826,
-    "cause": "The dissector and ja4plus write JA4L-S on a different set of streams or occurrences of this capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
     "decided": true,
     "capability": false
   },
@@ -3608,12 +3338,6 @@
   "v6.pcap/0:1022/JA4L-C.1": {
     "issue": 826,
     "cause": "The dissector writes the JA4L-C value `271_64_25298` on frame 22, and ja4plus writes `39940_64`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
-    "decided": true,
-    "capability": false
-  },
-  "v6.pcap/0:1022/JA4L-S.1": {
-    "issue": 825,
-    "cause": "The dissector writes a third field in the JA4L-S value, `28494_61_44083`, and ja4plus writes the two fields `28494_61`. Crank-Git/ja4plus-go#888 measured the third field in the port. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #825 owns it.",
     "decided": true,
     "capability": false
   },
