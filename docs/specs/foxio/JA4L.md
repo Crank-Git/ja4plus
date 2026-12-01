@@ -158,6 +158,35 @@ server SYN-ACK.
 
 ### R4 — The image states three parts, and two FoxIO implementations write three
 
+**The maintainer ruled on 2026-12-01 that JA4L and JA4LS write three parts, and the ruling
+reverses #225.** #825 holds the ruling. The FoxIO Python code that wrote two parts is
+deleted, and both current references write three: the Wireshark dissector at the pin
+`aaf2113` and the Zeek package.
+
+**Part c is the one-way latency of the application handshake.** The dissector writes it
+at `wireshark/source/packet-ja4.c:1393-1412`.
+
+- `D` is the first client packet with payload, after the first bare ACK of the handshake.
+  The dissector sets it at `.c:1348`.
+- `E` is the first server packet with payload after `D`. The dissector sets it at `.c:1364`.
+- `F` is the first client packet with payload after `E`. The dissector sets it at `.c:1388`.
+- Part c of `JA4LS` is half the time from `D` to `E`, and part c of `JA4L` is half the time
+  from `E` to `F`.
+
+**The dissector writes both values on the frame that fills `F`, so the time of emission
+moves as well as the format.** A connection whose client sends no payload after the first
+server payload gives no value. `ja4plus` follows the same rule, and the value of a QUIC
+connection keeps the marker `quic` as its third part.
+
+**One reading stays open.** The dissector writes `<latency>_<ttl>_tcp` at `.c:1367-1380`
+on the frame that fills `E`, when the Wireshark HTTP dissector tags that frame. No
+committed vector holds such a value. `ja4plus` writes the numeric part c on `F` for every
+TCP connection, and the register row of #825 holds the question for the maintainer.
+
+**The paragraphs below are the record of #225 and the reading that stood from 2026-08-08
+to 2026-12-01.** They state the reason `ja4plus` wrote two parts. #825 superseded that
+reason, and the statements below about `ja4plus` describe the earlier state.
+
 **#225 settled this rule on 2026-08-08. `ja4plus` writes two timing parts.** The rule keeps
 the vector fallback, and it now states the reason rather than an open question. Two FoxIO
 implementations write three parts and two write two parts.
@@ -389,24 +418,27 @@ field is named. A field this table does not name is a field nobody read.**
 
 ### The disagreements
 
-**D1 — `ja4l.py` writes two parts, and the image states three.**
+**D1 — `ja4l.py` wrote two parts, and the image states three. #825 closed it.**
 
-`ja4l.py:408`, `ja4l.py:423`, `ja4l.py:439`, `ja4l.py:504` and `ja4l.py:549` each write
-`"{}_{}"`. R4 states that the image labels three parts, and that the Wireshark dissector and
-the Zeek script both write three.
+`_tcp_server_value` and `_tcp_application_values` now write `"{}_{}_{}"`, on the packet that
+fills point `F`.
+R4 states the ruling of 2026-12-01.
 
-Measured on 2026-08-08 in this worktree.
+Measured on 2026-12-01 in this worktree, against the dissector at the pin `aaf2113`.
 
 ```
 foxio wireshark/test/testdata/https-connect.pcap.json (ja4.ja4l) : 45_64_66
-ja4plus JA4L-C on tests/foxio_vectors/https-connect.pcap          : 45_64
+ja4plus JA4L-C on tests/foxio_vectors/https-connect.pcap          : 45_64_66
 ```
 
-Part a and part b agree. This project publishes no part c.
+Part a, part b and part c agree on every stream of the capture set where the point `C` rule
+agrees. #826 owns the streams where part b differs.
 
-**The Python reference and the Rust reference agree with this project**, and every one of
-the 116 JA4L values in `tests/foxio_vectors/*.json` holds two parts. **#225 settled this on
-2026-08-08: the two timing parts stay.** R4 holds the reason.
+**The record of #225.** The paragraph below is the superseded reading, quoted rather than
+rewritten.
+
+> `ja4l.py:408`, `ja4l.py:423`, `ja4l.py:439`, `ja4l.py:504` and `ja4l.py:549` each write
+> `"{}_{}"`. This project publishes no part c. The two timing parts stay.
 
 **D2 — `ja4l.py:227` computes no distance for the VPN case the image works.**
 

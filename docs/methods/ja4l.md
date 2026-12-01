@@ -27,8 +27,8 @@ JA4L-C=<latency>_<ttl>_<application latency>
 JA4L-C=<latency>_<ttl>_quic
 ```
 
-`ja4plus/fingerprinters/ja4l.py:866` builds the TCP form, and
-`ja4plus/fingerprinters/ja4l.py:701` builds the QUIC form.
+`ja4plus/fingerprinters/ja4l.py:855` builds the TCP form, and
+`ja4plus/fingerprinters/ja4l.py:690` builds the QUIC form.
 
 ## The parts
 

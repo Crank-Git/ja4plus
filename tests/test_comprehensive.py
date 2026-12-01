@@ -666,7 +666,13 @@ def _conn_before_point_f(now):
     """Return a connection state that holds points `A` to `E`, so the next client packet fills `F`."""
     return {
         "proto": "tcp",
-        "timestamps": {"A": now - 0.050, "B": now - 0.040, "C": now - 0.030, "D": now - 0.025, "E": now - 0.010},
+        "timestamps": {
+            "A": now - 0.050,
+            "B": now - 0.040,
+            "C": now - 0.030,
+            "D": now - 0.025,
+            "E": now - 0.010,
+        },
         "ttls": {"client": 128, "server": 64},
         "isns": {("10.0.0.1", 54321): 0, ("10.0.0.2", 443): 0},
         "client_port": 54321,
@@ -730,9 +736,11 @@ class TestJA4LComprehensive(unittest.TestCase):
         """JA4L format is JA4L-X=<latency_us>_<ttl>_<latency_us>."""
         now = time.time()
         conn = _conn_before_point_f(now)
-        packet = IP(src="10.0.0.1", dst="10.0.0.2", ttl=128) / TCP(
-            sport=54321, dport=443, flags="PA", seq=6, ack=6
-        ) / Raw(b"again")
+        packet = (
+            IP(src="10.0.0.1", dst="10.0.0.2", ttl=128)
+            / TCP(sport=54321, dport=443, flags="PA", seq=6, ack=6)
+            / Raw(b"again")
+        )
         packet.time = now
         fp = generate_ja4l(packet, conn)
         self.assertIsNotNone(fp)
@@ -914,9 +922,11 @@ class TestFormatConsistency(unittest.TestCase):
     def test_ja4l_server_format_regex(self):
         now = time.time()
         conn = _conn_before_point_f(now)
-        packet = IP(src="10.0.0.1", dst="10.0.0.2", ttl=128) / TCP(
-            sport=54321, dport=443, flags="PA", seq=6, ack=6
-        ) / Raw(b"again")
+        packet = (
+            IP(src="10.0.0.1", dst="10.0.0.2", ttl=128)
+            / TCP(sport=54321, dport=443, flags="PA", seq=6, ack=6)
+            / Raw(b"again")
+        )
         packet.time = now
         fp = generate_ja4l(packet, conn)
         self.assertRegex(fp, r"^JA4L-S=\d+_\d+_\d+$")

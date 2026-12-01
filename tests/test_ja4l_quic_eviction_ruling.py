@@ -194,9 +194,9 @@ def test_the_register_names_the_one_call_site_of_the_restart() -> None:
     absent = [
         citation
         for citation in (
-            "`ja4plus/fingerprinters/ja4l.py:483`",
-            "`ja4plus/fingerprinters/ja4l.py:526`",
-            "`ja4plus/fingerprinters/ja4l.py:647-714`",
+            "`ja4plus/fingerprinters/ja4l.py:472`",
+            "`ja4plus/fingerprinters/ja4l.py:515`",
+            "`ja4plus/fingerprinters/ja4l.py:636-703`",
         )
         if citation not in row
     ]
@@ -239,12 +239,12 @@ def test_the_register_row_reads_parity_rule_one() -> None:
 def test_the_module_holds_one_call_site_of_the_restart() -> None:
     """`_restart_connection` holds one call site in the whole JA4L module."""
     tree = ast.parse(FINGERPRINTER.read_text(encoding="utf-8"))
-    assert _call_lines(tree, RESTART) == [526]
+    assert _call_lines(tree, RESTART) == [515]
 
 
 def test_the_tcp_path_holds_that_one_call_site() -> None:
     """`_tcp_ja4l` holds the one call that drops the points of a connection."""
-    assert _call_lines(_function("_tcp_ja4l"), RESTART) == [526]
+    assert _call_lines(_function("_tcp_ja4l"), RESTART) == [515]
 
 
 def test_the_quic_path_drops_the_points_of_a_connection_nowhere() -> None:
@@ -284,16 +284,68 @@ def test_a_second_tcp_connection_on_one_four_tuple_reports_its_own_server_value(
         server_sequence = sequence + 7
         steps = (
             (CLIENT_IP, SERVER_IP, CLIENT_PORT, 443, "S", sequence, 0, b"", 0.0),
-            (SERVER_IP, CLIENT_IP, 443, CLIENT_PORT, "SA", server_sequence, sequence + 1, b"", 0.010),
-            (CLIENT_IP, SERVER_IP, CLIENT_PORT, 443, "A", sequence + 1, server_sequence + 1, b"", 0.020),
-            (CLIENT_IP, SERVER_IP, CLIENT_PORT, 443, "PA", sequence + 1, server_sequence + 1, b"ab", 0.030),
-            (SERVER_IP, CLIENT_IP, 443, CLIENT_PORT, "PA", server_sequence + 1, sequence + 3, b"cd", 0.050),
-            (CLIENT_IP, SERVER_IP, CLIENT_PORT, 443, "PA", sequence + 3, server_sequence + 3, b"ef", 0.060),
+            (
+                SERVER_IP,
+                CLIENT_IP,
+                443,
+                CLIENT_PORT,
+                "SA",
+                server_sequence,
+                sequence + 1,
+                b"",
+                0.010,
+            ),
+            (
+                CLIENT_IP,
+                SERVER_IP,
+                CLIENT_PORT,
+                443,
+                "A",
+                sequence + 1,
+                server_sequence + 1,
+                b"",
+                0.020,
+            ),
+            (
+                CLIENT_IP,
+                SERVER_IP,
+                CLIENT_PORT,
+                443,
+                "PA",
+                sequence + 1,
+                server_sequence + 1,
+                b"ab",
+                0.030,
+            ),
+            (
+                SERVER_IP,
+                CLIENT_IP,
+                443,
+                CLIENT_PORT,
+                "PA",
+                server_sequence + 1,
+                sequence + 3,
+                b"cd",
+                0.050,
+            ),
+            (
+                CLIENT_IP,
+                SERVER_IP,
+                CLIENT_PORT,
+                443,
+                "PA",
+                sequence + 3,
+                server_sequence + 3,
+                b"ef",
+                0.060,
+            ),
         )
         for source, target, sport, dport, flags, seq, ack, payload, offset in steps:
-            packet = IP(src=source, dst=target) / TCP(
-                sport=sport, dport=dport, flags=flags, seq=seq, ack=ack
-            ) / Raw(payload)
+            packet = (
+                IP(src=source, dst=target)
+                / TCP(sport=sport, dport=dport, flags=flags, seq=seq, ack=ack)
+                / Raw(payload)
+            )
             packet.time = start + offset
             result = fingerprinter.process_packet(packet)
         values.append(result)

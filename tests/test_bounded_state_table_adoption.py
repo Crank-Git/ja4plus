@@ -130,7 +130,9 @@ def test_ja4l_reads_a_handshake_whose_span_passes_the_maximum_age():
     fingerprinter.process_packet(
         _tcp("10.0.0.2", 443, "10.0.0.1", 50000, "SA", 1500.0, seq=0, ack=1)
     )
-    fingerprinter.process_packet(_tcp("10.0.0.1", 50000, "10.0.0.2", 443, "A", 2000.0, seq=1, ack=1))
+    fingerprinter.process_packet(
+        _tcp("10.0.0.1", 50000, "10.0.0.2", 443, "A", 2000.0, seq=1, ack=1)
+    )
     fingerprinter.process_packet(
         _tcp("10.0.0.1", 50000, "10.0.0.2", 443, "PA", 2500.0, seq=1, ack=1, payload=b"ab")
     )

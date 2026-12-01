@@ -127,8 +127,7 @@ def test_a_retransmitted_syn_ack_reports_no_second_server_value():
     """
     handshake = _handshake(0.000)
     values = _values(
-        [handshake[0], handshake[1], _server("SA", 0, 1, 0.0015), handshake[2]]
-        + _exchange(0.000)
+        [handshake[0], handshake[1], _server("SA", 0, 1, 0.0015), handshake[2]] + _exchange(0.000)
     )
     assert values == ["JA4L-S=500_64_2000", "JA4L-C=1000_128_4000"]
 
