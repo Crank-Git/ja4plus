@@ -67,10 +67,9 @@ The `raw` field sorts both cookie lists by the cookie name, and the `raw_origina
 field holds the wire order of both. The base value hashes the two sorted strings, so the
 `raw` field is the pre-image of part c and of part d.
 
-**A request that carries no cookie ends after the header names and one underscore.** Both
-forms end that way. The FoxIO Python reference appends the two cookie fields only when the
-request holds a cookie, and the Wireshark dissector writes two trailing underscores.
-`Crank-Git/ja4plus-go#285` holds that reference split, and the maintainer rules it.
+**A request that carries no cookie ends after the header names and two underscores.** Both
+forms end that way, as the Wireshark dissector writes them. The dissector writes the cookie
+part on every request, and an empty part is an empty string. #823 adopted that form.
 
 **The FoxIO per-stream expected-output files publish `JA4H_ro` alone.** The per-packet
 files of the Wireshark dissector publish both keys, and

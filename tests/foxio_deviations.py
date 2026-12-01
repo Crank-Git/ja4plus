@@ -60,7 +60,7 @@ denies a citation in other words fails the gate. Reword the cause. A gate that m
 ruling costs more than a gate that asks a question.
 
 The rule runs in one direction. An entry that cites no ruling may still carry the
-marker, which 25 of the 544 decided entries do. A FoxIO Rust snapshot settled those by
+marker, which 25 of the 390 decided entries do. A FoxIO Rust snapshot settled those by
 measurement, and no person decided them. The 25 are the 24 entries of #138 and the one
 entry of #151. #814 moved the reference to the dissector, and the dissector agrees with
 ja4plus on the 10 entries of #138 and the 4 entries of #151 that left the register.
@@ -93,10 +93,10 @@ decline, and `tests/test_precedence_exception.py` reads this field for that bar.
 held the same fact as a set of issue numbers inside that test file, and #341 moved it
 here.
 
-183 entries record a capability decline today. 72 name #129: `ja4plus` reads no
+189 entries record a capability decline today. 72 name #129: `ja4plus` reads no
 encrypted request and no encrypted certificate, by a ruling Changelog round 26 settled.
 #814 added 29 of them, because the dissector publishes `ja4.ja4h_r` and `ja4.ja4x_r` for
-the decrypted traffic and the FoxIO Python file published neither key. 111 name #824:
+the decrypted traffic and the FoxIO Python file published neither key. 117 name #824:
 JA4H reads HTTP over TCP alone, by the ruling of 2026-12-01.
 
 ## How to remove an entry
