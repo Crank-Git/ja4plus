@@ -452,8 +452,12 @@ class TestTheQuicMarkerDeviations:
         register = load_register()
         assert self._entries() == {}
         moved = sorted(key for key in QUIC_MARKER_KEYS if key in register)
-        assert [register[key].issue for key in moved] == [QUIC_LATENCY_OWNER] * 7
-        for key in moved:
+        # The maintainer ruled on 2026-12-01 that #622 stands, so one of the seven moved on
+        # to a decline under #622 that cites the Zeek baseline.
+        assert register[TIMING_FORK_KEY].issue == TIMING_FORK_OWNER
+        latency = [key for key in moved if key != TIMING_FORK_KEY]
+        assert [register[key].issue for key in latency] == [QUIC_LATENCY_OWNER] * 6
+        for key in latency:
             assert "The entry recorded a ruling of #225" in register[key].cause, key
 
     def test_every_settled_entry_is_decided(self):
@@ -497,6 +501,10 @@ JA4L_OWNER = 272
 # The issue that owns the JA4L latency the dissector reads differently. #814 moved every
 # JA4L entry that read the FoxIO Python file to it.
 QUIC_LATENCY_OWNER = 826
+
+# The one QUIC key the #622 ruling keeps, and the issue that declines the dissector value.
+TIMING_FORK_KEY = "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1"
+TIMING_FORK_OWNER = 622
 
 # The two method filter keys whose comparison the dissector reaches and passes. The other
 # three moved to #826, because the dissector writes a JA4L value on those captures.

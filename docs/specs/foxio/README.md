@@ -26,8 +26,16 @@ maintainer ruled on 2026-11-30 to adopt this order, and #814 records the ruling.
 3. The Zeek package is the second reading. It decides where the dissector reports no
    value.
 
-**If the dissector and the Zeek package disagree, record both readings and ask the
-maintainer.** `.claude/rules/conformance.md` states that procedure.
+**If the dissector and the Zeek package disagree, record both readings.**
+`.claude/rules/conformance.md` states that procedure.
+
+**The maintainer set a standing rule on 2026-12-01, and #814 records it.**
+
+- Where the dissector and the Zeek package disagree, and the Zeek package agrees with the
+  value `ja4plus` writes, `ja4plus` keeps its value. The register records the dissector
+  value as a decline that cites the Zeek package.
+- Every other disagreement goes to the maintainer. That covers a Zeek reading that agrees
+  with the dissector, and a Zeek reading that agrees with neither.
 
 **The maintainer ruled on 2026-12-01 how the conformance suite reads the reference.**
 #814 records both parts.
@@ -67,17 +75,18 @@ that read on 2026-12-01.
 | `#789`, the ALPN end byte | `technical_details/JA4.md:95-101` and `set_ja4s_alpn` of the dissector | None. #811 reversed #789 on 2026-11-30. |
 | The JA4L protocol marker, #225 | The dissector writes `quic` as the third part, for example `264_64_quic` | None. |
 | The JA4L comparison on a file that holds no JA4L key, #272 | The dissector publishes a JA4L value on all three captures | None. The ruling no longer applies, and #826 owns the three entries. |
+| The 25 entries of #138 and #151 that rest on the FoxIO Rust snapshot | The snapshot of the record pin `16b96d95` | None. They stay decided as records, under part 1 of the ruling of 2026-12-01. |
 | The zero sentinel of an empty list | The dissector writes `000000000000`, for example in `http1.pcapng.json` | None. |
 | The empty option list and the zero fields of JA4T | The dissector writes `00`, for example `8192_2-1-3-1-1-8_1440_00` in `sshv1.pcap.json` | None. |
-| The window a connection holds open at the end of a capture, #214 | None | The dissector writes no such window. The order of authority ranks it above the Zeek package. |
-| The flag test that selects the SYN of a JA4T value, `Crank-Git/ja4plus-go#126` and #543 | The dissector at `aaf2113` masks the flags, as `ja4plus` does | `Crank-Git/ja4plus-go#890` asks whether #126, #543 and `FR-parity-42` hold. |
-| The JA4L-S timing fork, #622 | None | The order of authority breaks the tie of two against two in favor of the dissector. |
-| The JA4H method code outside the nine Rust names | None | #814 read no dissector rule for this row. |
-| The JA4L points a QUIC connection holds at point D | None | #814 read no dissector rule for this row. |
-| The frame that emits a JA4H value, #607 | None | #814 read no dissector rule for this row. |
-| The QUIC packets of one datagram that JA4L reads, #613 | None | #814 read no dissector rule for this row. |
-| A QUIC JA4L server value without point D | None | #814 read no dissector rule for this row. |
-| The QUIC packet that fills JA4L point B | None | #814 read no dissector rule for this row. |
+| The window a connection holds open at the end of a capture, #214 | `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103`, which calls `do_ja4ssh` from `connection_state_remove` | None. The maintainer ruled on 2026-12-01 that #214 stands, and the register declines the dissector reading. |
+| The flag test that selects the SYN of a JA4T value, `Crank-Git/ja4plus-go#126` and #543 | The dissector at `aaf2113` masks the flags, as `ja4plus` does | None here. `Crank-Git/ja4plus-go#890` holds the question of the port. |
+| The JA4L-S timing fork, #622 | `zeek/testing/Baseline/tests.ja4-conn-quic/output:2`, which holds `10990_56_q` | None. The maintainer ruled on 2026-12-01 that #622 stands, and the register declines the dissector value. |
+| The JA4H method code outside the nine Rust names | None | #830 reads the dissector rule for this row. |
+| The JA4L points a QUIC connection holds at point D | None | #830 reads the dissector rule for this row. |
+| The frame that emits a JA4H value, #607 | None | #830 reads the dissector rule for this row. |
+| The QUIC packets of one datagram that JA4L reads, #613 | None | #830 reads the dissector rule for this row. |
+| A QUIC JA4L server value without point D | None | #830 reads the dissector rule for this row. |
+| The QUIC packet that fills JA4L point B | None | #830 reads the dissector rule for this row. |
 
 **#814 changed no fingerprinter.** A row with an open question keeps the behavior it
 records until the maintainer rules on it.

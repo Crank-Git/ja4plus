@@ -288,8 +288,8 @@
     "capability": false
   },
   "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-S value `9285_56_quic` on frame 52, and ja4plus writes `10990_56_quic`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it. #622 ruled on 2026-08-15 that this project declines to converge on this timing part, and ja4plus keeps `10990`. The order of authority of 2026-12-01 ranks the dissector reading `9285` above the Zeek reading `10990`, so the maintainer decides whether #622 stands. No worker converges on `9285` before that decision.",
+    "cause": "A declined reference value, decided on #622. The dissector at `aaf2113` writes `9285_56_quic` on frame 10, and ja4plus writes `10990_56_quic`. The maintainer ruled on 2026-12-01 that #622 stands: `zeek/testing/Baseline/tests.ja4-conn-quic/output:2` at `aaf2113` holds `10990_56_q`, so the Zeek package agrees with ja4plus on the timing part. Crank-Git/ja4plus-go writes `9285_56_quic`, so the two ports keep this one disagreement.",
+    "issue": 622,
     "decided": true,
     "capability": false
   },
@@ -2124,13 +2124,13 @@
     "capability": false
   },
   "ssh-scp-1050.pcap/JA4SSH": {
-    "cause": "A decided divergence from the FoxIO Python reference, decided on #214. `python/ja4.py:610` reads `#finalize_ja4ssh() if 'ja4ssh' in output_types else None`, so the reference runs no end-of-capture step and it emits no trailing window for a connection that sends no FIN+ACK packet. ja4plus emits the window a connection holds open when the capture ends, as `rust/ja4/src/ssh.rs:45-55` and `zeek/ja4ssh/main.zeek:160-164` do.",
+    "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
     "issue": 214,
     "capability": false
   },
   "ssh.pcapng/JA4SSH": {
-    "cause": "A decided divergence from the FoxIO Python reference, decided on #214. `python/ja4.py:610` reads `#finalize_ja4ssh() if 'ja4ssh' in output_types else None`, so the reference runs no end-of-capture step and it emits no trailing window for a connection that sends no FIN+ACK packet. ja4plus emits the window a connection holds open when the capture ends, as `rust/ja4/src/ssh.rs:45-55` and `zeek/ja4ssh/main.zeek:160-164` do.",
+    "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
     "issue": 214,
     "capability": false
@@ -2148,7 +2148,7 @@
     "capability": false
   },
   "ssh2-malformed.pcap/JA4SSH": {
-    "cause": "A decided divergence from the FoxIO Python reference, decided on #214. `python/ja4.py:610` reads `#finalize_ja4ssh() if 'ja4ssh' in output_types else None`, so the reference runs no end-of-capture step and it emits no trailing window for a connection that sends no FIN+ACK packet. ja4plus emits the window a connection holds open when the capture ends, as `rust/ja4/src/ssh.rs:45-55` and `zeek/ja4ssh/main.zeek:160-164` do.",
+    "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
     "issue": 214,
     "capability": false
@@ -2166,7 +2166,7 @@
     "capability": false
   },
   "ssh2-moloch-crash.pcap/JA4SSH": {
-    "cause": "A decided divergence from the FoxIO Python reference, decided on #214. `python/ja4.py:610` reads `#finalize_ja4ssh() if 'ja4ssh' in output_types else None`, so the reference runs no end-of-capture step and it emits no trailing window for a connection that sends no FIN+ACK packet. ja4plus emits the window a connection holds open when the capture ends, as `rust/ja4/src/ssh.rs:45-55` and `zeek/ja4ssh/main.zeek:160-164` do.",
+    "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
     "issue": 214,
     "capability": false
@@ -2310,7 +2310,7 @@
     "capability": false
   },
   "ssh2.pcapng/JA4SSH": {
-    "cause": "A decided divergence, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector writes no JA4SSH value for such a window. Stream 14 ends with no FIN+ACK packet, so ja4plus writes `c36s52_c42s76_c51s2` as its second window, and the dissector holds the first window alone. The Rust snapshot of the pin `16b96d95` and the Zeek baseline `Scripts.ja4-ssh2` each hold the same second value as ja4plus.",
+    "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus. Stream 14 ends with no FIN+ACK packet, so ja4plus writes `c36s52_c42s76_c51s2` as its second window, and the dissector holds the first window alone.",
     "issue": 214,
     "decided": true,
     "capability": false
@@ -3252,7 +3252,7 @@
     "capability": false
   },
   "tcpdump-geneve.pcap/JA4SSH": {
-    "cause": "A decided divergence from the FoxIO Python reference, decided on #214. `python/ja4.py:610` reads `#finalize_ja4ssh() if 'ja4ssh' in output_types else None`, so the reference runs no end-of-capture step and it emits no trailing window for a connection that sends no FIN+ACK packet. ja4plus emits the window a connection holds open when the capture ends, as `rust/ja4/src/ssh.rs:45-55` and `zeek/ja4ssh/main.zeek:160-164` do.",
+    "cause": "A declined reference value, decided on #214. ja4plus emits the window a connection holds open when the capture ends, and the dissector at `aaf2113` writes no JA4SSH value for such a window. The maintainer ruled on 2026-12-01 that #214 stands: `zeek/scripts/fingerprints/ja4ssh/main.zeek:98-103` at `aaf2113` calls `do_ja4ssh` from `connection_state_remove`, so the Zeek package writes the window and agrees with ja4plus.",
     "decided": true,
     "issue": 214,
     "capability": false

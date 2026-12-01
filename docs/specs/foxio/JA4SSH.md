@@ -515,7 +515,8 @@ Two reasons carry the ruling.
    held that value.
 
 **`tests/foxio_vectors/ssh2.pcapng.json` holds a different second value, and the conflict
-resolves.** `.claude/rules/external-apis.md` states that `python/test/testdata/` decides
+resolves.** `.claude/rules/external-apis.md` stated at the pin `16b96d95` that
+`python/test/testdata/` decides
 where it and a Rust snapshot both carry a value for one method on one stream. Here the
 Python value is `c36s36_c0s0_c2s0`, which #97 declines, so the precedence rule points at a
 value this project already declined. The decline outranks it, and the Rust snapshot

@@ -510,8 +510,8 @@ D4 states its cause and its evidence.
 
 **The Wireshark reference does hold a value for two of the three filtered captures.**
 `wireshark/test/testdata/https-connect.pcap.json` holds `"ja4.ja4l": ["45_64_66"]`, and
-`.claude/rules/external-apis.md` states that `python/test/testdata/` decides where both hold
-a value for one method on one connection. Here the Python file holds none.
+`.claude/rules/external-apis.md` stated at the pin `16b96d95` that `python/test/testdata/`
+decides where both hold a value for one method on one connection. Here the Python file holds none.
 
 ## The search for a reference value
 

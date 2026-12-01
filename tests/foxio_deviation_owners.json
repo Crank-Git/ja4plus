@@ -80,6 +80,11 @@
       "state": "open",
       "title": "Read a JA4H request path that holds a space, and rule the empty header list"
     },
+    "622": {
+      "epic": false,
+      "state": "closed",
+      "title": "Decide which FoxIO vector set is authoritative for JA4L timing, because the two ports disagree on one value"
+    },
     "789": {
       "epic": false,
       "state": "open",

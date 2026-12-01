@@ -116,9 +116,11 @@ of the suite can read a frame, because the source it reads states none.
 
 ### Why the suite compares no frame
 
-**The suite compares the FoxIO Python reference, and the dissector holds a different value
-set.** A per-frame comparison reads a new source. It therefore adds no discrimination to
-any case the suite runs today.
+**At the pin `16b96d95`, the suite compared the FoxIO Python reference, and the dissector
+held a different value set.** A per-frame comparison read a new source, so it added no
+discrimination to any case the suite ran then. **#814 made the dissector the reference at
+the pin `aaf2113`.** The suite still compares one value set for each stream, so the reading
+below about the frame still holds.
 
 **#736 measured what that comparison would report on 2026-08-16.** The measurement ran the
 `Processor` over each of the 26 captures this project holds, it numbered each packet, and
@@ -168,6 +170,24 @@ workflow for the present count, and never a record of a past measurement.
 counts.** `tests/test_conformance_frame_discrimination.py` holds this whole reading. A
 source that starts to state a frame therefore fails a case there, and it leaves no reader
 with a stale rule.
+
+## When the dissector and the Zeek package disagree
+
+**The FoxIO reference follows an order of authority, and `docs/specs/foxio/README.md`
+states it.** The specification text decides first, the Wireshark dissector second, and the
+Zeek package third. If the dissector and the Zeek package disagree, record both readings.
+
+**The maintainer set a standing rule on 2026-12-01, and #814 records it.**
+
+- Where the dissector and the Zeek package disagree, and the Zeek package agrees with the
+  value `ja4plus` writes, `ja4plus` keeps its value. The register records the dissector
+  value as a decline that cites the Zeek package.
+- Every other disagreement goes to the maintainer. That covers a Zeek reading that agrees
+  with the dissector, and a Zeek reading that agrees with neither.
+
+**A ruling under this rule moves no fingerprint.** The ruling of #214 and the ruling of
+#622 are the first two. Each one keeps the value `ja4plus` writes, and each one cites the
+Zeek package.
 
 ## When the FoxIO reference holds a defect
 

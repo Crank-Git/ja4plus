@@ -52,11 +52,12 @@ READINGS = (
     ("9285_56", "FoxIO Rust"),
 )
 
-# The register entry that records the value, and the issue that owns it. #225 owned it
-# until #814 moved the reference to the dissector, and #826 owns the latency difference.
+# The register entry that declines the dissector value, and the issue that owns it. #225
+# owned it until #814 moved the reference to the dissector. The maintainer ruled on
+# 2026-12-01 that #622 stands, and the entry cites the Zeek baseline.
 DEVIATION_KEY = "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1"
-DEVIATION_ISSUE = 826
-RULING_ISSUE = "#622"
+DEVIATION_ISSUE = 622
+RULING_ISSUE = "tests.ja4-conn-quic"
 
 
 def _register_row() -> str:
@@ -151,7 +152,7 @@ def test_the_four_readings_split_two_against_two() -> None:
 
 
 def test_the_deviation_register_declines_the_value_under_the_earlier_ruling() -> None:
-    """`tests/foxio_deviations.json` records the value, and its cause names the #622 fork."""
+    """`tests/foxio_deviations.json` declines the dissector value under #622, citing Zeek."""
     register = json.loads(
         (REPO_ROOT / "tests" / "foxio_deviations.json").read_text(encoding="utf-8")
     )
