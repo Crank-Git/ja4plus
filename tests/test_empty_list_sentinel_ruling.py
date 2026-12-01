@@ -69,7 +69,7 @@ MEASURED_SENTINEL_FILES = {
 SENTINEL_LINES = (
     ("ja4plus/fingerprinters/ja4.py", 180, 'cipher_hash = "000000000000"'),
     ("ja4plus/fingerprinters/ja4.py", 209, 'ext_hash = "000000000000"'),
-    ("ja4plus/fingerprinters/ja4s.py", 303, 'extensions_hash = "000000000000"'),
+    ("ja4plus/fingerprinters/ja4s.py", 308, 'extensions_hash = "000000000000"'),
 )
 
 # Each line of `ja4plus` that hashes an empty list. The row states this contrast, so a

@@ -480,7 +480,7 @@ or it records that a rule no vector measures. **This page changes no fingerprint
 
 1. **D1.** Does JA4S carry a `d` protocol character for DTLS? The image and two FoxIO
    implementations say no, and the Wireshark dissector and `technical_details/JA4.md` say
-   yes. `ja4s.py:276` writes it and no vector measures it.
+   yes. `ja4s.py:275` writes it, and `tests/foxio_vectors/ja4s-alpn.pcap` measures it since #828.
 2. **R13.** Does the extension count of JA4S include a GREASE extension? The Python and the
    Rust references include it, the dissector and the Zeek script drop it, and the image
    settles nothing. `ja4plus` includes it and no vector measures it.
