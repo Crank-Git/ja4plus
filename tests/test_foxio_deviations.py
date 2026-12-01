@@ -452,11 +452,13 @@ class TestTheQuicMarkerDeviations:
         register = load_register()
         assert self._entries() == {}
         moved = sorted(key for key in QUIC_MARKER_KEYS if key in register)
-        # The maintainer ruled on 2026-12-01 that #622 stands, so one of the seven moved on
-        # to a decline under #622 that cites the Zeek baseline.
-        assert register[TIMING_FORK_KEY].issue == TIMING_FORK_OWNER
-        latency = [key for key in moved if key != TIMING_FORK_KEY]
-        assert [register[key].issue for key in latency] == [QUIC_LATENCY_OWNER] * 6
+        # The maintainer ruled on 2026-12-01 that #622 stands, and the standing rule moved
+        # each key where the Zeek baseline agrees with ja4plus to a decline under #622.
+        for key in TIMING_FORK_KEYS:
+            assert register[key].issue == TIMING_FORK_OWNER, key
+            assert "zeek/testing/Baseline/" in register[key].cause, key
+        latency = [key for key in moved if key not in TIMING_FORK_KEYS]
+        assert [register[key].issue for key in latency] == [QUIC_LATENCY_OWNER]
         for key in latency:
             assert "The entry recorded a ruling of #225" in register[key].cause, key
 
@@ -502,8 +504,16 @@ JA4L_OWNER = 272
 # JA4L entry that read the FoxIO Python file to it.
 QUIC_LATENCY_OWNER = 826
 
-# The one QUIC key the #622 ruling keeps, and the issue that declines the dissector value.
-TIMING_FORK_KEY = "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1"
+# The QUIC keys of the round where the Zeek baseline agrees with ja4plus and the dissector
+# differs, and the issue that declines the dissector value under the standing rule.
+TIMING_FORK_KEYS = (
+    "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-C.1",
+    "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-S.1",
+    "tls3.pcapng/23:49791/JA4L-C.1",
+    "tls3.pcapng/24:56684/JA4L-C.1",
+    "tls3.pcapng/25:61884/JA4L-S.1",
+    "tls3.pcapng/28:58117/JA4L-C.1",
+)
 TIMING_FORK_OWNER = 622
 
 # The two method filter keys whose comparison the dissector reaches and passes. The other

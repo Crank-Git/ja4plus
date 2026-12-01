@@ -282,8 +282,8 @@
     "capability": false
   },
   "chrome-cloudflare-quic-with-secrets.pcapng/0:50280/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-C value `264_64_quic` on frame 52, and ja4plus writes `113_64_quic`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
+    "cause": "A declined reference value, decided on #622. The dissector at `aaf2113` writes `264_64_quic`, and ja4plus writes `113_64_quic`. `zeek/testing/Baseline/tests.ja4-conn-quic/output:2` at `aaf2113` holds `113_64_q`, so the Zeek package agrees with ja4plus on the timing part. The standing rule of 2026-12-01 keeps the value ja4plus writes, and #622 owns the QUIC JA4L timing split between the dissector and the Zeek package.",
+    "issue": 622,
     "decided": true,
     "capability": false
   },
@@ -3414,14 +3414,14 @@
     "capability": false
   },
   "tls3.pcapng/23:49791/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-C value `101_128_quic` on frame 153, and ja4plus writes `40_128_quic`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
+    "cause": "A declined reference value, decided on #622. The dissector at `aaf2113` writes `101_128_quic`, and ja4plus writes `40_128_quic`. `zeek/testing/Baseline/tests.ja4-conn-tls3/output:58` at `aaf2113` holds `40_128_q`, so the Zeek package agrees with ja4plus on the timing part. The standing rule of 2026-12-01 keeps the value ja4plus writes, and #622 owns the QUIC JA4L timing split between the dissector and the Zeek package.",
+    "issue": 622,
     "decided": true,
     "capability": false
   },
   "tls3.pcapng/24:56684/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-C value `81_128_quic` on frame 167, and ja4plus writes `59_128_quic`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
+    "cause": "A declined reference value, decided on #622. The dissector at `aaf2113` writes `81_128_quic`, and ja4plus writes `59_128_quic`. `zeek/testing/Baseline/tests.ja4-conn-tls3/output:60` at `aaf2113` holds `59_128_q`, so the Zeek package agrees with ja4plus on the timing part. The standing rule of 2026-12-01 keeps the value ja4plus writes, and #622 owns the QUIC JA4L timing split between the dissector and the Zeek package.",
+    "issue": 622,
     "decided": true,
     "capability": false
   },
@@ -3432,14 +3432,14 @@
     "capability": false
   },
   "tls3.pcapng/25:61884/JA4L-S.1": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-S value `3051_57_quic` on frame 297, and ja4plus writes `3583_57_quic`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
+    "cause": "A declined reference value, decided on #622. The dissector at `aaf2113` writes `3051_57_quic`, and ja4plus writes `3583_57_quic`. `zeek/testing/Baseline/tests.ja4-conn-tls3/output:56` at `aaf2113` holds `3583_57_q`, so the Zeek package agrees with ja4plus on the timing part. The standing rule of 2026-12-01 keeps the value ja4plus writes, and #622 owns the QUIC JA4L timing split between the dissector and the Zeek package.",
+    "issue": 622,
     "decided": true,
     "capability": false
   },
   "tls3.pcapng/28:58117/JA4L-C.1": {
-    "issue": 826,
-    "cause": "The entry recorded a ruling of #225 against the FoxIO Python file, and that reading no longer explains the failure. The dissector writes the JA4L-C value `83_128_quic` on frame 312, and ja4plus writes `45_128_quic`. The latency part differs as well as the third field. FoxIO commit `691bfe6f`, `Fix ja4l latency calculations and prevent memory leak`, is the likely source. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #826 owns it.",
+    "cause": "A declined reference value, decided on #622. The dissector at `aaf2113` writes `83_128_quic`, and ja4plus writes `45_128_quic`. `zeek/testing/Baseline/tests.ja4-conn-tls3/output:59` at `aaf2113` holds `45_128_q`, so the Zeek package agrees with ja4plus on the timing part. The standing rule of 2026-12-01 keeps the value ja4plus writes, and #622 owns the QUIC JA4L timing split between the dissector and the Zeek package.",
+    "issue": 622,
     "decided": true,
     "capability": false
   },
