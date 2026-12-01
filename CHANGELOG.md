@@ -6,6 +6,26 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **JA4, JA4S, JA4H and JA4L follow the FoxIO changes between `16b96d95` and `aaf21130`**
+  (#811, #812, #813). Round
+  272. **The maintainer ruled on 2026-11-30 that JA4 and JA4S write the hex form of the
+  FoxIO specification text, and the ruling reverses #789.** FoxIO commit `a9fcfd21` deleted
+  the Python and Rust implementations that #789 followed, and FoxIO commit `aaf21130` applies
+  `technical_details/JA4.md:95-101` in the Wireshark dissector. Where an end byte of the first
+  ALPN value is not ASCII alphanumeric, the value is the high hex digit of the first byte and
+  the low hex digit of the last byte, so `ab` writes `ab` and `ba ad` of
+  `tls-non-ascii-alpn.pcapng` writes `bd` (#811). The JA4H language code follows
+  `decode_http_lang` of FoxIO commit `58ea0c18`: it skips whitespace and `-`, and it writes a
+  character that is not a letter as two hex digits, so `  en - US` writes `enus` and `*`
+  writes `2a00` (#812). JA4L reads the TTL from the innermost IP layer, as FoxIO commit
+  `b59250b8` moved the Zeek reference, so `geneve.pcap` writes `125000_60` where it wrote
+  `125000_200` (#813). **Each member reads a FoxIO capture of `aaf21130` from
+  `tests/data/foxio_aaf21130/`**, because the vector set stays at the pin `16b96d95` until
+  #814 moves it. The register holds 155 keys where it held 141: 12 under #811 and 2 under
+  #813, each against the FoxIO Python output of the old pin. The conformance suite reports
+  1698 passed, 145 skipped and 141 xfailed before this round, and 1684 passed, 145 skipped and
+  155 xfailed after it.
+
 - **JA4 and JA4S write `9` for each ALPN end byte of `0x80` or higher** (#789).
   Round
   270. **The maintainer ruled on 2026-10-01 UTC, and the ruling binds both repositories.**
