@@ -7,15 +7,16 @@ identical three counts under the restored defect, so it discriminated none of th
 
 This module holds the reading #736 took, so that no later reader derives it again.
 
-- The FoxIO Python expected output states no frame, and it is the source the conformance
-  value comparison reads.
+- The FoxIO Python expected output states no frame. The conformance suite reads it for
+  the four JA4 methods alone, as a record of the deleted code.
 - The FoxIO Rust snapshots state no frame.
 - The Zeek baselines state no frame.
 - The FoxIO Wireshark dissector states the frame of every value it writes.
 
-**The dissector is therefore the one source a per-frame comparison could read**, and
-`.claude/rules/conformance.md` records why this project does not build that comparison
-into the conformance suite. `tests/test_ja4l_quic_point_d_emission.py` holds the frame of
+**The dissector is therefore the one source a per-frame comparison could read.** #814
+made it the reference of the conformance suite, and the suite still compares one value set
+for each stream. `.claude/rules/conformance.md` records why this project does not build a
+per-frame comparison into the conformance suite. `tests/test_ja4l_quic_point_d_emission.py` holds the frame of
 the QUIC `JA4L` values, and it runs in the unit suite.
 
 Run with: pytest -m spec_validation -k frame_discrimination
@@ -171,7 +172,10 @@ class TestTheSourceThatStatesTheFrame:
     def test_the_wireshark_dissector_states_the_frame_of_every_value(self):
         """Every value the dissector writes carries the frame that produced it."""
         files = _wireshark_files()
-        assert len(files) == 26, "the reading covered 26 dissector output files"
+        # #736 read 26 files at the pin `16b96d95`. #814 copied the 41 files of the pin
+        # `aaf2113`, and the 1202 values include the 82 `ja4l_delta` and `ja4ls_delta`
+        # timing values.
+        assert len(files) == 41, "the reading covered 41 dissector output files"
         framed = 0
         unframed = 0
         for path in files:
@@ -187,7 +191,7 @@ class TestTheSourceThatStatesTheFrame:
                         else:
                             unframed += 1
         assert unframed == 0, "{} dissector value(s) now carry no frame".format(unframed)
-        assert framed == 724, "the reading measured 724 framed values"
+        assert framed == 1202, "the reading measured 1202 framed values"
 
     def test_the_dissector_names_the_destination_frame_of_every_move_of_606(self):
         """The seven frames #606 moved to are the frames the dissector writes.
@@ -212,20 +216,28 @@ class TestTheSourceThatStatesTheFrame:
 class TestWhatTheConformanceSuiteCompares:
     """Hold what the conformance value comparison reads, and what it therefore misses."""
 
-    def test_the_conformance_value_comparison_reads_a_source_that_frames_nothing(self):
-        """Every value case of the conformance suite comes from the unframed source.
+    def test_the_conformance_value_comparison_reads_the_stream_and_never_the_frame(self):
+        """The suite reads the framed dissector source, and it still compares one stream.
 
-        `tests/test_spec_validation.py` builds one case for each value of the FoxIO Python
-        expected output. That source states no frame, so no case of the suite can read
-        one. A frame move therefore passes the suite whatever it moved.
+        #814 made the dissector the reference of every method except the four JA4
+        methods, which read the frozen FoxIO Python file. `tests/wireshark_reference.py`
+        maps each frame to its stream and numbers the values of the stream in frame order.
+        A value that moves to another frame of the same stream, in the same order,
+        therefore passes the suite whatever frame it moved to.
         """
-        from tests.test_spec_validation import _value_params
+        from tests.test_spec_validation import FROZEN_METHODS, _value_params
 
-        cases = _value_params()
-        assert len(cases) == 1211, "the reading measured 1211 value cases"
-        for parameters in cases:
+        frozen = _value_params(frozen=True)
+        dissector = _value_params(frozen=False)
+        assert len(frozen) == 672, "the reading measured 672 frozen JA4 value cases"
+        assert len(dissector) == 1120, "the reading measured 1120 dissector value cases"
+        for parameters in frozen:
+            assert parameters.values[2] in FROZEN_METHODS, parameters.id
             json_path = VECTORS / "{}.json".format(parameters.values[0].name)
             assert json_path in _python_expected_files(), json_path
+        for parameters in dissector:
+            stream, method, occurrence = parameters.values[1:4]
+            assert (method, occurrence) in stream.frames, parameters.id
 
     @pytest.mark.skipif(
         not RULE_FILE.exists(),

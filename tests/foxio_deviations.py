@@ -189,6 +189,24 @@ def value_key(vector, stream_index, source_port, method, occurrence):
     return "{}/{}:{}/{}.{}".format(vector, stream_index, source_port, method, occurrence)
 
 
+def zeek_key(vector, baseline, method, line):
+    """Return the register key of one line of a Zeek JA4 baseline.
+
+    The key takes the value form. A Zeek baseline names no connection, so the stream part
+    names `zeek` and the baseline in place of the stream index and the port.
+
+    Args:
+        vector: The capture file name, such as `dtls-udp.pcap`.
+        baseline: The baseline name, such as `tests.ja4-dtls`.
+        method: The method name, such as `JA4`.
+        line: The position of the value among the values of the method, counted from 1.
+
+    Returns:
+        The key, in the form `<vector>/zeek:<baseline>/<method>.<line>`.
+    """
+    return value_key(vector, "zeek", baseline, method, line)
+
+
 def occurrence_key(vector, method):
     """Return the register key of one occurrence-key comparison.
 
