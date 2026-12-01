@@ -100,7 +100,10 @@ characters and two ALPN characters.
 - Corroboration 2: `zeek/ja4s/main.zeek:129-132` sets `proto` to `t`, then to `q` when the
   service holds `QUIC`.
 
-**This rule is uncertain for DTLS. Keep the vector fallback.** The image names two values
+**The maintainer ruled on 2026-12-01, under #828, that a DTLS ServerHello writes `d`.** The
+dissector test `wireshark/test/test_tshark_output.py:214` expects `dd201ad_002f_0b08e3dcc50f`,
+and the Zeek baseline writes `t` for the same kind of message, at `zeek/src/ja4s.cc:26-30`.
+The text below records the readings that led to the ruling. The image names two values
 and the four implementations name three between them. `wireshark/source/packet-ja4.c:729`
 sets the character to `t` or `q`. `packet-ja4.c:732` overwrites it with `d` for DTLS.
 `packet-ja4.c:979` passes that same record to `ja4s()`, so the dissector writes a `d` JA4S
@@ -174,7 +177,7 @@ applies that rule to JA4S in `set_ja4s_alpn` of `wireshark/source/packet-ja4.c`.
 `wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states 17 expected values,
 and `tests/test_alpn_foxio_hex_form.py` reads each one from
 `tests/foxio_vectors/ja4s-alpn.pcap`. The capture also holds one DTLS 1.2 ServerHello,
-and `ja4plus` writes no JA4S for it. #811 leaves that gap open. R9 of
+and `ja4plus` writes `dd201ad_002f_0b08e3dcc50f` for it since #828. #811 left that gap open. R9 of
 `docs/specs/foxio/JA4.md` states the ruling, and `tests/test_alpn_end_byte_ruling.py` builds
 a ServerHello for each input.
 

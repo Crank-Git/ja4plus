@@ -217,16 +217,25 @@ characters. `technical_details/JA4.md:24-29` lists the six in that order.
 - Corroboration 2: `zeek/ja4/main.zeek:67` sets `proto` to `"q"` and
   `zeek/ja4/main.zeek:71` sets it to `"t"`.
 
-**This rule is uncertain for DTLS. Keep the vector fallback.** The text specification names
-three values and every implementation that writes JA4 names two.
-`rust/ja4/src/tls.rs:481-485` returns `q` or `t` alone. The dissector holds the `d` value at
-`wireshark/source/packet-ja4.c:732`, and it writes no JA4 value at all. That line therefore
-corroborates the character and never the method.
+**The maintainer ruled on 2026-12-01, under #828, that a DTLS hello writes `d`.** The text
+specification names three values, and the dissector writes all three. The dissector sets the
+character to `d` at `wireshark/source/packet-ja4.c:752-755`, and it writes the value of a DTLS
+hello and of a DTLS ServerHello. The test `wireshark/test/test_tshark_output.py:214` expects
+`dd201ad_002f_0b08e3dcc50f` for a DTLS ServerHello. The Zeek package writes `t` for every hello
+that is not QUIC, at `zeek/src/ja4.cc:34-39`, so the Zeek baseline `tests.ja4-dtls` holds
+`td1i440200_49bcda3e7ebf_18d1e47e0978`. `ja4plus` writes `dd1i440200_49bcda3e7ebf_18d1e47e0978`
+for the same hello, and the register records the one-character difference as a decline.
+The earlier text of this paragraph stated that the dissector writes no JA4 value, and that
+statement was wrong.
 
 **No vector measures the rule.** The FoxIO Python expected-output files of
 `tests/foxio_vectors/` hold 167 JA4 values and all 167 open with `t`. The Rust snapshots of
 `tests/foxio_vectors/rust_expected/` hold 191 JA4 values, 140 open with `t`, 51 open with
-`q` and 0 open with `d`. Both counts come from a read of 2026-08-15.
+`q` and 0 open with `d`. Both counts come from a read of 2026-08-15. **Two FoxIO sources
+measure the DTLS character since #828.** The dissector test `wireshark/test/test_tshark_output.py:214`
+expects `dd201ad_002f_0b08e3dcc50f`, and `tests/foxio_vectors/ja4s-alpn.pcap` holds that ServerHello.
+`tests/foxio_vectors/dtls-udp.pcap` holds the one DTLS ClientHello, and the Zeek baseline writes
+`t` for it.
 
 ### R4 — The two version characters name the version of the client hello
 
@@ -256,6 +265,14 @@ states that the reader ignores the handshake version at the top of the packet.
   returns the last.
 - Corroboration 2: `rust/ja4/src/tls.rs:559-561` reads
   `tls.handshake.extensions.supported_version`, filters the GREASE values and sorts them.
+
+**A DTLS hello follows the same rule, and #828 applies it.** The maintainer ruled on
+2026-12-01, under `Crank-Git/ja4plus-go#903`, that the value is the highest extension value.
+GREASE is ignored and the comparison is numeric. A DTLS value is numeric too, so `0xFEFD`
+(DTLS 1.2) outranks `0xFEFC` (DTLS 1.3), and `0xFEFF` (DTLS 1.0) outranks both. **Without the
+extension, a DTLS hello reads its own Protocol Version and never the version of the record.**
+`technical_details/JA4.md:58` states that the handshake version at the top of the packet is
+ignored, and the record header of a DTLS datagram stands there.
 
 ### R6 — The SNI character is `d` for a domain and `i` for an address
 
@@ -439,9 +456,9 @@ text specification, the Python implementation and the Zeek package.**
 - Corroboration 2: `python/ja4.py:220` reads `x['quic']` on the client path, and
   `zeek/ja4/main.zeek:66` reads `"QUIC" in c$service`.
 
-**This rule states no DTLS coverage, because no implementation that writes JA4 marks a DTLS
-client hello.** `technical_details/JA4.md:52` states that DTLS operates over UDP or SCTP,
-and R3 holds the whole reading of that character.
+**This rule reads a DTLS hello through the dissector.** `technical_details/JA4.md:52` states
+that DTLS operates over UDP or SCTP, and the dissector marks a DTLS hello with `d`. R3 holds
+the whole reading of that character.
 
 ## The comparison against this project
 
@@ -546,8 +563,9 @@ fingerprinter.**
    maintainer ruled on 2026-10-01 UTC, under #789, that each end byte of `0x80` or higher
    writes `9`. The maintainer reversed that ruling on 2026-11-30, under #811, and `ja4plus`
    now writes the hex form.
-2. **R3.** Does a DTLS client hello write `d`? The text specification says yes and every
-   implementation that writes JA4 says no. `ja4plus` writes it and no vector measures it.
+2. **R3.** Does a DTLS client hello write `d`? The text specification and the dissector say
+   yes, and the Zeek package says no. The maintainer ruled on 2026-12-01, under #828, that it
+   writes `d`, and `ja4plus` does.
 3. **The image draws `t13d1516h2_acb858a92679_e5627efa2ab1`**, and no tool writes that
    string. This page records the finding, and the text specification settles the algorithm.
 4. **`technical_details/JA4.md:36` states `b186095e22b6` for part c**, and

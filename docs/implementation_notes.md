@@ -295,8 +295,8 @@ register holds 24 entries for them under #811.
 `tests/foxio_vectors/ja4s-alpn.pcap` is the FoxIO capture of the rule.
 `tests/test_alpn_foxio_hex_form.py` reads the 17 TLS values that
 `wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states at `aaf21130`. The
-capture holds one DTLS 1.2 ServerHello, and `ja4plus` writes no JA4S for it. #811 leaves that
-gap open.
+capture holds one DTLS 1.2 ServerHello, and `ja4plus` writes `dd201ad_002f_0b08e3dcc50f` for
+it since #828. #811 left that gap open.
 
 **Location:** `ja4plus/fingerprinters/ja4.py:57`, in `compute_alpn_value`.
 

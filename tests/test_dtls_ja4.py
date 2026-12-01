@@ -49,7 +49,13 @@ def hello_body(
     """Return the body of a DTLS ClientHello, or of a ServerHello when `server` is set."""
     body = version.to_bytes(2, "big") + b"\x11" * 32 + b"\x00"
     if server:
-        return body + ciphers[0].to_bytes(2, "big") + b"\x00" + len(extensions).to_bytes(2, "big") + extensions
+        return (
+            body
+            + ciphers[0].to_bytes(2, "big")
+            + b"\x00"
+            + len(extensions).to_bytes(2, "big")
+            + extensions
+        )
     body += bytes([len(cookie)]) + cookie
     suites = b"".join(c.to_bytes(2, "big") for c in ciphers)
     body += len(suites).to_bytes(2, "big") + suites + b"\x01\x00"
@@ -417,3 +423,13 @@ def test_a_server_hello_followed_by_other_messages_in_one_datagram_still_writes_
     certificate = message(11, b"\x00" * 30, message_seq=1)
     done = message(14, b"", message_seq=2)
     assert ja4s_values(server + certificate + done)[0] is not None
+
+
+def test_a_dtls_13_retry_that_adds_a_cookie_extension_writes_two_different_values():
+    """The retry rule matches TCP: the second hello of a TLS 1.3 retry also differs."""
+    first = message(CLIENT_HELLO, hello_body(extensions=supported_versions(0xFEFC)), message_seq=0)
+    second_extensions = supported_versions(0xFEFC) + extension(0x002C, b"\x00\x04abcd")
+    second = message(CLIENT_HELLO, hello_body(extensions=second_extensions), message_seq=1)
+    values = ja4_values(first, second)
+    assert values[0] != values[1]
+    assert values[0].startswith("dd3i") and values[1].startswith("dd3i")

@@ -307,13 +307,13 @@
   },
   "dtls-udp.pcap/zeek:tests.ja4-dtls/JA4.1": {
     "issue": 828,
-    "cause": "The Zeek baseline `tests.ja4-dtls` holds a JA4 value for the DTLS handshake of this capture, and ja4plus writes no JA4 value for the capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #828 owns it.",
+    "cause": "A declined reference value, decided on #828 on 2026-12-01. The Zeek baseline `tests.ja4-dtls` holds `td1i440200_49bcda3e7ebf_18d1e47e0978`, and ja4plus writes `dd1i440200_49bcda3e7ebf_18d1e47e0978`. The two values differ in the protocol character alone. `zeek/src/ja4.cc:34-39` at `aaf2113` writes `t` for every hello that is not QUIC, so it writes `t` for a DTLS hello. `technical_details/JA4.md:54` at `aaf2113` states `d` for DTLS, and `wireshark/source/packet-ja4.c:752-755` writes `d`. The text specification ranks first, so ja4plus writes `d`. #828 records the decision.",
     "decided": true,
     "capability": false
   },
   "dtls-udp.pcap/zeek:tests.ja4-dtls/JA4S.1": {
     "issue": 828,
-    "cause": "The Zeek baseline `tests.ja4-dtls` holds a JA4S value for the DTLS handshake of this capture, and ja4plus writes no JA4S value for the capture. The maintainer decided on 2026-12-01 that the FoxIO Wireshark dissector at `aaf2113` is the reference. #814 recorded the difference, and #828 owns it.",
+    "cause": "A declined reference value, decided on #828 on 2026-12-01. The Zeek baseline `tests.ja4-dtls` holds `td10300_0035_cef8820c8f19`, and ja4plus writes `dd10300_0035_cef8820c8f19`. The two values differ in the protocol character alone. `zeek/src/ja4s.cc:26-30` at `aaf2113` writes `t` for every ServerHello that is not QUIC, so it writes `t` for a DTLS ServerHello. `technical_details/JA4.md:54` at `aaf2113` states `d` for DTLS, and `wireshark/source/packet-ja4.c:752-755` writes `d`. The Wireshark test `wireshark/test/test_tshark_output.py:214` expects `dd201ad_002f_0b08e3dcc50f` for a DTLS ServerHello. #828 records the decision.",
     "decided": true,
     "capability": false
   },

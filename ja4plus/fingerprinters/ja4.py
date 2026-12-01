@@ -13,15 +13,7 @@ from typing import Any
 
 from scapy.all import UDP, Packet
 
-from ja4plus.utils.tls_utils import (
-    DTLS_CLIENT_HELLO,
-    add_dtls_fragment,
-    drop_dtls_fragments,
-    dtls_fragment_table,
-    dtls_hello_fragments,
-    extract_tls_info,
-    is_grease_value,
-)
+from ja4plus.utils.tls_utils import extract_tls_info, is_grease_value
 from ja4plus.utils.packet_utils import packet_endpoints
 from ja4plus.utils.state_table import BoundedStateTable
 from ja4plus.utils.tunnels import innermost_layer
@@ -382,7 +374,7 @@ class JA4Fingerprinter(BaseFingerprinter):
             if not tls_info:
                 tls_info = (
                     self._try_quic_multi_packet(packet)
-                    or self._try_dtls_fragments(packet)
+                    or collect_dtls_hello(self._dtls_fragments, packet, DTLS_CLIENT_HELLO)
                     or self._try_tcp_segments(packet)
                 )
             if not tls_info:
@@ -456,39 +448,6 @@ class JA4Fingerprinter(BaseFingerprinter):
             # ClientHello is complete — release the buffer.
             self._drop_quic_fragments(dcid_key)
         return tls_info
-
-    def _try_dtls_fragments(self, packet: Packet) -> dict[str, Any] | None:
-        """Collect DTLS ClientHello fragments, and return the hello the packet completes.
-
-        A hello that the sender splits across records or datagrams reaches no single
-        datagram whole. Each fragment waits in a bounded table until the message is
-        complete.
-
-        Args:
-            packet: The packet the caller processes.
-
-        Returns:
-            The parsed ClientHello fields on the fragment that completes the hello.
-            Returns None on every other packet.
-        """
-        udp = innermost_layer(packet, (UDP,))
-        if udp is None:
-            return None
-        fragments = [
-            f for f in dtls_hello_fragments(bytes(udp.payload)) if f.msg_type == DTLS_CLIENT_HELLO
-        ]
-        if not fragments:
-            return None
-
-        # The packet clock drives the age pass, as the QUIC path does.
-        self._dtls_fragments.on_packet(packet_seconds(packet))
-        endpoints = packet_endpoints(packet)
-        connection = f"{endpoints['src']}:{endpoints['srcport']}-{endpoints['dst']}:{endpoints['dstport']}"
-        for fragment in fragments:
-            tls_info = add_dtls_fragment(self._dtls_fragments, connection, fragment)
-            if tls_info is not None:
-                return tls_info
-        return None
 
     def _drop_quic_fragments(self, dcid_key: str) -> None:
         """Drop every table entry one connection holds."""
@@ -623,7 +582,14 @@ from scapy.all import TCP, Raw  # noqa: E402
 
 from ja4plus.utils.packet_utils import RST_FLAG, packet_seconds  # noqa: E402
 from ja4plus.utils.tcp_stream import TCPStreamReassembler, sequence_before  # noqa: E402
-from ja4plus.utils.tls_utils import client_hello_end, parse_tls_handshake  # noqa: E402
+from ja4plus.utils.tls_utils import (  # noqa: E402
+    DTLS_CLIENT_HELLO,
+    client_hello_end,
+    collect_dtls_hello,
+    drop_dtls_fragments,
+    dtls_fragment_table,
+    parse_tls_handshake,
+)
 
 # The highest number of TCP connections whose partial ClientHello one fingerprinter
 # holds. A sender opens a new connection at the cost of one segment, so the table needs
