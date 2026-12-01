@@ -428,14 +428,32 @@ def _ja4h_part_a(http_info: dict[str, Any]) -> str:
     header_count = min(len(_ja4h_header_names(http_info)), 99)
     header_count_str = f"{header_count:02d}"
 
-    language = http_info.get("language", "")
-    lang_code = "0000"
-    if language:
-        lang_clean = language.replace("-", "").replace(";", ",").lower().split(",")[0]
-        lang_clean = lang_clean[:4]
-        lang_code = f"{lang_clean}{'0' * (4 - len(lang_clean))}" if lang_clean else "0000"
+    lang_code = _ja4h_language_code(http_info.get("language", ""))
 
     return f"{method[:2]}{version_str}{has_cookie}{has_referer}{header_count_str}{lang_code}"
+
+
+def _ja4h_language_code(language: str) -> str:
+    """Return the four-character language code of JA4H part a.
+
+    The loop follows `decode_http_lang` of the FoxIO dissector at commit aaf21130. It
+    reads the first language tag byte by byte. It skips ASCII whitespace and `-`, writes
+    a letter in lower case, and writes every other byte as two hex digits. It stops at
+    `,`, at `;`, or once four characters stand. The result is padded with `0` and cut
+    to four characters. The C code reads bytes, so a non-ASCII character writes the hex
+    of its UTF-8 bytes.
+    """
+    out: list[str] = []
+    for byte in language.encode("utf-8"):
+        if byte in (0x2C, 0x3B) or len(out) >= 4:
+            break
+        if byte in b" \t\n\v\f\r-":
+            continue
+        if 0x41 <= byte <= 0x5A or 0x61 <= byte <= 0x7A:
+            out.append(chr(byte | 0x20))
+        else:
+            out.extend(f"{byte:02x}")
+    return "".join(out[:4]).ljust(4, "0")
 
 
 def _ja4h_header_names(http_info: dict[str, Any]) -> list[str]:

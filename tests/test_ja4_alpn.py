@@ -27,14 +27,18 @@ No single rule produces the prose value for `b"\\xab\\xcd"` and `99` for
 outside the alphanumeric ranges, so a function of the bytes cannot separate them. The
 FoxIO prose and the FoxIO vector therefore contradict each other.
 
-#141 settled the ASCII part of the condition, so `ja4plus` now passes an ASCII byte
-through. A case that only the FoxIO prose produces carries a strict `xfail`.
+#141 settled the ASCII part of the condition, so `ja4plus` then passed an ASCII byte
+through. A case that only the FoxIO prose produced carried a strict `xfail`.
 
-The two implementation columns hold the measurement at `27f0cbf9`. **The `ja4plus` column
-holds the values of the ruling of #789**, which the maintainer made on 2026-10-01 UTC. Each
-end byte of `0x80` or higher writes `9`, and a one-byte printable value writes the byte
-twice. `tests/test_alpn_end_byte_ruling.py` holds the ruling, and
-`Crank-Git/ja4plus-go#801` holds the Go half.
+The two implementation columns hold the measurement at `27f0cbf9`. The `ja4plus` column
+holds the values before #789 and #811.
+
+**#811 follows the FoxIO prose, on the ruling of 2026-11-30.** `ja4plus` now writes the
+`The prose` column for every row, because FoxIO commit `aaf21130` applies the prose rule in
+`wireshark/source/packet-ja4.c`. The rule writes the high hex digit of the first byte and
+the low hex digit of the last byte where either end is not ASCII alphanumeric, and the
+vector `tls-non-ascii-alpn.pcapng` writes `bd`. `tests/test_alpn_foxio_hex_form.py` holds
+the ruling, and `Crank-Git/ja4plus-go#871` holds the Go half.
 """
 
 import json
@@ -49,42 +53,17 @@ CAPTURE_PATH = VECTORS_DIR / "tls-non-ascii-alpn.pcapng"
 EXPECTED_PATH = VECTORS_DIR / "tls-non-ascii-alpn.pcapng.json"
 
 
-def _disputed(alpn_bytes, prose_value):
-    """Return a parameter that holds the FoxIO prose value and expects a failure.
-
-    Args:
-        alpn_bytes: The bytes of the first ALPN value.
-        prose_value: The value the FoxIO PR #277 examples publish.
-
-    Returns:
-        A `pytest.param` that carries a strict `xfail`.
-    """
-    return pytest.param(
-        alpn_bytes,
-        prose_value,
-        marks=pytest.mark.xfail(
-            strict=True,
-            reason=(
-                "The FoxIO prose publishes this value, and the #141 measurement shows "
-                "that no FoxIO implementation produces it."
-            ),
-        ),
-    )
-
-
 @pytest.mark.parametrize(
     "alpn_bytes,expected",
     [
-        # The FoxIO PR #277 examples. The four rules disagree on all seven, the vector
-        # set reaches none of them, and the module docstring holds the measurement.
-        _disputed(b"\xab", "ab"),
-        _disputed(b"\x20", "20"),
-        _disputed(b"\xab\xcd", "ad"),
-        _disputed(b"\x20\x61", "21"),
-        _disputed(b"\x30\xab", "3b"),
-        _disputed(b"\x61\x20", "60"),
-        _disputed(b"\x30\x31\xab\xcd", "3d"),
-        # The eighth PR #277 example. Every FoxIO source and this project agree.
+        # The FoxIO PR #277 examples. The ruling of #811 follows the prose on all eight.
+        (b"\xab", "ab"),
+        (b"\x20", "20"),
+        (b"\xab\xcd", "ad"),
+        (b"\x20\x61", "21"),
+        (b"\x30\xab", "3b"),
+        (b"\x61\x20", "60"),
+        (b"\x30\x31\xab\xcd", "3d"),
         (b"\x30\xab\xcd\x31", "01"),
         # `python/ja4.py`, `rust/tls.rs` and this project agree on these four.
         (b"", "00"),
@@ -92,8 +71,7 @@ def _disputed(alpn_bytes, prose_value):
         (b"http/1.1", "h1"),
         (b"h3", "h3"),
         # The measurement of #141 confirms that `python/ja4.py` gave `h` and that
-        # `rust/tls.rs` gave `h0` at `27f0cbf9`. `python/ja4.py:156-157` gives `hh` at
-        # `16b96d95`, and the ruling of #789 repeats a one-byte printable value.
+        # `rust/tls.rs` gave `h0` at `27f0cbf9`. FoxIO commit `aaf21130` writes `hh`.
         (b"h", "hh"),
     ],
 )
@@ -101,9 +79,9 @@ def test_compute_alpn_value(alpn_bytes, expected):
     assert compute_alpn_value(alpn_bytes) == expected
 
 
-def test_the_pcap_vector_alpn_value_is_99():
-    """The first ALPN value `0xba 0xad` produces `99`, which two FoxIO sources give."""
-    assert compute_alpn_value(b"\xba\xad") == "99"
+def test_the_pcap_vector_alpn_value_is_bd():
+    """The first ALPN value `0xba 0xad` produces `bd`, which the FoxIO rule writes."""
+    assert compute_alpn_value(b"\xba\xad") == "bd"
 
 
 def test_compute_alpn_value_none_returns_00():
@@ -111,7 +89,7 @@ def test_compute_alpn_value_none_returns_00():
 
 
 def test_compute_alpn_via_generate_ja4():
-    """A tls_info dictionary that holds the vector ALPN bytes produces `99`."""
+    """A tls_info dictionary that holds the vector ALPN bytes produces `bd`."""
     from ja4plus.fingerprinters.ja4 import generate_ja4
 
     info = {
@@ -132,9 +110,9 @@ def test_compute_alpn_via_generate_ja4():
     assert fp is not None
     # part_a: t12i0100<alpn>
     part_a = fp.split("_")[0]
-    # The vector `tls-non-ascii-alpn.pcapng` holds these two bytes, and the FoxIO
-    # Python implementation and the FoxIO Rust implementation both give `99`.
-    assert part_a.endswith("99"), f"got {part_a!r}"
+    # The vector `tls-non-ascii-alpn.pcapng` holds these two bytes. The FoxIO rule of
+    # #811 writes the hex digits `b` and `d`.
+    assert part_a.endswith("bd"), f"got {part_a!r}"
 
 
 def _reference_ja4():
@@ -190,6 +168,12 @@ def test_the_foxio_capture_carries_a_first_alpn_value_that_is_not_ascii():
     assert client_hellos[0]["alpn_protocols"] == ["", "http/1.1"]
 
 
-def test_the_foxio_capture_produces_the_reference_ja4_value():
-    """`tls-non-ascii-alpn.pcapng` produces the JA4 value the FoxIO reference holds."""
-    assert _produced_ja4() == [_reference_ja4()]
+def test_the_foxio_capture_differs_from_the_reference_in_the_alpn_characters_alone():
+    """`tls-non-ascii-alpn.pcapng` writes `bd` where the FoxIO expected-output file holds `99`.
+
+    The file holds the FoxIO Python value at `27f0cbf9`. #811 follows the FoxIO rule of
+    `aaf21130` instead, and the register holds the four entries of the stream.
+    """
+    reference = _reference_ja4()
+    assert reference.split("_")[0].endswith("99")
+    assert _produced_ja4() == [reference.replace("99_", "bd_", 1)]

@@ -11,99 +11,147 @@
     "decided": true,
     "capability": false
   },
+  "alpn-condition.pcap/0:44401/JA4.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x20. FoxIO Python at 27f0cbf9 writes h and a space, and the expected-output file holds that measurement. FoxIO Rust writes h and a space. ja4plus writes 60, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses the agreement of #141. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "alpn-condition.pcap/0:44401/JA4_o.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x20. FoxIO Python at 27f0cbf9 writes h and a space, and the expected-output file holds that measurement. FoxIO Rust writes h and a space. ja4plus writes 60, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses the agreement of #141. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "alpn-condition.pcap/0:44401/JA4_r.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x20. FoxIO Python at 27f0cbf9 writes h and a space, and the expected-output file holds that measurement. FoxIO Rust writes h and a space. ja4plus writes 60, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses the agreement of #141. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "alpn-condition.pcap/0:44401/JA4_ro.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x20. FoxIO Python at 27f0cbf9 writes h and a space, and the expected-output file holds that measurement. FoxIO Rust writes h and a space. ja4plus writes 60, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses the agreement of #141. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "alpn-condition.pcap/1:44402/JA4.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x20 0x68. FoxIO Python at 27f0cbf9 writes a space and h, and the expected-output file holds that measurement. FoxIO Rust writes a space and h. ja4plus writes 28, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses the agreement of #141. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "alpn-condition.pcap/1:44402/JA4_o.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x20 0x68. FoxIO Python at 27f0cbf9 writes a space and h, and the expected-output file holds that measurement. FoxIO Rust writes a space and h. ja4plus writes 28, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses the agreement of #141. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "alpn-condition.pcap/1:44402/JA4_r.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x20 0x68. FoxIO Python at 27f0cbf9 writes a space and h, and the expected-output file holds that measurement. FoxIO Rust writes a space and h. ja4plus writes 28, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses the agreement of #141. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "alpn-condition.pcap/1:44402/JA4_ro.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x20 0x68. FoxIO Python at 27f0cbf9 writes a space and h, and the expected-output file holds that measurement. FoxIO Rust writes a space and h. ja4plus writes 28, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses the agreement of #141. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
   "alpn-condition.pcap/2:44403/JA4.1": {
-    "issue": 789,
-    "cause": "The first ALPN value is the two bytes 0x68 0xAB. FoxIO Python at 27f0cbf9 writes h and the replacement character U+FFFD, and the expected-output file holds that measurement. FoxIO Rust writes h9. ja4plus writes h9, so it matches FoxIO Rust and differs from the file. The maintainer ruled on 2026-10-01 UTC that each end byte of 0x80 or higher writes 9, and the ruling binds Crank-Git/ja4plus-go#801 too. The ruling follows python/ja4.py:156-157 and rust/ja4/src/tls.rs:635-647 at 16b96d95. #789 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0xAB. FoxIO Python at 27f0cbf9 writes h and the replacement character U+FFFD, and the expected-output file holds that measurement. FoxIO Rust writes h9. ja4plus writes 6b, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #789. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/2:44403/JA4_o.1": {
-    "issue": 789,
-    "cause": "The first ALPN value is the two bytes 0x68 0xAB. FoxIO Python at 27f0cbf9 writes h and the replacement character U+FFFD, and the expected-output file holds that measurement. FoxIO Rust writes h9. ja4plus writes h9, so it matches FoxIO Rust and differs from the file. The maintainer ruled on 2026-10-01 UTC that each end byte of 0x80 or higher writes 9, and the ruling binds Crank-Git/ja4plus-go#801 too. The ruling follows python/ja4.py:156-157 and rust/ja4/src/tls.rs:635-647 at 16b96d95. #789 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0xAB. FoxIO Python at 27f0cbf9 writes h and the replacement character U+FFFD, and the expected-output file holds that measurement. FoxIO Rust writes h9. ja4plus writes 6b, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #789. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/2:44403/JA4_r.1": {
-    "issue": 789,
-    "cause": "The first ALPN value is the two bytes 0x68 0xAB. FoxIO Python at 27f0cbf9 writes h and the replacement character U+FFFD, and the expected-output file holds that measurement. FoxIO Rust writes h9. ja4plus writes h9, so it matches FoxIO Rust and differs from the file. The maintainer ruled on 2026-10-01 UTC that each end byte of 0x80 or higher writes 9, and the ruling binds Crank-Git/ja4plus-go#801 too. The ruling follows python/ja4.py:156-157 and rust/ja4/src/tls.rs:635-647 at 16b96d95. #789 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0xAB. FoxIO Python at 27f0cbf9 writes h and the replacement character U+FFFD, and the expected-output file holds that measurement. FoxIO Rust writes h9. ja4plus writes 6b, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #789. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/2:44403/JA4_ro.1": {
-    "issue": 789,
-    "cause": "The first ALPN value is the two bytes 0x68 0xAB. FoxIO Python at 27f0cbf9 writes h and the replacement character U+FFFD, and the expected-output file holds that measurement. FoxIO Rust writes h9. ja4plus writes h9, so it matches FoxIO Rust and differs from the file. The maintainer ruled on 2026-10-01 UTC that each end byte of 0x80 or higher writes 9, and the ruling binds Crank-Git/ja4plus-go#801 too. The ruling follows python/ja4.py:156-157 and rust/ja4/src/tls.rs:635-647 at 16b96d95. #789 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0xAB. FoxIO Python at 27f0cbf9 writes h and the replacement character U+FFFD, and the expected-output file holds that measurement. FoxIO Rust writes h9. ja4plus writes 6b, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #789. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/3:44404/JA4.1": {
-    "issue": 789,
-    "cause": "The first ALPN value is the two bytes 0xAB 0x68. FoxIO Python at 27f0cbf9 writes 99, and the expected-output file holds that measurement. FoxIO Rust writes 9h. ja4plus writes 9h, so it matches FoxIO Rust and differs from the file. The maintainer ruled on 2026-10-01 UTC that each end byte of 0x80 or higher writes 9, and the ruling binds Crank-Git/ja4plus-go#801 too. The ruling follows python/ja4.py:156-157 and rust/ja4/src/tls.rs:635-647 at 16b96d95. #789 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0xAB 0x68. FoxIO Python at 27f0cbf9 writes 99, and the expected-output file holds that measurement. FoxIO Rust writes 9h. ja4plus writes a8, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #789. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/3:44404/JA4_o.1": {
-    "issue": 789,
-    "cause": "The first ALPN value is the two bytes 0xAB 0x68. FoxIO Python at 27f0cbf9 writes 99, and the expected-output file holds that measurement. FoxIO Rust writes 9h. ja4plus writes 9h, so it matches FoxIO Rust and differs from the file. The maintainer ruled on 2026-10-01 UTC that each end byte of 0x80 or higher writes 9, and the ruling binds Crank-Git/ja4plus-go#801 too. The ruling follows python/ja4.py:156-157 and rust/ja4/src/tls.rs:635-647 at 16b96d95. #789 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0xAB 0x68. FoxIO Python at 27f0cbf9 writes 99, and the expected-output file holds that measurement. FoxIO Rust writes 9h. ja4plus writes a8, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #789. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/3:44404/JA4_r.1": {
-    "issue": 789,
-    "cause": "The first ALPN value is the two bytes 0xAB 0x68. FoxIO Python at 27f0cbf9 writes 99, and the expected-output file holds that measurement. FoxIO Rust writes 9h. ja4plus writes 9h, so it matches FoxIO Rust and differs from the file. The maintainer ruled on 2026-10-01 UTC that each end byte of 0x80 or higher writes 9, and the ruling binds Crank-Git/ja4plus-go#801 too. The ruling follows python/ja4.py:156-157 and rust/ja4/src/tls.rs:635-647 at 16b96d95. #789 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0xAB 0x68. FoxIO Python at 27f0cbf9 writes 99, and the expected-output file holds that measurement. FoxIO Rust writes 9h. ja4plus writes a8, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #789. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/3:44404/JA4_ro.1": {
-    "issue": 789,
-    "cause": "The first ALPN value is the two bytes 0xAB 0x68. FoxIO Python at 27f0cbf9 writes 99, and the expected-output file holds that measurement. FoxIO Rust writes 9h. ja4plus writes 9h, so it matches FoxIO Rust and differs from the file. The maintainer ruled on 2026-10-01 UTC that each end byte of 0x80 or higher writes 9, and the ruling binds Crank-Git/ja4plus-go#801 too. The ruling follows python/ja4.py:156-157 and rust/ja4/src/tls.rs:635-647 at 16b96d95. #789 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0xAB 0x68. FoxIO Python at 27f0cbf9 writes 99, and the expected-output file holds that measurement. FoxIO Rust writes 9h. ja4plus writes a8, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #789. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/4:44405/JA4.1": {
-    "issue": 162,
-    "cause": "The first ALPN value is the two bytes 0x68 0x1F, and the two FoxIO implementations disagree on it. FoxIO Python writes h and the control byte 0x1F. FoxIO Rust writes hf. rust/ja4/src/tls.rs reads the tshark escape text as the five characters h, backslash, x, 1 and f. It keeps the first character and the last character. ja4plus writes 99, so it matches neither implementation. The user decided on 2026-08-07 that the value stays. No FoxIO vector separates the rules, and rule 1 of CLAUDE.md forbids a move that no vector requires. The entry is permanent, and #162 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x1F. FoxIO Python at 27f0cbf9 writes h and the control byte 0x1F, and the expected-output file holds that measurement. FoxIO Rust writes hf. ja4plus writes 6f, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #162. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/4:44405/JA4_o.1": {
-    "issue": 162,
-    "cause": "The first ALPN value is the two bytes 0x68 0x1F, and the two FoxIO implementations disagree on it. FoxIO Python writes h and the control byte 0x1F. FoxIO Rust writes hf. rust/ja4/src/tls.rs reads the tshark escape text as the five characters h, backslash, x, 1 and f. It keeps the first character and the last character. ja4plus writes 99, so it matches neither implementation. The user decided on 2026-08-07 that the value stays. No FoxIO vector separates the rules, and rule 1 of CLAUDE.md forbids a move that no vector requires. The entry is permanent, and #162 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x1F. FoxIO Python at 27f0cbf9 writes h and the control byte 0x1F, and the expected-output file holds that measurement. FoxIO Rust writes hf. ja4plus writes 6f, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #162. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/4:44405/JA4_r.1": {
-    "issue": 162,
-    "cause": "The first ALPN value is the two bytes 0x68 0x1F, and the two FoxIO implementations disagree on it. FoxIO Python writes h and the control byte 0x1F. FoxIO Rust writes hf. rust/ja4/src/tls.rs reads the tshark escape text as the five characters h, backslash, x, 1 and f. It keeps the first character and the last character. ja4plus writes 99, so it matches neither implementation. The user decided on 2026-08-07 that the value stays. No FoxIO vector separates the rules, and rule 1 of CLAUDE.md forbids a move that no vector requires. The entry is permanent, and #162 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x1F. FoxIO Python at 27f0cbf9 writes h and the control byte 0x1F, and the expected-output file holds that measurement. FoxIO Rust writes hf. ja4plus writes 6f, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #162. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/4:44405/JA4_ro.1": {
-    "issue": 162,
-    "cause": "The first ALPN value is the two bytes 0x68 0x1F, and the two FoxIO implementations disagree on it. FoxIO Python writes h and the control byte 0x1F. FoxIO Rust writes hf. rust/ja4/src/tls.rs reads the tshark escape text as the five characters h, backslash, x, 1 and f. It keeps the first character and the last character. ja4plus writes 99, so it matches neither implementation. The user decided on 2026-08-07 that the value stays. No FoxIO vector separates the rules, and rule 1 of CLAUDE.md forbids a move that no vector requires. The entry is permanent, and #162 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x1F. FoxIO Python at 27f0cbf9 writes h and the control byte 0x1F, and the expected-output file holds that measurement. FoxIO Rust writes hf. ja4plus writes 6f, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #162. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/5:44406/JA4.1": {
-    "issue": 162,
-    "cause": "The first ALPN value is the two bytes 0x68 0x0A, and the two FoxIO implementations disagree on it. FoxIO Python writes h and the control byte 0x0A. FoxIO Rust writes no value at all for this stream. ja4plus writes 99, so it matches neither implementation. The user decided on 2026-08-07 that the value stays. No FoxIO vector separates the rules, and rule 1 of CLAUDE.md forbids a move that no vector requires. The entry is permanent, and #162 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x0A. FoxIO Python at 27f0cbf9 writes h and the line feed 0x0A, and the expected-output file holds that measurement. FoxIO Rust writes no value. ja4plus writes 6a, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #162. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/5:44406/JA4_o.1": {
-    "issue": 162,
-    "cause": "The first ALPN value is the two bytes 0x68 0x0A, and the two FoxIO implementations disagree on it. FoxIO Python writes h and the control byte 0x0A. FoxIO Rust writes no value at all for this stream. ja4plus writes 99, so it matches neither implementation. The user decided on 2026-08-07 that the value stays. No FoxIO vector separates the rules, and rule 1 of CLAUDE.md forbids a move that no vector requires. The entry is permanent, and #162 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x0A. FoxIO Python at 27f0cbf9 writes h and the line feed 0x0A, and the expected-output file holds that measurement. FoxIO Rust writes no value. ja4plus writes 6a, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #162. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/5:44406/JA4_r.1": {
-    "issue": 162,
-    "cause": "The first ALPN value is the two bytes 0x68 0x0A, and the two FoxIO implementations disagree on it. FoxIO Python writes h and the control byte 0x0A. FoxIO Rust writes no value at all for this stream. ja4plus writes 99, so it matches neither implementation. The user decided on 2026-08-07 that the value stays. No FoxIO vector separates the rules, and rule 1 of CLAUDE.md forbids a move that no vector requires. The entry is permanent, and #162 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x0A. FoxIO Python at 27f0cbf9 writes h and the line feed 0x0A, and the expected-output file holds that measurement. FoxIO Rust writes no value. ja4plus writes 6a, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #162. #811 records the decision.",
     "decided": true,
     "capability": false
   },
   "alpn-condition.pcap/5:44406/JA4_ro.1": {
-    "issue": 162,
-    "cause": "The first ALPN value is the two bytes 0x68 0x0A, and the two FoxIO implementations disagree on it. FoxIO Python writes h and the control byte 0x0A. FoxIO Rust writes no value at all for this stream. ja4plus writes 99, so it matches neither implementation. The user decided on 2026-08-07 that the value stays. No FoxIO vector separates the rules, and rule 1 of CLAUDE.md forbids a move that no vector requires. The entry is permanent, and #162 records the decision.",
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0x68 0x0A. FoxIO Python at 27f0cbf9 writes h and the line feed 0x0A, and the expected-output file holds that measurement. FoxIO Rust writes no value. ja4plus writes 6a, which is the hex form of the FoxIO rule, so it matches neither implementation at 27f0cbf9. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #162. #811 records the decision.",
     "decided": true,
     "capability": false
   },
@@ -236,6 +284,18 @@
   "gre-erspan-vxlan.pcap/JA4H": {
     "cause": "The FoxIO Python expected-output file holds no JA4H value for this capture, and ja4plus produces one on frame 4. The FoxIO Wireshark dissector holds that exact value, `ge10nn000000_e3b0c44298fc_000000000000_000000000000`, and `tests/foxio_vectors/wireshark_expected/gre-erspan-vxlan.pcap.json` records it. The frame holds `GET /Hello Arkime HTTP/1.0` and it carries no header. The value rests on two rulings the maintainer decided on 2026-08-14. The request-line path reads a space, and an empty header list hashes. R19 of `docs/specs/foxio/JA4H.md` holds the second rule. #612 records the decision, and #612 is the reversal path.",
     "issue": 612,
+    "decided": true,
+    "capability": false
+  },
+  "gre-sample.pcap/0:40264/JA4L-C.1": {
+    "cause": "The FoxIO Python reference reads the TTL from the outermost IP header, and it publishes `26150_255` for a connection that travels inside GRE. FoxIO commit b59250b8 moved the Zeek reference to the inner header, because the outer header carries the TTL of the tunnel and not the TTL of the endpoint. ja4plus reads the inner header and produces `26150_64`. The timing part agrees. #813 decided on 2026-11-30 to build JA4L to the Zeek baseline at FoxIO commit aaf2113031b76e98642355b69bf83799c3e6b9af, and the decision is reversible.",
+    "issue": 813,
+    "decided": true,
+    "capability": false
+  },
+  "gre-sample.pcap/0:40264/JA4L-S.1": {
+    "cause": "The FoxIO Python reference reads the TTL from the outermost IP header, and it publishes `22952_236` for a connection that travels inside GRE. FoxIO commit b59250b8 moved the Zeek reference to the inner header, because the outer header carries the TTL of the tunnel and not the TTL of the endpoint. ja4plus reads the inner header and produces `22952_63`. The timing part agrees. #813 decided on 2026-11-30 to build JA4L to the Zeek baseline at FoxIO commit aaf2113031b76e98642355b69bf83799c3e6b9af, and the decision is reversible.",
+    "issue": 813,
     "decided": true,
     "capability": false
   },
@@ -710,6 +770,30 @@
   "tls-handshake.pcapng/JA4_ro": {
     "cause": "ja4plus produces a JA4_ro value on a stream the FoxIO Python expected-output file omits. The FoxIO Python implementation reads no QUIC handshake. The FoxIO Rust snapshot holds the hashed form of the same stream, and it equals the value ja4plus produces. The reference publishes no raw form for the stream.",
     "issue": 138,
+    "decided": true,
+    "capability": false
+  },
+  "tls-non-ascii-alpn.pcapng/0:50112/JA4.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0xBA 0xAD. The expected-output file holds 99, which the FoxIO Python implementation wrote at 27f0cbf9. ja4plus writes bd, which is the hex form of the FoxIO rule, because neither end byte is ASCII alphanumeric. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #127 and #789 for this value. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "tls-non-ascii-alpn.pcapng/0:50112/JA4_o.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0xBA 0xAD. The expected-output file holds 99, which the FoxIO Python implementation wrote at 27f0cbf9. ja4plus writes bd, which is the hex form of the FoxIO rule, because neither end byte is ASCII alphanumeric. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #127 and #789 for this value. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "tls-non-ascii-alpn.pcapng/0:50112/JA4_r.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0xBA 0xAD. The expected-output file holds 99, which the FoxIO Python implementation wrote at 27f0cbf9. ja4plus writes bd, which is the hex form of the FoxIO rule, because neither end byte is ASCII alphanumeric. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #127 and #789 for this value. #811 records the decision.",
+    "decided": true,
+    "capability": false
+  },
+  "tls-non-ascii-alpn.pcapng/0:50112/JA4_ro.1": {
+    "issue": 811,
+    "cause": "The first ALPN value is the two bytes 0xBA 0xAD. The expected-output file holds 99, which the FoxIO Python implementation wrote at 27f0cbf9. ja4plus writes bd, which is the hex form of the FoxIO rule, because neither end byte is ASCII alphanumeric. The maintainer ruled on 2026-11-30 to follow the FoxIO rule of technical_details/JA4.md:95-101, and FoxIO commit aaf21130 applies it in set_ja4s_alpn of wireshark/source/packet-ja4.c. The ruling reverses #127 and #789 for this value. #811 records the decision.",
     "decided": true,
     "capability": false
   },

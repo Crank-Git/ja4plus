@@ -49,38 +49,21 @@ def quic_fragment_table() -> BoundedStateTable:
     )
 
 
-def _is_printable_ascii_byte(b: int) -> bool:
-    """Return True when the byte is printable ASCII: 0x20-0x7E."""
-    return 0x20 <= b <= 0x7E
-
-
-def _alpn_end_character(b: int) -> str | None:
-    """Return the character that one end byte of an ALPN value writes.
-
-    Args:
-        b: The first byte or the last byte of the first ALPN value.
-
-    Returns:
-        The byte itself for printable ASCII, `9` for a byte of `0x80` or higher, and
-        None for a control byte below `0x20` or the byte `0x7F`.
-    """
-    if _is_printable_ascii_byte(b):
-        return chr(b)
-    if b >= 0x80:
-        return "9"
-    return None
+def _is_ascii_alphanumeric_byte(b: int) -> bool:
+    """Return True when the byte is an ASCII digit or letter: 0x30-0x39, 0x41-0x5A, 0x61-0x7A."""
+    return 0x30 <= b <= 0x39 or 0x41 <= b <= 0x5A or 0x61 <= b <= 0x7A
 
 
 def compute_alpn_value(first_alpn_bytes: bytes | None) -> str:
     """Return the two-character ALPN value that JA4 and JA4S carry.
 
     The value is `00` for an absent ALPN extension and for an empty first ALPN value.
-    Otherwise the value holds one character for the first byte and one character for the
-    last byte. A one-byte value therefore writes its character twice.
+    Otherwise the value follows the FoxIO rule of `technical_details/JA4.md:95-101`.
 
-    - A printable ASCII byte, which is `0x20-0x7E`, writes itself.
-    - A byte of `0x80` or higher writes `9`.
-    - A control byte below `0x20`, or the byte `0x7F`, at either end makes the value `99`.
+    - If the first byte and the last byte are each ASCII alphanumeric, the value writes
+      the two bytes. A one-byte value therefore writes its character twice.
+    - Otherwise the value writes the high hex digit of the first byte and the low hex
+      digit of the last byte. A one-byte value is both the first byte and the last byte.
 
     Args:
         first_alpn_bytes: The bytes of the first ALPN value, or None.
@@ -91,22 +74,17 @@ def compute_alpn_value(first_alpn_bytes: bytes | None) -> str:
     if not first_alpn_bytes:
         return "00"
 
-    # #789: the maintainer ruled the first two rules on 2026-10-01 UTC, and the ruling
-    # binds both repositories. `Crank-Git/ja4plus-go#801` holds the Go half. The ruling
-    # follows `python/ja4.py:156-157` and `rust/ja4/src/tls.rs:635-647` at the FoxIO
-    # commit `16b96d95`. It reverses #127, #141 and #162 for those inputs. The vector
-    # `tls-non-ascii-alpn.pcapng` holds `ba ad`, and both ends of it write `9`, so it
-    # still reads `99`.
-    #
-    # #789: the maintainer ruled a control byte on the same day, and a control byte at
-    # either end still writes the `99` of #162. The FoxIO Rust implementation reads a
-    # control byte as the tshark escape text, so it reads `h\x1f` as five characters and
-    # writes `hf`.
-    first = _alpn_end_character(first_alpn_bytes[0])
-    last = _alpn_end_character(first_alpn_bytes[-1])
-    if first is None or last is None:
-        return "99"
-    return first + last
+    # #811: the maintainer ruled on 2026-11-30 to follow the FoxIO rule, and the ruling
+    # reverses #789. FoxIO commit `aaf21130` applies the rule in `set_ja4s_alpn` of
+    # `wireshark/source/packet-ja4.c`, and the dissector calls that function for JA4 and
+    # JA4S alike. FoxIO commit `a9fcfd21` deleted `python/ja4.py` and `rust/ja4/src/tls.rs`,
+    # which #789 followed. The vector `tls-non-ascii-alpn.pcapng` holds `ba ad` and
+    # therefore writes `bd`. `Crank-Git/ja4plus-go#871` holds the Go half.
+    first = first_alpn_bytes[0]
+    last = first_alpn_bytes[-1]
+    if _is_ascii_alphanumeric_byte(first) and _is_ascii_alphanumeric_byte(last):
+        return chr(first) + chr(last)
+    return f"{first >> 4:x}{last & 0x0F:x}"
 
 
 def generate_ja4(tls_info: dict[str, Any] | None, original_order: bool = False) -> str | None:

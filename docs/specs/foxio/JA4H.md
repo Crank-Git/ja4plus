@@ -147,10 +147,19 @@ Field a4 is `r` when the request carries a Referer header, whatever the header v
 - Corroboration 2: `wireshark/source/packet-ja4.c:1208` appends the name and line 1209
   increments the count, inside one branch, so no name reaches one and not the other.
 
-### R10 — Field a6 is the first four characters of the primary Accept-Language value
+### R10 — Field a6 holds four characters built from the primary Accept-Language value
 
-Field a6 takes the value up to the first `,`. It removes each `-`, it lowercases the
-result, it keeps four characters, and it pads the result with `0`.
+Field a6 reads the value one character at a time. It stops at the end of the value, at
+`,`, at `;`, or once four output characters stand. It skips a whitespace character and
+`-`. It writes a letter in lower case as one character. It writes every other character
+as two lower-case hex digits of its byte, so `*` gives `2a`, and `x1` gives `x310`. It
+pads the result with `0` and keeps four characters.
+
+FoxIO commit `58ea0c18` made this change in `wireshark/source/packet-ja4.c`
+(`decode_http_lang`). The older loop read five input characters at most, and it skipped
+no whitespace and encoded no symbol. The vector is `pcap/http-accept-language.pcap` at
+`aaf2113031b76e98642355b69bf83799c3e6b9af`: `  en - US` gives `enus` and `*` gives
+`2a00`. `ja4plus/fingerprinters/ja4h.py` (`_ja4h_language_code`) follows that loop.
 
 - Corroboration 1: `python/ja4h.py:12` to `python/ja4h.py:15`. Measured at the pinned
   commit: `http_language('en-US,en;q=0.9')` returns `'enus'`, and

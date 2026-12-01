@@ -308,25 +308,37 @@ value repeats that character.
 last character.
 
 **This rule was uncertain for a byte that is not ASCII alphanumeric, and the maintainer
-ruled it on 2026-10-01 UTC.** `technical_details/JA4.md:95-104` states a hex fallback and
-gives eight worked cases. **No FoxIO implementation writes that fallback.** At `27f0cbf9`,
-`python/ja4.py:279-280` wrote `'99'` where the first byte is above 127, and
-`rust/ja4/src/tls.rs:615-624` replaced each non-ASCII character with `'9'`. #127 and #141
-measured the split, and `tests/foxio_vectors/tls-non-ascii-alpn.pcapng` holds `99`. **This
-project follows the vector and not the prose.**
+ruled it twice.** `technical_details/JA4.md:95-101` states a hex fallback, and
+`technical_details/JA4.md:95-104` gives eight worked cases. At `27f0cbf9`, no FoxIO
+implementation wrote that fallback. `python/ja4.py:279-280` wrote `'99'` where the first byte
+is above 127, and `rust/ja4/src/tls.rs:615-624` replaced each non-ASCII character with
+`'9'`. #127 and #141 measured the split, and #127 followed the vector
+`tls-non-ascii-alpn.pcapng`, which held `99`.
 
-**The ruling of #789 settles the split.** At `16b96d95`, `python/ja4.py:156-157` writes `9`
-for each end character of 128 or higher, and `rust/ja4/src/tls.rs:635-647` writes `9` for
-each end character that is not ASCII. The ruling follows both.
+**The ruling of #789 settled the split on 2026-10-01 UTC, and the ruling of #811 reverses
+it.** At `16b96d95`, `python/ja4.py:156-157` wrote `9` for each end character of 128 or
+higher, and `rust/ja4/src/tls.rs:635-647` wrote `9` for each end character that is not
+ASCII. #789 followed both. FoxIO commit `a9fcfd21` deleted both implementations on
+2026-11-17. FoxIO commit `aaf21130` then applied the text specification in
+`wireshark/source/packet-ja4.c`, in `set_ja4s_alpn`, and the dissector calls that function
+for every ALPN value. **The maintainer ruled on 2026-11-30 to follow that rule, and #811
+holds the ruling.**
 
-- Each end byte of `0x80` or higher writes `9`, so `68 ff` writes `h9` and `ff 68` writes
-  `9h`.
-- A one-byte printable value writes the byte twice, so `2d` writes `--`.
-- A control byte below `0x20`, or the byte `0x7F`, at either end still writes `99`, as #162
-  states.
+- If an end byte of the first ALPN value is not ASCII alphanumeric, the value writes the high
+  hex digit of the first byte and the low hex digit of the last byte.
+- A value of one byte uses that byte as the first byte and as the last byte, so `2d` writes
+  `2d` and `h` writes `hh`.
+- A control byte writes its hex digit too, so `68 1f` writes `6f`, and `ja4plus` writes no
+  `99` for it.
 
-Both ends of `ba ad` write `9`, so the vector still reads `99`. `Crank-Git/ja4plus-go#801`
-holds the Go half, and `tests/test_alpn_end_byte_ruling.py` holds the separating packets.
+`ba ad` of `tls-non-ascii-alpn.pcapng` therefore writes `bd`, where the expected-output file
+holds `99`. The register holds that departure under #811.
+`wireshark/test/test_tshark_output.py::test_ja4s_alpn_encoding` states 17 expected TLS
+values, and `tests/test_alpn_foxio_hex_form.py` reads all 17 from
+`tests/data/foxio_aaf21130/ja4s-alpn.pcap`. `Crank-Git/ja4plus-go#871` holds the Go half, and
+`tests/test_alpn_end_byte_ruling.py` holds the separating packets.
+
+Verified against: https://github.com/FoxIO-LLC/ja4/blob/aaf2113031b76e98642355b69bf83799c3e6b9af/wireshark/test/test_tshark_output.py (retrieved 2026-11-30, commit `aaf2113031b76e98642355b69bf83799c3e6b9af`)
 
 ### R10 — Part b is the SHA-256 of the sorted cipher list, truncated to 12 characters
 
@@ -462,29 +474,31 @@ table does not name is a field nobody read.**
 
 ### The disagreements
 
-**D1 — `ja4plus/fingerprinters/ja4.py:109` writes `99` for a byte the text specification
-prints as hex.**
+**D1 — The hex fallback of `technical_details/JA4.md:95-101` is built, and it was a
+disagreement until #811.**
 
-`technical_details/JA4.md:95-104` states the hex fallback and gives eight worked cases.
-**No FoxIO implementation builds it.** At `27f0cbf9`, `python/ja4.py:279-280` wrote `'99'`
-and `rust/ja4/src/tls.rs:620` wrote `'9'` for each non-ASCII character. #127 read the vector
-`tls-non-ascii-alpn.pcapng`, which holds `99`, and this project follows the vector. The
-ruling of #789 writes `9` for each end byte of `0x80` or higher, as both implementations do
-at `16b96d95`, and R9 states it. `_alpn_end_character` of `ja4plus/fingerprinters/ja4.py`
-now holds the rule, and the line citations of this page read commit `47ad216`.
+At `27f0cbf9`, no FoxIO implementation built the fallback. `python/ja4.py:279-280` wrote
+`'99'` and `rust/ja4/src/tls.rs:620` wrote `'9'` for each non-ASCII character. #127 read the
+vector `tls-non-ascii-alpn.pcapng`, which holds `99`, and followed the vector. #789 wrote `9`
+for each end byte of `0x80` or higher, as both implementations did at `16b96d95`. **The
+ruling of #811 on 2026-11-30 follows the text specification and the dissector of
+`aaf21130`, and R9 states it.** `compute_alpn_value` of `ja4plus/fingerprinters/ja4.py` now
+holds the rule. The vector and its expected-output file still hold `99`, so the register
+holds four entries of that stream under #811.
 
-**The prose and every implementation disagree, so the authority rule sends this to the
-vectors.** `.claude/rules/conformance.md` states that the vectors decide the exact bytes
-where intent runs out.
+**The prose and the dissector agree, and the Python and Rust implementations that #789
+followed are deleted.** `.claude/rules/conformance.md` states that the specification decides
+intent, so this ruling needs no vector exception.
 
-**D2 — `ja4plus/fingerprinters/ja4.py:99-100` passes a printable ASCII byte through, and the
-text specification tests for an alphanumeric byte.**
+**D2 — The text specification tests for an alphanumeric byte, and #141 passed a printable
+byte through until #811.**
 
 `technical_details/JA4.md:95` bars every byte outside `0x30-0x39`, `0x41-0x5A` and
-`0x61-0x7A`. Both FoxIO implementations pass a printable byte through, so `h\x20` reads
-`h ` rather than `99`. #141 measured that on `tests/foxio_vectors/alpn-condition.pcap`.
-**The range stops at `0x7E`**, because the two implementations agree only inside it. The
-ruling of #789 applies the same range to a one-byte value, so `2d` writes `--`.
+`0x61-0x7A`. Both FoxIO implementations passed a printable byte through at `27f0cbf9`, so
+`h\x20` read `h `. #141 measured that on `tests/foxio_vectors/alpn-condition.pcap`. **#811
+ends the pass-through.** `h\x20` writes `60`, `\x20h` writes `28`, and `2d` writes `2d`. Both
+streams hold register entries under #811, because the expected-output file holds the
+measurement of `27f0cbf9`.
 
 **D3 — `ja4plus/fingerprinters/ja4.py:228` reads the sorted extension string for the
 sentinel of both forms.**
@@ -509,12 +523,17 @@ the JA4 family**, over the keys `JA4`, `JA4_o`, `JA4_r` and `JA4_ro`. Every one 
 from #162 to #789, and stream 3 gained four entries under #789, because both streams now
 write the FoxIO Rust value. #162 therefore holds 12 entries, and #789 holds 8.
 
+**The ruling of #811 moved these counts again on 2026-11-30.** Streams 2 to 5 of
+`alpn-condition.pcap` moved their 16 entries to #811. Streams 0 and 1 gained 8 entries under
+#811, and `tls-non-ascii-alpn.pcapng` gained 4. #811 therefore holds 28 entries, #162 holds
+the 4 entries of stream 6, and #789 holds none.
+
 **The specification explains the 23 entries of #138 nowhere.** It states the schema of one
 value, and it states no rule about which stream a reader reaches.
 
-**The specification does reach the 16 entries of #162, and it does not settle them.**
-`technical_details/JA4.md:95-104` states the hex fallback that D1 records, and no FoxIO
-implementation writes it. A rule that every implementation contradicts settles no vector.
+**The specification reaches the entries of #811, and since 2026-11-30 it settles them.**
+`technical_details/JA4.md:95-101` states the hex fallback that D1 records, and the FoxIO
+dissector of `aaf21130` writes it. The expected-output files hold the older measurement.
 
 ## The rulings this page raises
 
@@ -523,9 +542,10 @@ publishes, or it records a rule that no vector measures. **This page changes no
 fingerprinter.**
 
 1. **D1 and D2.** Does JA4 print the hex form of a byte that is not ASCII alphanumeric?
-   The text specification says yes and every FoxIO implementation says no. The maintainer
-   ruled on 2026-10-01 UTC, under #789: each end byte of `0x80` or higher writes `9`, and
-   the vector still holds `99`.
+   The text specification says yes, and the FoxIO implementations of `27f0cbf9` said no. The
+   maintainer ruled on 2026-10-01 UTC, under #789, that each end byte of `0x80` or higher
+   writes `9`. The maintainer reversed that ruling on 2026-11-30, under #811, and `ja4plus`
+   now writes the hex form.
 2. **R3.** Does a DTLS client hello write `d`? The text specification says yes and every
    implementation that writes JA4 says no. `ja4plus` writes it and no vector measures it.
 3. **The image draws `t13d1516h2_acb858a92679_e5627efa2ab1`**, and no tool writes that
