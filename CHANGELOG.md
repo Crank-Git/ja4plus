@@ -6,6 +6,21 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- **JA4 and JA4S read DTLS, and the JA4H method code follows the dissector table**
+  (#828, #838, #830). Round
+  275. JA4 and JA4S read a DTLS ClientHello and ServerHello over UDP and write the protocol
+  character `d`, so `dtls-udp.pcap` writes `dd1i440200_49bcda3e7ebf_18d1e47e0978` and
+  `dd10300_0035_cef8820c8f19` (#828). A fragmented DTLS handshake is reassembled in a bounded
+  state table. **The maintainer ruled on 2026-12-01 that the DTLS version compares
+  numerically**, as every FoxIO tool does, so a client that offers DTLS 1.3 and 1.2 writes
+  `d2`. The JA4H method code follows the 43-method table of the dissector, and a method
+  outside the table writes `00` (#838). **Fingerprint values moved:** JA4 and JA4S on DTLS
+  traffic, where `ja4plus` wrote nothing before, and JA4H on a method such as `PROPFIND`, which
+  now writes `pf`. No vector JA4H value moved. The six rulings that rested on the deleted
+  FoxIO code each cite the dissector or the Zeek package (#830). The register holds 346
+  keys. The conformance suite reports 2121 passed, 297 skipped and 346 xfailed before this
+  round, and 2123 passed, 295 skipped and 346 xfailed after it.
+
 - **JA4H, JA4L and JA4SSH match the FoxIO dissector where both FoxIO references agree**
   (#823, #825, #826, #827). Round
   274. The raw JA4H value writes the cookie part on every request, so a request with no
