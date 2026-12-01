@@ -415,9 +415,11 @@ may not render in an iframe.</p>
   <li>You accept a break in the <code>Processor.process_packet</code> return type at 1.0.0.</li>
   <li>FoxIO License 1.1 permits redistribution of the vectors with attribution.
     <code>pyproject.toml</code> already declares <code>LicenseRef-FoxIO-1.1</code>.</li>
-  <li>The files under <code>python/test/testdata/</code> are the reference — not those under
-    <code>wireshark/test/testdata/</code>, where <code>tls12.pcap.json</code> is an empty
-    array while the Python one holds four fingerprints.</li>
+  <li>The FoxIO reference follows the order of authority at FoxIO <code>aaf2113</code>: the
+    specification text first, the dissector files under <code>wireshark/test/testdata/</code>
+    second, and the Zeek package third. The Zeek JA4 baselines decide the JA4 value they hold,
+    and the files under <code>python/test/testdata/</code> of the pin <code>16b96d95</code>
+    decide every other JA4 value, as a record of the deleted code.</li>
   <li><code>Development Status</code> moves to <code>5 - Production/Stable</code> at 1.0.0.</li>
   <li>Default limits are 10,000 entries and 300 seconds, tuned in Epic 3 against a measurement.</li>
   <li>The remote lookup becomes opt-in, which changes behavior for anyone relying on it today.</li>

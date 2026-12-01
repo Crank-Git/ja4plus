@@ -217,9 +217,11 @@ class TestTheOtherPagesStateTheMeasuredCounts:
         entries = ja4ssh_register_entries()
         issues = {entry["issue"] for entry in entries.values()}
         text = live_text(JA4SSH_PAGE).replace("\n", " ")
-        claim = "holds {} JA4SSH entries under four issues".format(len(entries))
+        # #814 moved the reference to the dissector, and the family fell from four
+        # issues to two. The page states the measured issue count as a word.
+        words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
+        claim = "holds {} JA4SSH entries under {} issues".format(len(entries), words[len(issues)])
         assert claim in text, missing(JA4SSH_PAGE, claim)
-        assert len(issues) == 4, sorted(issues)
 
     def test_the_ja4ssh_page_states_the_entry_count_of_each_issue_it_reads(self):
         entries = ja4ssh_register_entries()
@@ -239,7 +241,9 @@ class TestTheRegisterCitesTheLineThatDeletesTheKey:
         """
         register = (REPO_ROOT / "tests" / "foxio_deviations.json").read_text()
         assert "python/ja4.py:339` runs" not in register
-        assert register.count("python/ja4.py:340") == 10
+        # #814 moved the reference to the dissector, which publishes the JA4L key, so no
+        # register entry rests on the deleting line now.
+        assert register.count("python/ja4.py:340") == 0
 
     def test_the_page_cites_both_lines_of_the_two_line_block(self):
         text = live_page_text().replace("\n", " ")

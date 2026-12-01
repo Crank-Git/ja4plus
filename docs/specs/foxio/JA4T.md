@@ -146,11 +146,22 @@ Kind 0 is End of Option List. Each such byte on the wire adds one `0` to part b.
 
 ### R9 — JA4T reads only the first SYN of a connection
 
-- Corroboration 1: `rust/ja4/src/tcp.rs`, `Stream::update`, returns early when
-  `self.client.is_some()`, under the doc comment `Only the first SYN without ACK is
-  processed.`
-- Corroboration 2: `rust/ja4/src/snapshots/ja4__insta@ssh2.pcapng.snap` holds 19 `ja4t`
-  values for 19 connections, and `ssh2.pcapng` carries repeated SYN packets on 10 of them.
+**The maintainer ruled on 2026-12-01 that R9 stands, and #829 records the ruling.**
+FoxIO commit `a9fcfd21` deleted `rust/`, so the rule now cites the Zeek package.
+
+- Corroboration 1: `zeek/scripts/fingerprints/ja4t/main.zeek:87-88` at FoxIO `aaf2113`, in
+  the `connection_SYN_packet` handler, reads: "Only the SYN that opened the connection
+  counts. This skips SYN retransmissions and connections picked up mid-stream."
+- Corroboration 2: `rust/ja4/src/snapshots/ja4__insta@ssh2.pcapng.snap` of the record pin
+  `16b96d95` holds 19 `ja4t` values for 19 connections, and `ssh2.pcapng` carries repeated
+  SYN packets on 10 of them.
+
+**The dissector at `aaf2113` writes a JA4T value on every SYN, a retransmission
+included.** That gives 57 values `ja4plus` does not write, and `tests/foxio_deviations.json`
+records each one as a decline under #829. The FoxIO text states nothing, because
+`technical_details/` holds an image of JA4T and no text.
+
+Verified against: https://github.com/FoxIO-LLC/ja4/blob/aaf2113031b76e98642355b69bf83799c3e6b9af/zeek/scripts/fingerprints/ja4t/main.zeek (retrieved 2026-12-01)
 
 ### R10 — The two references disagree on which flag combination starts a JA4T
 

@@ -222,8 +222,8 @@ script is the outlier.** `tests/foxio_vectors/ipv6.pcapng.json` holds `JA4L-S` a
 `JA4L-S` as `5749_56`, and the Zeek baseline holds `5750_56_15994`. The exact
 half-interval is 5749.583.
 
-The authority rule decides it. `python/test/testdata/` decides the exact bytes, so
-`ja4plus` needs no change. **No fingerprint moves for this difference.**
+The authority rule decided it at the pin `16b96d95`. `python/test/testdata/` decided the
+exact bytes, so `ja4plus` needed no change. **No fingerprint moves for this difference.**
 
 **Read that sentence for the rounding rule alone. It does not hold for the part count**,
 and the section below states the correction #200 measured.
