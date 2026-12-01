@@ -2204,6 +2204,46 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   **No file under `ja4plus/` changes and no fingerprint moves**, and the conformance suite
   reports 1635 passed, 143 skipped and 140 xfailed.
 
+## [1.5.0] - 2026-12-01
+
+Version 1.5.0 follows version 1.4.0, and no version stands between them. The date of the
+heading above is the date this release reaches `master`. It carries rounds 271 to 275.
+
+**The bump is minor and never patch**, because this release moves published values by
+rulings that change rules, and not by the repair of a defect. It is never major, because it
+adds no name, it removes no name and it renames none. **It does change the shape of one
+value:** a JA4L or JA4LS value on a TCP connection now holds three parts, where it held
+two. A caller that splits that value on `_` and expects two fields must read three.
+
+**The reference moved.** FoxIO deleted its Python and Rust implementations, so the
+conformance suite now reads the FoxIO Wireshark dissector at FoxIO commit `aaf2113`, with
+the FoxIO Zeek package as the second reading (#814). Where the two disagree and the Zeek
+package agrees with `ja4plus`, `ja4plus` keeps its value.
+
+#### The fingerprints that move
+
+| Method | Version 1.4.0 | Version 1.5.0 | Record |
+|---|---|---|---|
+| JA4, JA4S | A non-alphanumeric ALPN end byte writes `9`, so `68 ff` writes `h9`. | The high hex digit of the first byte and the low hex digit of the last, so `68 ff` writes `6f` and `ba ad` writes `bd`. This reverses the rule of version 1.4.0. | #811 |
+| JA4, JA4S | No value on DTLS. | A DTLS hello writes the protocol character `d`, for example `dd1i440200_49bcda3e7ebf_18d1e47e0978`. A client that offers DTLS 1.3 and 1.2 writes `d2`, as every FoxIO tool does. | #828 |
+| JA4H | The language code keeps whitespace and `-`, so `  en - US` writes `en  `. | It skips whitespace and `-`, and it writes a symbol as two hex digits, so `  en - US` writes `enus` and `*` writes `2a00`. | #812 |
+| JA4H | The method code is the first two letters, so `PROPFIND` writes `pr`. | The 43-method table of the dissector, so `PROPFIND` writes `pf`, `COPY` writes `cy`, and a method outside the table writes `00`. | #838 |
+| JA4H_r, JA4H_ro | A request with no cookie ends in `_`. | It ends in `__`. | #823 |
+| JA4L, JA4LS (TCP) | Two parts, for example `2219_255`. | Three parts. Part c is the one-way latency of the application handshake, for example `781_238_9042`. The value is written when that handshake completes. | #825 |
+| JA4L (TCP client) | The client point reads the ClientHello or the SSH banner. | It reads the bare ACK of the handshake, so `ssh-r.pcap` stream 0 writes `94_128_5421`. | #826 |
+| JA4L (QUIC) | The first QUIC packet of a datagram. | Every QUIC packet of a datagram, so `tls3.pcapng` stream 25 writes `271_128_quic` where it wrote nothing. | #826 |
+| JA4L (tunnel) | The TTL of the outer IP header. | The TTL of the innermost IP header, so `geneve.pcap` writes `125000_60` where it wrote `125000_200`. | #813 |
+
+**A replay of the 44 committed captures writes 1793 values at version 1.4.0 and 1724 here,
+and 1422 of them are unchanged.** 154 JA4H_r and JA4H_ro values gain the `__` ending. The
+162 JA4L and JA4LS values of version 1.4.0 become 86, because a TCP value is now written
+once the application handshake completes. The conformance suite reports 1698 passed, 145
+skipped and 141 xfailed at version 1.4.0, and 2123 passed, 295 skipped and 346 xfailed
+here, against the larger vector set of the new FoxIO pin.
+
+`Crank-Git/ja4plus-go` holds the same rulings, and #887, #888, #897, #903, #906 and #927 of
+that repository track its half.
+
 ## [1.4.0] - 2026-10-01
 
 Version 1.4.0 follows version 1.3.0, and no version stands between them. The date of the
